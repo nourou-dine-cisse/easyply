@@ -1996,22 +1996,49 @@
     }
     .import-status.error { color: var(--crimson); }
     .import-status.warning { color: var(--ink-3); }
-    .import-ai-choice {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--ink-3);
-      line-height: 1.45;
-      cursor: pointer;
+    .extract-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
     }
-    .import-ai-choice input {
-      width: 16px;
-      height: 16px;
-      margin: 1px 0 0;
-      flex: 0 0 auto;
-      accent-color: var(--spruce);
+    .extract-option {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+    .extract-option-ai {
+      border-color: var(--spruce);
+      background: var(--spruce-tint);
+    }
+    .extract-option-title {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .extract-option-description,
+    .extract-option-warning {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .extract-option-warning {
+      color: var(--ink-3);
+    }
+    .extract-option .btn {
+      width: 100%;
+      min-height: 42px;
+      margin-top: auto;
+    }
+    @media (max-width: 560px) {
+      .extract-options { grid-template-columns: 1fr; }
     }
 
     .consent-list {
@@ -2396,7 +2423,7 @@
       </div>
 
       <div class="studio-foot">
-        Private by default. AI offer extraction runs only when selected; AI letter writing runs only after you confirm each draft.
+        Private by default. Offer text is sent to AI only when you click Extract with AI; AI letter writing runs only after you confirm each draft.
       </div>
     </div>
 
@@ -2756,7 +2783,7 @@
                   Draft a cover letter directly inside any application's Cover Letter tab. You can create a private starter draft or request an AI-tailored draft.
                 </p>
                 <div class="privacy-callout">
-                  AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you select that option. AI letter drafts require confirmation and share your name, education, skills, achievements, and offer details. Your email, password, and private notes are never shared.
+                  AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you click the AI extraction button. AI letter drafts require confirmation and share your name, education, skills, achievements, and offer details. Your email, password, and private notes are never shared.
                 </div>
               </div>
             </section>
@@ -2988,14 +3015,27 @@
             <label for="offerText">Or paste the offer text</label>
             <textarea id="offerText" maxlength="30000" style="min-height:84px" placeholder="Paste the job posting text here if the site blocks automated fetch…"></textarea>
           </div>
-          <div class="import-well-foot">
-            <span class="field-hint">Review the extracted fields before saving.</span>
-            <button class="btn btn-secondary btn-sm" id="extractButton" type="button">Extract details</button>
+          <div class="extract-options" role="group" aria-label="Choose how to extract offer details">
+            <section class="extract-option extract-option-ai">
+              <div>
+                <strong class="extract-option-title">AI-assisted extraction</strong>
+                <p class="extract-option-description">Extracts the company, role, location, and deadline. The source link and full offer text are preserved; stage, reminder, and notes remain yours.</p>
+              </div>
+              <p class="extract-option-warning">Accuracy warning: AI can misread details. Clicking sends the offer text to Cloudflare. If AI fails, the local parser is used.</p>
+              <button class="btn btn-primary btn-sm" id="extractAIButton" type="button">Extract with AI</button>
+            </section>
+            <section class="extract-option">
+              <div>
+                <strong class="extract-option-title">Local extraction</strong>
+                <p class="extract-option-description">Uses a fast rules-based parser. No offer text is sent to an AI service.</p>
+              </div>
+              <p class="extract-option-warning">Accuracy warning: unusual formats may be missed or misread. Review the fields before saving.</p>
+              <button class="btn btn-secondary btn-sm" id="extractLocalButton" type="button">Extract locally</button>
+            </section>
           </div>
-          <label class="import-ai-choice" for="useAIForExtraction">
-            <input id="useAIForExtraction" type="checkbox">
-            <span>Try Cloudflare Workers AI for field extraction. The offer text will be sent to Cloudflare; the local parser is used if AI is unavailable.</span>
-          </label>
+          <div class="import-well-foot">
+            <span class="field-hint">Review and correct the fields below, then choose Save application.</span>
+          </div>
           <p class="import-status hidden" id="extractMessage" role="status"></p>
         </div>
 
@@ -4093,6 +4133,9 @@
 
       $("#jobDrawerOverlay").classList.remove("hidden");
       loadDrawerPrep(job.id);
+      if (initialTab === "letter" && !(job.cover_letter || "").trim()) {
+        requestLetter(false, $("#generateLocalButton"));
+      }
     }
 
     function prepStorageKey(jobId, stage) {
@@ -4210,7 +4253,7 @@
 
       $("#createJobOverlay").classList.remove("hidden");
       if (prefillText) {
-        runOfferExtract();
+        runOfferExtract(false);
       } else {
         $("#offerUrl").focus();
       }
@@ -4227,13 +4270,14 @@
       });
     }
 
-    async function runOfferExtract() {
-      const btn = $("#extractButton");
+    async function runOfferExtract(useAI) {
+      const buttons = [$("#extractAIButton"), $("#extractLocalButton")];
       const msg = $("#extractMessage");
-      btn.disabled = true;
+      buttons.forEach((button) => { button.disabled = true; });
       msg.className = "import-status";
-      const useAI = $("#useAIForExtraction").checked;
-      msg.textContent = useAI ? "Reading the offer with AI…" : "Reading the offer…";
+      msg.textContent = useAI
+        ? "Extracting with AI… The full offer is preserved for review."
+        : "Extracting locally… No offer text is being sent to AI.";
       msg.classList.remove("hidden");
       try {
         const data = await api("/api/parse-offer", {
@@ -4251,12 +4295,12 @@
         $("#newDeadline").value = data.application_deadline || "";
         $("#newDescription").value = data.description || "";
         msg.textContent = data.notice || "Details extracted. Review and adjust below before saving.";
-        msg.classList.toggle("warning", useAI && data.source !== "ai");
+        msg.classList.toggle("warning", data.source !== "ai");
       } catch (err) {
         msg.className = "import-status error";
         msg.textContent = err.message;
       } finally {
-        btn.disabled = false;
+        buttons.forEach((button) => { button.disabled = false; });
       }
     }
 
@@ -4541,7 +4585,8 @@
       }
     }
 
-    $("#extractButton").addEventListener("click", runOfferExtract);
+    $("#extractAIButton").addEventListener("click", () => runOfferExtract(true));
+    $("#extractLocalButton").addEventListener("click", () => runOfferExtract(false));
     $("#createJobForm").addEventListener("submit", (e) => {
       e.preventDefault();
       saveNewApplication("details");

@@ -60,7 +60,7 @@ For a public HTTPS deployment, set a private random `SECRET_KEY`, set `COOKIE_SE
 - Password-confirmed account deletion that also removes the account's saved applications.
 - Responsive interface, SQLite persistence, and a Docker deployment path.
 
-AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you select the AI extraction checkbox; the existing local parser is used when you leave it unchecked or AI fails. For AI-assisted drafts, your name, education, skills, achievements, and offer details are shared only after you confirm. Your email, password, and private notes are not shared. Offer-page imports fetch public HTTP(S) pages on standard web ports only. If a site blocks automated access, paste the offer text instead.
+AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you click **Extract with AI**; the existing local parser is used when you click **Extract locally** or when AI fails. For AI-assisted drafts, your name, education, skills, achievements, and offer details are shared only after you confirm. Your email, password, and private notes are not shared. Offer-page imports fetch public HTTP(S) pages on standard web ports only. If a site blocks automated access, paste the offer text instead.
 
 ## Validate
 

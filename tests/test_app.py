@@ -38,6 +38,10 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertIn("text/html", response.headers["content-type"])
         self.assertIn("<title>EasyPly", response.text)
+        self.assertIn('id="extractAIButton"', response.text)
+        self.assertIn('id="extractLocalButton"', response.text)
+        self.assertIn("Accuracy warning:", response.text)
+        self.assertNotIn('id="useAIForExtraction"', response.text)
 
     def register(self, email: str = "student@example.edu") -> None:
         response = self.client.post(
@@ -118,6 +122,22 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertIn("Acme Labs", letter.json()["cover_letter"])
         self.assertIn("Python, SQL", letter.json()["cover_letter"])
 
+        with patch.dict(
+            os.environ,
+            {"CLOUDFLARE_ACCOUNT_ID": "test-account", "CLOUDFLARE_API_TOKEN": "test-token"},
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
+                mock_model.return_value.invoke.return_value = SimpleNamespace(
+                    content="Dear Acme team, I am applying for the data analyst internship."
+                )
+                ai_letter = self.client.post(
+                    f"/api/jobs/{job_id}/letter",
+                    headers=self.headers(),
+                    json={"consent_to_ai": True},
+                )
+        self.assertEqual(ai_letter.status_code, 200, ai_letter.text)
+        self.assertEqual(ai_letter.json()["source"], "ai")
+
         updated = self.client.patch(
             f"/api/jobs/{job_id}",
             headers=self.headers(),
@@ -160,6 +180,7 @@ class EasyPlyTestCase(unittest.TestCase):
             "Data Analyst Intern\nCompany: Acme Labs\nLocation: Paris\n"
             "Application deadline: 15 January 2027\nRequirements include Python and SQL."
         )
+        offer_url = "https://acme.example/jobs/data-analyst"
         with patch.dict(
             os.environ,
             {
@@ -172,10 +193,11 @@ class EasyPlyTestCase(unittest.TestCase):
                 local = self.client.post(
                     "/api/parse-offer",
                     headers=self.headers(),
-                    json={"text": offer_text},
+                    json={"text": offer_text, "url": offer_url},
                 )
                 self.assertEqual(local.status_code, 200, local.text)
                 self.assertEqual(local.json()["source"], "local")
+                self.assertEqual(local.json()["url"], offer_url)
                 mock_model.assert_not_called()
 
                 mock_model.return_value.invoke.return_value = SimpleNamespace(
@@ -184,15 +206,17 @@ class EasyPlyTestCase(unittest.TestCase):
                 ai = self.client.post(
                     "/api/parse-offer",
                     headers=self.headers(),
-                    json={"text": offer_text, "use_ai": True},
+                    json={"text": offer_text, "url": offer_url, "use_ai": True},
                 )
 
         self.assertEqual(ai.status_code, 200, ai.text)
         self.assertEqual(ai.json()["source"], "ai")
         self.assertEqual(ai.json()["company"], "Acme Labs AI")
         self.assertEqual(ai.json()["location"], "Paris")
+        self.assertEqual(ai.json()["url"], offer_url)
         self.assertIn("Requirements include Python and SQL", ai.json()["description"])
         self.assertIn("untrusted data", str(mock_model.return_value.invoke.call_args.args[0]))
+        self.assertIn(offer_url, str(mock_model.return_value.invoke.call_args.args[0]))
 
     def test_offer_extraction_falls_back_to_local_parser_when_ai_fails(self) -> None:
         self.register()
@@ -296,6 +320,8 @@ class EasyPlyTestCase(unittest.TestCase):
             "https://api.cloudflare.com/client/v4/accounts/test-account/ai/v1",
         )
         self.assertEqual(mock_model.call_args.kwargs["api_key"], "test-token")
+        self.assertEqual(mock_model.call_args.kwargs["timeout"], 20)
+        self.assertEqual(mock_model.call_args.kwargs["max_retries"], 2)
 
     def test_ai_provider_failure_reports_local_fallback(self) -> None:
         with patch.dict(
@@ -310,8 +336,44 @@ class EasyPlyTestCase(unittest.TestCase):
                     consent_to_ai=True,
                 )
         self.assertEqual(response["source"], "local")
-        self.assertIn("Cloudflare AI couldn't be reached", response["notice"])
+        self.assertIn("Cloudflare timed out or could not be reached", response["notice"])
         self.assertIn("Dear Hiring Team", response["cover_letter"])
+
+    def test_cloudflare_rate_limit_notice_is_actionable(self) -> None:
+        class RateLimitError(Exception):
+            status_code = 429
+
+        self.assertEqual(
+            easyply.cloudflare_failure_reason(RateLimitError("rate limited")),
+            "Cloudflare's rate limit or daily AI quota was reached (HTTP 429).",
+        )
+
+    def test_cloudflare_retries_a_rate_limited_request(self) -> None:
+        from openai import APIError
+
+        class RateLimitError(APIError):
+            status_code = 429
+            response = SimpleNamespace(headers={"retry-after": "1"})
+
+            def __init__(self) -> None:
+                Exception.__init__(self, "rate limited")
+
+        class RateLimitThenSuccess:
+            calls = 0
+
+            def invoke(self, _: str) -> SimpleNamespace:
+                self.calls += 1
+                if self.calls == 1:
+                    raise RateLimitError()
+                return SimpleNamespace(content="ok")
+
+        model = RateLimitThenSuccess()
+        with patch("app.time.sleep") as sleep:
+            response = easyply.invoke_cloudflare_with_retry(model, "prompt")
+
+        self.assertEqual(response.content, "ok")
+        self.assertEqual(model.calls, 2)
+        sleep.assert_called_once_with(1.0)
 
     def test_missing_cloudflare_credentials_reports_local_fallback(self) -> None:
         with patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "", "CLOUDFLARE_API_TOKEN": ""}):
