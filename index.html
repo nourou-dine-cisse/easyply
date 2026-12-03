@@ -982,8 +982,8 @@
       color: #FFFFFF;
     }
     .readiness-item.done .check-dot {
-      background: var(--spruce);
-      border-color: var(--spruce);
+      background: var(--spruce-action);
+      border-color: var(--spruce-action);
     }
 
     /* =========================================
@@ -1684,8 +1684,8 @@
       color: var(--spruce);
     }
     .step-btn.current {
-      background: var(--spruce);
-      border-color: var(--spruce);
+      background: var(--spruce-action);
+      border-color: var(--spruce-action);
       color: #FFFFFF;
     }
     .stage-closed-row {
@@ -2391,6 +2391,18 @@
     }
     :root[data-theme="dark"] .sort-select {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B5C3BB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    }
+    :root[data-theme="dark"] .inline-stage-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B5C3BB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    }
+    :root[data-theme="dark"] .stage-pill-btn.active {
+      background: var(--spruce-action);
+      border-color: var(--spruce-action);
+      color: #FFFFFF;
+    }
+    :root[data-theme="dark"] .stage-pill-btn.active .pill-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
     }
     :root[data-theme="dark"] .closed-tray { border-top-color: var(--border); }
     :root[data-theme="dark"] .brand-mark { background: var(--spruce-action); }
@@ -3953,6 +3965,26 @@
         fr: {
           title: "Préparation du brouillon",
           steps: ["Assemblage de votre profil et des détails de l’offre"]
+        }
+      },
+      save_job: {
+        en: {
+          title: "Saving application",
+          steps: ["Storing your offer details and notes", "Updating your internship pipeline"]
+        },
+        fr: {
+          title: "Enregistrement de la candidature",
+          steps: ["Sauvegarde de l’offre et de vos notes", "Mise à jour de votre suivi de candidatures"]
+        }
+      },
+      update_job: {
+        en: {
+          title: "Saving changes",
+          steps: ["Updating your application details", "Refreshing your pipeline and prep steps"]
+        },
+        fr: {
+          title: "Enregistrement des modifications",
+          steps: ["Mise à jour de votre candidature", "Actualisation de votre suivi et de la préparation"]
         }
       }
     };
@@ -5785,15 +5817,19 @@
         description: $("#newDescription").value.trim(),
         notes: $("#newNotes").value.trim()
       };
+      const loaderId = showLoading("save_job");
       try {
         const created = await api("/api/jobs", { method: "POST", body: JSON.stringify(payload) });
-        await loadJobs();
+        state.jobs = [created, ...state.jobs.filter((j) => j.id !== created.id)];
+        renderOverview();
+        renderApplications();
         openDrawer(created.id, openTab);
         closeOverlay("createJobOverlay");
         showToast("Application saved.");
       } catch (err) {
         showToast(err.message, true);
       } finally {
+        hideLoading(loaderId);
         submitBtn.disabled = false;
         draftBtn.disabled = false;
       }
@@ -5849,6 +5885,7 @@
         description: $("#editDescription").value.trim(),
         cover_letter: $("#editLetter").value
       };
+      const loaderId = showLoading("update_job");
       try {
         const updated = await api(`/api/jobs/${state.drawerJobId}`, {
           method: "PATCH",
@@ -5865,6 +5902,7 @@
       } catch (err) {
         showToast(err.message, true);
       } finally {
+        hideLoading(loaderId);
         btn.disabled = false;
       }
     });
