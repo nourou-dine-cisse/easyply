@@ -1,0 +1,17 @@
+services:
+  easyply:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      SECRET_KEY: "${SECRET_KEY:-}"
+      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.5-flash}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      DATABASE_PATH: /data/easyply.db
+    volumes:
+      - easyply-data:/data
+    restart: unless-stopped
+
+volumes:
+  easyply-data:

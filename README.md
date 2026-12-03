@@ -1,0 +1,54 @@
+# EasyPly
+
+EasyPly is a standalone internship application tracker. It gives each student a private account, saves job-offer details before listings disappear, tracks application stages and follow-up reminders, and creates editable cover-letter drafts and stage-specific preparation prompts.
+
+It uses FastAPI, SQLite, LangChain, and Google Gemini. Without a Gemini API key, or if Gemini fails, it clearly reports that it used the built-in local letter generator instead. The existing `Entrepreneurship` prototype remains unchanged.
+
+## Run locally
+
+Requires Python 3.10 or later.
+
+```sh
+cd easyply-app
+cp -n .env.example .env
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app:app --reload
+```
+
+Open [http://localhost:8000](http://localhost:8000). The SQLite database is created as `easyply.db` next to `app.py`; override its location with `DATABASE_PATH`.
+
+Add your private AI key to the `GOOGLE_API_KEY` entry in `.env`. Keep `.env` on your machine; it is excluded from Git and Docker images. The app reads it automatically.
+
+## Run with Docker
+
+```sh
+cd easyply-app
+docker compose up --build
+```
+
+Open [http://localhost:8000](http://localhost:8000). Docker Compose keeps the database in a persistent named volume.
+
+For a public HTTPS deployment, set a private random `SECRET_KEY`, set `COOKIE_SECURE=true`, and attach persistent storage at `/data`. Configure the host to route requests to the container's `PORT` (default `8000`) and health-check `/health`.
+
+## Included features
+
+- Sign-up, sign-in, sign-out, and private per-account application data.
+- Separate Overview, Applications, and Profile & account tabs.
+- Offer import from pasted text or a public web link, with editable extracted details.
+- Saved offer description and source link, company, role, location, and deadline.
+- Search, stage filters, status tracking, and follow-up dates.
+- Editable AI-assisted letter drafts after per-draft consent, with a clearly reported local fallback.
+- Interview and next-step prompts that adapt to the application's stage.
+- Password-confirmed account deletion that also removes the account's saved applications.
+- Responsive interface, SQLite persistence, and a Docker deployment path.
+
+AI-assisted drafts use your name, education, skills, achievements, and offer details only after you confirm. Your email, password, and private notes are not shared. If you decline, choose the local draft button instead. Offer-page imports fetch public HTTP(S) pages on standard web ports only. If a site blocks automated access, paste the offer text instead.
+
+## Validate
+
+```sh
+pip install -r requirements-test.txt
+python -m unittest discover -s tests -v
+```
