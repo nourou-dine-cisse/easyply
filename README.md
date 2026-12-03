@@ -21,6 +21,17 @@ Open [http://localhost:8000](http://localhost:8000). The SQLite database is crea
 
 Add your private AI key to the `GOOGLE_API_KEY` entry in `.env`. Keep `.env` on your machine; it is excluded from Git and Docker images. The app reads it automatically.
 
+## Deploy on Vercel
+
+1. Import this repository into Vercel (the root `vercel.json` and `api/index.py` route all requests to FastAPI and bundle `index.html`).
+2. Create a project at [supabase.com](https://supabase.com). In **Project Settings -> Database -> Connection string**, copy the **Transaction pooler** URI (port 6543) and replace `[YOUR-PASSWORD]` with your database password. EasyPly creates its tables on first request (or run `supabase/schema.sql` in the SQL Editor) and enables row level security so the public Supabase API cannot read them.
+3. Add these Environment Variables in **Project Settings -> Environment Variables**:
+   - `DATABASE_URL` (the Supabase transaction pooler URI; required on Vercel)
+   - `SECRET_KEY` (a fixed random string so user sessions persist across serverless cold starts)
+   - `COOKIE_SECURE=true`
+   - `GOOGLE_API_KEY` (optional, for Gemini cover-letter tailoring)
+4. Visit `/health` after deploying and verify it returns `{"status": "ok", "database": "postgres"}`.
+
 ## Run with Docker
 
 ```sh

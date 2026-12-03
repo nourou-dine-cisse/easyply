@@ -12,8 +12,14 @@ import app as easyply
 
 class EasyPlyTestCase(unittest.TestCase):
     def setUp(self) -> None:
+        self.env_patcher = patch.dict(
+            os.environ,
+            {"DATABASE_URL": "", "POSTGRES_URL": "", "POSTGRES_PRISMA_URL": ""},
+        )
+        self.env_patcher.start()
         self.temporary_directory = tempfile.TemporaryDirectory()
         easyply.DATABASE_PATH = Path(self.temporary_directory.name) / "test.db"
+        easyply._INITIALIZED_TARGETS.clear()
         self.client = TestClient(easyply.app)
         self.client.__enter__()
         session = self.client.get("/api/session").json()
@@ -22,6 +28,7 @@ class EasyPlyTestCase(unittest.TestCase):
     def tearDown(self) -> None:
         self.client.__exit__(None, None, None)
         self.temporary_directory.cleanup()
+        self.env_patcher.stop()
 
     def headers(self) -> dict[str, str]:
         return {"X-CSRF-Token": self.csrf}
@@ -249,6 +256,45 @@ class EasyPlyTestCase(unittest.TestCase):
         )
         self.assertEqual(recreated.status_code, 201, recreated.text)
         self.assertEqual(self.client.get("/api/jobs").json(), [])
+
+    def test_postgres_url_normalization_and_adapter_sql_translation(self) -> None:
+        with patch.dict(os.environ, {"DATABASE_URL": "postgres://example-user:example-pass@db.example.com/db?sslmode=require"}):
+            self.assertEqual(
+                easyply.get_database_url(),
+                "postgresql://example-user:example-pass@db.example.com/db?sslmode=require",
+            )
+            self.assertEqual(easyply.database_backend_name(), "postgres")
+            health = self.client.get("/health")
+            self.assertEqual(health.status_code, 200)
+            self.assertEqual(health.json(), {"status": "ok", "database": "postgres"})
+
+        executed: list[tuple[str, tuple]] = []
+
+        class DummyCursor:
+            def fetchone(self):
+                return {"id": 42}
+
+        class DummyConnection:
+            def execute(self, sql: str, params: tuple):
+                executed.append((sql, params))
+                return DummyCursor()
+
+        adapter = easyply.DatabaseAdapter(DummyConnection(), is_postgres=True)
+        row = adapter.fetchone("SELECT id FROM users WHERE id = ?", (42,))
+        self.assertEqual(row, {"id": 42})
+        self.assertEqual(executed[0][0], "SELECT id FROM users WHERE id = %s")
+        self.assertEqual(executed[0][1], (42,))
+
+    def test_vercel_requires_database_url_instead_of_ephemeral_sqlite(self) -> None:
+        with patch.object(easyply, "IS_VERCEL", True):
+            with self.assertRaises(RuntimeError) as raised:
+                easyply._connect_raw()
+        self.assertIn("DATABASE_URL", str(raised.exception))
+
+    def test_vercel_entrypoint_exports_fastapi_app(self) -> None:
+        import api.index as vercel_entry
+
+        self.assertIs(vercel_entry.app, easyply.app)
 
 
 if __name__ == "__main__":

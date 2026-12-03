@@ -12,11 +12,11 @@ import secrets
 import socket
 import sqlite3
 import ssl
-from contextlib import asynccontextmanager, closing
-from datetime import date
+from contextlib import asynccontextmanager, contextmanager
+from datetime import date, datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Iterator, Literal
 from urllib.parse import urljoin, urlsplit
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
@@ -28,7 +28,27 @@ from dotenv import load_dotenv
 
 load_dotenv(dotenv_path=Path(__file__).with_name(".env"), override=False)
 
-DATABASE_PATH = Path(os.environ.get("DATABASE_PATH", Path(__file__).with_name("easyply.db")))
+IS_VERCEL = os.environ.get("VERCEL") == "1"
+DEFAULT_SQLITE_PATH = (
+    Path("/tmp/easyply.db") if IS_VERCEL else Path(__file__).with_name("easyply.db")
+)
+DATABASE_PATH = Path(os.environ.get("DATABASE_PATH", DEFAULT_SQLITE_PATH))
+ALLOWED_JOB_UPDATE_COLUMNS = frozenset(
+    {
+        "url",
+        "company",
+        "title",
+        "location",
+        "application_deadline",
+        "description",
+        "status",
+        "follow_up_date",
+        "applied_on",
+        "notes",
+        "cover_letter",
+    }
+)
+_INITIALIZED_TARGETS: set[tuple[str, str]] = set()
 STATUS_VALUES = (
     "to_apply",
     "applied",
@@ -52,51 +72,202 @@ MAX_OFFER_BYTES = 1_000_000
 logger = logging.getLogger("easyply.ai")
 
 
-def connect_database() -> sqlite3.Connection:
+def get_database_url() -> str:
+    raw = (
+        os.environ.get("DATABASE_URL")
+        or os.environ.get("POSTGRES_URL")
+        or os.environ.get("POSTGRES_PRISMA_URL")
+        or ""
+    ).strip()
+    if raw.startswith("postgres://"):
+        return "postgresql://" + raw[len("postgres://") :]
+    return raw
+
+
+def database_backend_name() -> str:
+    if get_database_url():
+        return "postgres"
+    return "sqlite"
+
+
+def normalize_row(row: Any) -> dict[str, Any]:
+    data = dict(row)
+    for key, value in data.items():
+        if isinstance(value, (datetime, date)):
+            data[key] = value.isoformat()
+    return data
+
+
+def is_unique_violation(error: Exception) -> bool:
+    if isinstance(error, sqlite3.IntegrityError):
+        return True
+    return getattr(error, "sqlstate", None) == "23505" or getattr(error, "pgcode", None) == "23505"
+
+
+class DatabaseAdapter:
+    def __init__(self, connection: Any, is_postgres: bool) -> None:
+        self.connection = connection
+        self.is_postgres = is_postgres
+
+    def _prepare_sql(self, query: str) -> str:
+        return query.replace("?", "%s") if self.is_postgres else query
+
+    def execute(self, query: str, params: tuple[Any, ...] | list[Any] = ()) -> Any:
+        return self.connection.execute(self._prepare_sql(query), tuple(params))
+
+    def fetchone(self, query: str, params: tuple[Any, ...] | list[Any] = ()) -> dict[str, Any] | None:
+        row = self.execute(query, params).fetchone()
+        return normalize_row(row) if row is not None else None
+
+    def fetchall(self, query: str, params: tuple[Any, ...] | list[Any] = ()) -> list[dict[str, Any]]:
+        rows = self.execute(query, params).fetchall()
+        return [normalize_row(row) for row in rows]
+
+
+def _connect_raw() -> tuple[Any, bool]:
+    db_url = get_database_url()
+    if db_url:
+        try:
+            import psycopg
+            from psycopg.rows import dict_row
+        except ImportError as error:
+            raise RuntimeError(
+                "PostgreSQL DATABASE_URL is set, but psycopg is not installed."
+            ) from error
+        # prepare_threshold=None keeps psycopg compatible with Supabase's
+        # transaction-mode pooler (port 6543), which does not support prepared statements.
+        connection = psycopg.connect(
+            db_url, row_factory=dict_row, connect_timeout=10, prepare_threshold=None
+        )
+        return connection, True
+    if IS_VERCEL:
+        raise RuntimeError(
+            "DATABASE_URL is not set. Add your Supabase Postgres connection string "
+            "to the Vercel environment variables."
+        )
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(DATABASE_PATH, timeout=10)
     connection.row_factory = sqlite3.Row
     connection.execute("PRAGMA foreign_keys = ON")
-    return connection
+    return connection, False
 
 
 def initialize_database() -> None:
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with closing(connect_database()) as connection:
+    db_url = get_database_url()
+    target_key = ("postgres", db_url) if db_url else ("sqlite", str(DATABASE_PATH))
+    connection, is_postgres = _connect_raw()
+    try:
         with connection:
-            connection.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS users (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    name TEXT NOT NULL,
-                    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                    password_hash TEXT NOT NULL,
-                    university TEXT NOT NULL DEFAULT '',
-                    degree TEXT NOT NULL DEFAULT '',
-                    skills TEXT NOT NULL DEFAULT '',
-                    achievements TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                );
-                CREATE TABLE IF NOT EXISTS jobs (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-                    url TEXT NOT NULL DEFAULT '',
-                    company TEXT NOT NULL DEFAULT '',
-                    title TEXT NOT NULL,
-                    location TEXT NOT NULL DEFAULT '',
-                    application_deadline TEXT NOT NULL DEFAULT '',
-                    description TEXT NOT NULL DEFAULT '',
-                    status TEXT NOT NULL DEFAULT 'to_apply',
-                    follow_up_date TEXT NOT NULL DEFAULT '',
-                    applied_on TEXT NOT NULL DEFAULT '',
-                    notes TEXT NOT NULL DEFAULT '',
-                    cover_letter TEXT NOT NULL DEFAULT '',
-                    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-                );
-                CREATE INDEX IF NOT EXISTS jobs_user_updated
-                    ON jobs(user_id, updated_at DESC, id DESC);
-                """
-            )
+            if is_postgres:
+                statements = (
+                    """
+                    CREATE TABLE IF NOT EXISTS users (
+                        id SERIAL PRIMARY KEY,
+                        name TEXT NOT NULL,
+                        email TEXT NOT NULL UNIQUE,
+                        password_hash TEXT NOT NULL,
+                        university TEXT NOT NULL DEFAULT '',
+                        degree TEXT NOT NULL DEFAULT '',
+                        skills TEXT NOT NULL DEFAULT '',
+                        achievements TEXT NOT NULL DEFAULT '',
+                        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """,
+                    """
+                    CREATE UNIQUE INDEX IF NOT EXISTS users_email_lower_idx
+                        ON users (LOWER(email))
+                    """,
+                    """
+                    CREATE TABLE IF NOT EXISTS jobs (
+                        id SERIAL PRIMARY KEY,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        url TEXT NOT NULL DEFAULT '',
+                        company TEXT NOT NULL DEFAULT '',
+                        title TEXT NOT NULL,
+                        location TEXT NOT NULL DEFAULT '',
+                        application_deadline TEXT NOT NULL DEFAULT '',
+                        description TEXT NOT NULL DEFAULT '',
+                        status TEXT NOT NULL DEFAULT 'to_apply',
+                        follow_up_date TEXT NOT NULL DEFAULT '',
+                        applied_on TEXT NOT NULL DEFAULT '',
+                        notes TEXT NOT NULL DEFAULT '',
+                        cover_letter TEXT NOT NULL DEFAULT '',
+                        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """,
+                    """
+                    CREATE INDEX IF NOT EXISTS jobs_user_updated
+                        ON jobs (user_id, updated_at DESC, id DESC)
+                    """,
+                    # Supabase exposes public tables through its REST API. Enabling RLS with
+                    # no policies blocks the public anon key; this server connects as the
+                    # database owner, which bypasses RLS.
+                    "ALTER TABLE users ENABLE ROW LEVEL SECURITY",
+                    "ALTER TABLE jobs ENABLE ROW LEVEL SECURITY",
+                )
+                for statement in statements:
+                    connection.execute(statement)
+            else:
+                connection.executescript(
+                    """
+                    CREATE TABLE IF NOT EXISTS users (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name TEXT NOT NULL,
+                        email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                        password_hash TEXT NOT NULL,
+                        university TEXT NOT NULL DEFAULT '',
+                        degree TEXT NOT NULL DEFAULT '',
+                        skills TEXT NOT NULL DEFAULT '',
+                        achievements TEXT NOT NULL DEFAULT '',
+                        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    );
+                    CREATE TABLE IF NOT EXISTS jobs (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                        url TEXT NOT NULL DEFAULT '',
+                        company TEXT NOT NULL DEFAULT '',
+                        title TEXT NOT NULL,
+                        location TEXT NOT NULL DEFAULT '',
+                        application_deadline TEXT NOT NULL DEFAULT '',
+                        description TEXT NOT NULL DEFAULT '',
+                        status TEXT NOT NULL DEFAULT 'to_apply',
+                        follow_up_date TEXT NOT NULL DEFAULT '',
+                        applied_on TEXT NOT NULL DEFAULT '',
+                        notes TEXT NOT NULL DEFAULT '',
+                        cover_letter TEXT NOT NULL DEFAULT '',
+                        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    );
+                    CREATE INDEX IF NOT EXISTS jobs_user_updated
+                        ON jobs(user_id, updated_at DESC, id DESC);
+                    """
+                )
+        _INITIALIZED_TARGETS.add(target_key)
+    finally:
+        connection.close()
+
+
+def ensure_database_initialized() -> None:
+    db_url = get_database_url()
+    target_key = ("postgres", db_url) if db_url else ("sqlite", str(DATABASE_PATH))
+    if target_key not in _INITIALIZED_TARGETS:
+        initialize_database()
+
+
+@contextmanager
+def open_database() -> Iterator[DatabaseAdapter]:
+    ensure_database_initialized()
+    connection, is_postgres = _connect_raw()
+    adapter = DatabaseAdapter(connection, is_postgres)
+    try:
+        yield adapter
+        connection.commit()
+    except BaseException:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
 @asynccontextmanager
@@ -105,14 +276,31 @@ async def lifespan(_: FastAPI):
     yield
 
 
+def _cookie_secure_default() -> bool:
+    explicit = os.environ.get("COOKIE_SECURE", "").strip().lower()
+    if explicit in {"true", "1", "yes"}:
+        return True
+    if explicit in {"false", "0", "no"}:
+        return False
+    return IS_VERCEL
+
+
+_SECRET_KEY = os.environ.get("SECRET_KEY", "").strip()
+if not _SECRET_KEY:
+    if IS_VERCEL:
+        logger.warning(
+            "SECRET_KEY is not set on Vercel; user sessions will reset across cold starts."
+        )
+    _SECRET_KEY = secrets.token_urlsafe(48)
+
 app = FastAPI(title="EasyPly", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     SessionMiddleware,
-    secret_key=os.environ.get("SECRET_KEY") or secrets.token_urlsafe(48),
+    secret_key=_SECRET_KEY,
     session_cookie="easyply_session",
     max_age=60 * 60 * 24 * 14,
     same_site="lax",
-    https_only=os.environ.get("COOKIE_SECURE", "").lower() == "true",
+    https_only=_cookie_secure_default(),
 )
 
 
@@ -252,28 +440,28 @@ def current_user(request: Request) -> dict:
     user_id = request.session.get("user_id")
     if not isinstance(user_id, int):
         raise HTTPException(status_code=401, detail="Please sign in to continue.")
-    with closing(connect_database()) as connection:
-        row = connection.execute(
+    with open_database() as db:
+        row = db.fetchone(
             """
             SELECT id, name, email, university, degree, skills, achievements
             FROM users WHERE id = ?
             """,
             (user_id,),
-        ).fetchone()
+        )
     if row is None:
         request.session.clear()
         raise HTTPException(status_code=401, detail="Please sign in to continue.")
-    return dict(row)
+    return row
 
 
 def get_owned_job(job_id: int, user_id: int) -> dict:
-    with closing(connect_database()) as connection:
-        row = connection.execute(
+    with open_database() as db:
+        row = db.fetchone(
             "SELECT * FROM jobs WHERE id = ? AND user_id = ?", (job_id, user_id)
-        ).fetchone()
+        )
     if row is None:
         raise HTTPException(status_code=404, detail="Application not found.")
-    return dict(row)
+    return row
 
 
 class OfferHTMLParser(HTMLParser):
@@ -731,12 +919,12 @@ def stage_tips(profile: dict, job: dict) -> list[str]:
 
 @app.get("/", include_in_schema=False)
 async def index() -> FileResponse:
-    return FileResponse(Path(__file__).with_name("index.html"))
+    return FileResponse(Path(__file__).resolve().with_name("index.html"))
 
 
 @app.get("/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok"}
+    return {"status": "ok", "database": database_backend_name()}
 
 
 @app.get("/api/session")
@@ -769,16 +957,19 @@ async def session_info(request: Request) -> dict:
 
 @app.post("/api/auth/register", status_code=201, dependencies=[Depends(require_csrf)])
 async def register(payload: RegisterInput, request: Request) -> dict:
-    with closing(connect_database()) as connection:
-        try:
-            with connection:
-                cursor = connection.execute(
-                    "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-                    (payload.name, payload.email, password_digest(payload.password)),
-                )
-                user_id = cursor.lastrowid
-        except sqlite3.IntegrityError as error:
+    try:
+        with open_database() as db:
+            row = db.fetchone(
+                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?) RETURNING id",
+                (payload.name, payload.email, password_digest(payload.password)),
+            )
+            if row is None:
+                raise HTTPException(status_code=500, detail="Could not create account.")
+            user_id = row["id"]
+    except Exception as error:
+        if is_unique_violation(error):
             raise HTTPException(status_code=409, detail="An account with that email already exists.") from error
+        raise
     request.session.clear()
     request.session["user_id"] = user_id
     csrf_token(request)
@@ -787,11 +978,11 @@ async def register(payload: RegisterInput, request: Request) -> dict:
 
 @app.post("/api/auth/login", dependencies=[Depends(require_csrf)])
 async def login(payload: LoginInput, request: Request) -> dict:
-    with closing(connect_database()) as connection:
-        row = connection.execute(
-            "SELECT id, password_hash FROM users WHERE email = ? COLLATE NOCASE",
+    with open_database() as db:
+        row = db.fetchone(
+            "SELECT id, password_hash FROM users WHERE LOWER(email) = LOWER(?)",
             (payload.email.strip(),),
-        ).fetchone()
+        )
     if row is None or not password_matches(payload.password, row["password_hash"]):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
     request.session.clear()
@@ -813,14 +1004,13 @@ async def delete_account(
     request: Request,
     user: dict = Depends(current_user),
 ) -> Response:
-    with closing(connect_database()) as connection:
-        with connection:
-            row = connection.execute(
-                "SELECT password_hash FROM users WHERE id = ?", (user["id"],)
-            ).fetchone()
-            if row is None or not password_matches(payload.password, row["password_hash"]):
-                raise HTTPException(status_code=401, detail="Password is incorrect.")
-            connection.execute("DELETE FROM users WHERE id = ?", (user["id"],))
+    with open_database() as db:
+        row = db.fetchone(
+            "SELECT password_hash FROM users WHERE id = ?", (user["id"],)
+        )
+        if row is None or not password_matches(payload.password, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Password is incorrect.")
+        db.execute("DELETE FROM users WHERE id = ?", (user["id"],))
     request.session.clear()
     return Response(status_code=204)
 
@@ -832,23 +1022,22 @@ async def read_profile(user: dict = Depends(current_user)) -> dict:
 
 @app.patch("/api/profile", dependencies=[Depends(require_csrf)])
 async def update_profile(payload: ProfileInput, user: dict = Depends(current_user)) -> dict:
-    with closing(connect_database()) as connection:
-        with connection:
-            connection.execute(
-                """
-                UPDATE users
-                SET name = ?, university = ?, degree = ?, skills = ?, achievements = ?
-                WHERE id = ?
-                """,
-                (
-                    payload.name.strip(),
-                    payload.university.strip(),
-                    payload.degree.strip(),
-                    payload.skills.strip(),
-                    payload.achievements.strip(),
-                    user["id"],
-                ),
-            )
+    with open_database() as db:
+        db.execute(
+            """
+            UPDATE users
+            SET name = ?, university = ?, degree = ?, skills = ?, achievements = ?
+            WHERE id = ?
+            """,
+            (
+                payload.name.strip(),
+                payload.university.strip(),
+                payload.degree.strip(),
+                payload.skills.strip(),
+                payload.achievements.strip(),
+                user["id"],
+            ),
+        )
     return await read_profile(user={**user, **payload.model_dump()})
 
 
@@ -864,42 +1053,43 @@ async def parse_offer(payload: OfferInput, _: dict = Depends(current_user)) -> d
 
 @app.get("/api/jobs")
 async def list_jobs(user: dict = Depends(current_user)) -> list[dict]:
-    with closing(connect_database()) as connection:
-        rows = connection.execute(
+    with open_database() as db:
+        return db.fetchall(
             "SELECT * FROM jobs WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
             (user["id"],),
-        ).fetchall()
-    return [dict(row) for row in rows]
+        )
 
 
 @app.post("/api/jobs", status_code=201, dependencies=[Depends(require_csrf)])
 async def create_job(payload: JobCreate, user: dict = Depends(current_user)) -> dict:
     data = payload.model_dump()
     data["applied_on"] = date.today().isoformat() if data["status"] != "to_apply" else ""
-    with closing(connect_database()) as connection:
-        with connection:
-            cursor = connection.execute(
-                """
-                INSERT INTO jobs (
-                    user_id, url, company, title, location, application_deadline,
-                    description, status, follow_up_date, applied_on, notes
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    user["id"],
-                    data["url"].strip(),
-                    data["company"].strip(),
-                    data["title"],
-                    data["location"].strip(),
-                    data["application_deadline"].strip(),
-                    data["description"].strip(),
-                    data["status"],
-                    data["follow_up_date"].strip(),
-                    data["applied_on"],
-                    data["notes"].strip(),
-                ),
-            )
-            job_id = cursor.lastrowid
+    with open_database() as db:
+        row = db.fetchone(
+            """
+            INSERT INTO jobs (
+                user_id, url, company, title, location, application_deadline,
+                description, status, follow_up_date, applied_on, notes
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            RETURNING id
+            """,
+            (
+                user["id"],
+                data["url"].strip(),
+                data["company"].strip(),
+                data["title"],
+                data["location"].strip(),
+                data["application_deadline"].strip(),
+                data["description"].strip(),
+                data["status"],
+                data["follow_up_date"].strip(),
+                data["applied_on"],
+                data["notes"].strip(),
+            ),
+        )
+        if row is None:
+            raise HTTPException(status_code=500, detail="Could not save application.")
+        job_id = row["id"]
     return get_owned_job(job_id, user["id"])
 
 
@@ -916,7 +1106,11 @@ async def update_job(
     job_id: int, payload: JobUpdate, user: dict = Depends(current_user)
 ) -> dict:
     existing = get_owned_job(job_id, user["id"])
-    updates = payload.model_dump(exclude_unset=True)
+    updates = {
+        key: value
+        for key, value in payload.model_dump(exclude_unset=True).items()
+        if key in ALLOWED_JOB_UPDATE_COLUMNS
+    }
     if not updates:
         return existing
     if "title" in updates and updates["title"] is not None and not updates["title"].strip():
@@ -927,13 +1121,12 @@ async def update_job(
     assignments = ", ".join(f"{key} = ?" for key in updates)
     values = list(updates.values())
     values.extend([job_id, user["id"]])
-    with closing(connect_database()) as connection:
-        with connection:
-            connection.execute(
-                f"UPDATE jobs SET {assignments}, updated_at = CURRENT_TIMESTAMP "
-                "WHERE id = ? AND user_id = ?",
-                values,
-            )
+    with open_database() as db:
+        db.execute(
+            f"UPDATE jobs SET {assignments}, updated_at = CURRENT_TIMESTAMP "
+            "WHERE id = ? AND user_id = ?",
+            values,
+        )
     return get_owned_job(job_id, user["id"])
 
 
@@ -943,11 +1136,10 @@ async def update_job(
     dependencies=[Depends(require_csrf)],
 )
 async def delete_job(job_id: int, user: dict = Depends(current_user)) -> Response:
-    with closing(connect_database()) as connection:
-        with connection:
-            cursor = connection.execute(
-                "DELETE FROM jobs WHERE id = ? AND user_id = ?", (job_id, user["id"])
-            )
+    with open_database() as db:
+        cursor = db.execute(
+            "DELETE FROM jobs WHERE id = ? AND user_id = ?", (job_id, user["id"])
+        )
     if cursor.rowcount == 0:
         raise HTTPException(status_code=404, detail="Application not found.")
     return Response(status_code=204)
