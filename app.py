@@ -93,7 +93,7 @@ def create_cloudflare_chat_model() -> Any:
         base_url=f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1",
         api_key=api_token,
         timeout=20,
-        max_retries=2,
+        max_retries=0,
     )
 
 
@@ -733,6 +733,24 @@ def extract_offer(text: str, url: str, is_html: bool) -> dict[str, str]:
     }
 
 
+def response_text(content: Any) -> str:
+    if isinstance(content, str):
+        return content.strip()
+    if not isinstance(content, list):
+        return ""
+    parts = []
+    for part in content:
+        if isinstance(part, str):
+            text = part
+        elif isinstance(part, dict):
+            text = part.get("text", "")
+        else:
+            text = getattr(part, "text", "")
+        if isinstance(text, str) and text.strip():
+            parts.append(text.strip())
+    return "\n".join(parts)
+
+
 def extract_offer_with_ai(text: str, url: str, is_html: bool, use_ai: bool) -> dict[str, str]:
     local_result = extract_offer(text, url, is_html)
 
@@ -786,19 +804,10 @@ def extract_offer_with_ai(text: str, url: str, is_html: bool, use_ai: bool) -> d
             f"{cloudflare_failure_reason(error)} The local parser was used."
         )
 
-    content = response.content
-    if isinstance(content, list):
-        content = "\n".join(
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and isinstance(part.get("text"), str)
-        )
-    if not isinstance(content, str):
-        content = ""
     content = re.sub(
         r"\A```(?:json)?\s*|\s*```\Z",
         "",
-        content.strip(),
+        response_text(response.content),
         flags=re.IGNORECASE,
     ).strip()
     try:
@@ -996,17 +1005,7 @@ def generate_letter_with_ai(profile: dict, job: dict, consent_to_ai: bool) -> di
             ),
         }
 
-    content = response.content
-    if isinstance(content, str):
-        ai_letter = content.strip()
-    elif isinstance(content, list):
-        ai_letter = "\n".join(
-            part.get("text", "").strip()
-            for part in content
-            if isinstance(part, dict) and isinstance(part.get("text"), str) and part.get("text").strip()
-        )
-    else:
-        ai_letter = ""
+    ai_letter = response_text(response.content)
     if not ai_letter:
         logger.warning("Cloudflare returned an empty cover letter; using the local draft.")
         return {
@@ -1193,7 +1192,7 @@ async def update_profile(payload: ProfileInput, user: dict = Depends(current_use
 
 
 @app.post("/api/parse-offer", dependencies=[Depends(require_csrf)])
-async def parse_offer(payload: OfferInput, _: dict = Depends(current_user)) -> dict[str, str]:
+def parse_offer(payload: OfferInput, _: dict = Depends(current_user)) -> dict[str, str]:
     if payload.text.strip():
         return extract_offer_with_ai(
             payload.text.strip(),

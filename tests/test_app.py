@@ -303,6 +303,34 @@ class EasyPlyTestCase(unittest.TestCase):
                 self.assertNotIn("test-key", response["cover_letter"])
                 mock_model.assert_not_called()
 
+    def test_ai_letter_accepts_text_content_blocks(self) -> None:
+        with patch.dict(
+            os.environ,
+            {
+                "CLOUDFLARE_ACCOUNT_ID": "test-account",
+                "CLOUDFLARE_API_TOKEN": "test-token",
+                "CLOUDFLARE_MODEL": "test-model",
+            },
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
+                mock_model.return_value.invoke.return_value = SimpleNamespace(
+                    content=[
+                        {"type": "text", "text": "Dear Acme team,"},
+                        SimpleNamespace(text="I am applying for the internship."),
+                    ]
+                )
+                response = easyply.generate_letter_with_ai(
+                    {"name": "Alex"},
+                    {"title": "Data Intern", "company": "Acme"},
+                    consent_to_ai=True,
+                )
+
+        self.assertEqual(response["source"], "ai")
+        self.assertEqual(
+            response["cover_letter"],
+            "Dear Acme team,\nI am applying for the internship.",
+        )
+
     def test_ai_generation_defaults_to_cloudflare_workers_ai_model(self) -> None:
         with patch.dict(
             os.environ,
@@ -325,7 +353,7 @@ class EasyPlyTestCase(unittest.TestCase):
         )
         self.assertEqual(mock_model.call_args.kwargs["api_key"], "test-token")
         self.assertEqual(mock_model.call_args.kwargs["timeout"], 20)
-        self.assertEqual(mock_model.call_args.kwargs["max_retries"], 2)
+        self.assertEqual(mock_model.call_args.kwargs["max_retries"], 0)
 
     def test_ai_provider_failure_reports_local_fallback(self) -> None:
         with patch.dict(

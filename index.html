@@ -1907,7 +1907,7 @@
       padding: 20px 22px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      background: #FCFDFB;
+      background: var(--bg-surface);
       font-family: var(--font-display);
       font-size: 16.5px;
       line-height: 1.72;
@@ -1916,7 +1916,7 @@
     }
     .letter-canvas:focus {
       outline: none;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border-color: var(--spruce);
       box-shadow: 0 0 0 3px rgba(27, 94, 75, 0.14);
     }
@@ -2013,6 +2013,19 @@
       box-shadow: var(--shadow-modal);
       padding: 22px;
       animation: popIn 180ms var(--ease-out);
+    }
+    .capture-overlay {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0;
+    }
+    .capture-modal {
+      width: min(100vw, 680px);
+      height: 100dvh;
+      max-height: 100dvh;
+      margin-left: auto;
+      border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+      animation: slideInRight 220ms var(--ease-out);
     }
     .modal-sm { width: min(100%, 480px); }
     .modal-head {
@@ -2247,6 +2260,18 @@
     :root[data-theme="dark"] .field input::placeholder,
     :root[data-theme="dark"] .field textarea::placeholder {
       color: #A0AEA6;
+      opacity: 1;
+    }
+    :root[data-theme="dark"] #editLetter,
+    :root[data-theme="dark"] #editLetter:focus {
+      background-color: var(--bg-inset);
+      border-color: var(--border-strong);
+      color: var(--ink);
+      caret-color: var(--spruce);
+    }
+    :root[data-theme="dark"] #editLetter::placeholder {
+      color: var(--ink-3);
+      opacity: 1;
     }
     :root[data-theme="dark"] .mono-0 { background: #1D382E; color: #A3DEC7; }
     :root[data-theme="dark"] .mono-1 { background: #202F49; color: #A8C4F2; }
@@ -3123,8 +3148,8 @@
   <!-- =========================================
        MODAL: ADD NEW APPLICATION (QUICK CAPTURE)
        ========================================= -->
-  <div id="createJobOverlay" class="modal-overlay hidden" role="presentation">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="createDialogTitle">
+  <div id="createJobOverlay" class="modal-overlay capture-overlay hidden" role="presentation">
+    <section class="modal capture-modal" role="dialog" aria-modal="true" aria-labelledby="createDialogTitle">
       <div class="modal-head">
         <div>
           <h2 id="createDialogTitle">Add an application</h2>
@@ -3615,6 +3640,9 @@
       "Creating a private starter draft…": "Création d’un brouillon privé…",
       "Extracting with AI… The full offer is preserved for review.": "Extraction par IA… Le texte complet de l’offre est conservé pour vérification.",
       "Extracting locally… No offer text is being sent to AI.": "Extraction sans IA… Aucun texte d’offre n’est envoyé à un service d’IA.",
+      "Local details are ready. AI is refining the offer fields…": "Les informations locales sont prêtes. L’IA affine les champs de l’offre…",
+      "AI extraction failed; your local details are still available.": "L’extraction par IA a échoué ; les informations locales restent disponibles.",
+      "AI couldn't find readable offer text; local details are still available.": "L’IA n’a pas trouvé de texte d’offre lisible ; les informations locales restent disponibles.",
       "Details extracted. Review and adjust below before saving.": "Informations extraites. Vérifiez et corrigez-les avant l’enregistrement.",
       "No matching applications or commands.": "Aucune candidature ou commande correspondante.",
       "Add a new application": "Ajouter une candidature",
@@ -3727,7 +3755,10 @@
       cmdIndex: 0,
       cmdItems: [],
       toastTimer: null,
-      dragJobId: null
+      dragJobId: null,
+      offerExtractionRunId: 0,
+      letterRequestId: 0,
+      pendingQuickPatches: new Set()
     };
 
     const STATIC_TEXT_NODES = [];
@@ -4725,6 +4756,20 @@
     }
 
     async function quickPatchJob(jobId, payload, toastMsg) {
+      if (state.pendingQuickPatches.has(jobId)) return;
+      const previous = state.jobs.find((job) => job.id === jobId);
+      if (!previous) return;
+
+      state.pendingQuickPatches.add(jobId);
+      const optimistic = { ...previous, ...payload };
+      state.jobs = state.jobs.map((job) => (job.id === jobId ? optimistic : job));
+      renderOverview();
+      renderApplications();
+      if (state.drawerJobId === jobId) {
+        syncDrawerHeader(optimistic);
+        if (payload.follow_up_date !== undefined) $("#editFollowUp").value = optimistic.follow_up_date || "";
+      }
+
       try {
         const updated = await api(`/api/jobs/${jobId}`, {
           method: "PATCH",
@@ -4740,7 +4785,16 @@
         }
         if (toastMsg) showToast(toastMsg);
       } catch (err) {
+        state.jobs = state.jobs.map((job) => (job.id === jobId ? previous : job));
+        renderOverview();
+        renderApplications();
+        if (state.drawerJobId === jobId) {
+          syncDrawerHeader(previous);
+          if (payload.follow_up_date !== undefined) $("#editFollowUp").value = previous.follow_up_date || "";
+        }
         showToast(err.message, true);
+      } finally {
+        state.pendingQuickPatches.delete(jobId);
       }
     }
 
@@ -4853,6 +4907,8 @@
       $("#editNotes").value = job.notes || "";
       $("#editDescription").value = job.description || "";
       $("#editLetter").value = job.cover_letter || "";
+      $("#generateLocalButton").disabled = false;
+      $("#generateLetterButton").disabled = !state.aiAvailable;
 
       updateOfferReader(job.description);
       updateWordCount();
@@ -4862,7 +4918,7 @@
       $("#jobDrawerOverlay").classList.remove("hidden");
       loadDrawerPrep(job.id);
       if (initialTab === "letter" && !(job.cover_letter || "").trim()) {
-        requestLetter(false, $("#generateLocalButton"));
+        requestLetter(false);
       }
     }
 
@@ -4937,18 +4993,22 @@
       }
     }
 
-    async function requestLetter(consentToAI, button) {
+    async function requestLetter(consentToAI) {
       if (!state.drawerJobId) return;
-      button.disabled = true;
+      const jobId = state.drawerJobId;
+      const requestId = ++state.letterRequestId;
+      const letterButtons = [$("#generateLocalButton"), $("#generateLetterButton")];
+      letterButtons.forEach((letterButton) => { letterButton.disabled = true; });
       const notice = $("#letterNotice");
       notice.className = "letter-notice-banner";
       notice.textContent = translateText(consentToAI ? "Tailoring your cover letter with AI…" : "Creating a private starter draft…");
       notice.classList.remove("hidden");
       try {
-        const data = await api(`/api/jobs/${state.drawerJobId}/letter`, {
+        const data = await api(`/api/jobs/${jobId}/letter`, {
           method: "POST",
           body: JSON.stringify({ consent_to_ai: consentToAI })
         });
+        if (requestId !== state.letterRequestId || state.drawerJobId !== jobId) return;
         $("#editLetter").value = data.cover_letter;
         updateWordCount();
         setDrawerDirty(true);
@@ -4957,11 +5017,15 @@
         notice.classList.toggle("warning", data.source !== "ai");
         showToast(data.notice);
       } catch (err) {
+        if (requestId !== state.letterRequestId || state.drawerJobId !== jobId) return;
         notice.textContent = translateText(err.message);
         notice.classList.add("warning");
         showToast(err.message, true);
       } finally {
-        button.disabled = button.id === "generateLetterButton" ? !state.aiAvailable : false;
+        if (requestId === state.letterRequestId) {
+          letterButtons[0].disabled = false;
+          letterButtons[1].disabled = !state.aiAvailable;
+        }
       }
     }
 
@@ -4969,9 +5033,12 @@
        Quick Capture Modal (Create New Application)
        ========================================= */
     function openCreateModal(prefillText = "") {
+      state.offerExtractionRunId += 1;
       $("#createJobForm").reset();
       $("#extractMessage").classList.add("hidden");
       $("#extractMessage").textContent = "";
+      $("#extractAIButton").disabled = false;
+      $("#extractLocalButton").disabled = false;
       populateStatusSelect($("#newStatus"), "to_apply");
 
       if (prefillText) {
@@ -5005,34 +5072,86 @@
     async function runOfferExtract(useAI) {
       const buttons = [$("#extractAIButton"), $("#extractLocalButton")];
       const msg = $("#extractMessage");
+      const requestId = ++state.offerExtractionRunId;
+      const source = {
+        url: $("#offerUrl").value.trim(),
+        text: $("#offerText").value.trim()
+      };
       buttons.forEach((button) => { button.disabled = true; });
       msg.className = "import-status";
       msg.textContent = translateText(useAI
         ? "Extracting with AI… The full offer is preserved for review."
         : "Extracting locally… No offer text is being sent to AI.");
       msg.classList.remove("hidden");
+
+      const applyExtractedOffer = (data, baseline = null) => {
+        const fields = [
+          ["url", "#offerUrl"],
+          ["company", "#newCompany"],
+          ["title", "#newTitle"],
+          ["location", "#newLocation"],
+          ["application_deadline", "#newDeadline"],
+          ["description", "#newDescription"]
+        ];
+        fields.forEach(([key, selector]) => {
+          const field = $(selector);
+          if (!baseline || field.value === baseline[key]) {
+            field.value = data[key] || field.value;
+          }
+        });
+        return Object.fromEntries(fields.map(([key, selector]) => [key, $(selector).value]));
+      };
+
       try {
-        const data = await api("/api/parse-offer", {
+        const localData = await api("/api/parse-offer", {
           method: "POST",
           body: JSON.stringify({
-            url: $("#offerUrl").value.trim(),
-            text: $("#offerText").value.trim(),
-            use_ai: useAI
+            ...source,
+            use_ai: false
           })
         });
-        $("#offerUrl").value = data.url || $("#offerUrl").value;
-        $("#newCompany").value = data.company || "";
-        $("#newTitle").value = data.title || "";
-        $("#newLocation").value = data.location || "";
-        $("#newDeadline").value = data.application_deadline || "";
-        $("#newDescription").value = data.description || "";
-        msg.textContent = translateText(data.notice || "Details extracted. Review and adjust below before saving.");
-        msg.classList.toggle("warning", data.source !== "ai");
+        if (requestId !== state.offerExtractionRunId) return;
+        const baseline = applyExtractedOffer(localData);
+
+        if (!useAI) {
+          msg.textContent = translateText(localData.notice || "Details extracted. Review and adjust below before saving.");
+          msg.classList.toggle("warning", localData.source !== "ai");
+          return;
+        }
+
+        const offerText = (localData.description || source.text).trim();
+        if (!offerText) {
+          msg.textContent = translateText("AI couldn't find readable offer text; local details are still available.");
+          msg.classList.add("warning");
+          return;
+        }
+        msg.textContent = translateText("Local details are ready. AI is refining the offer fields…");
+        try {
+          const aiData = await api("/api/parse-offer", {
+            method: "POST",
+            body: JSON.stringify({
+              url: localData.url || source.url,
+              text: offerText,
+              use_ai: true
+            })
+          });
+          if (requestId !== state.offerExtractionRunId) return;
+          applyExtractedOffer(aiData, baseline);
+          msg.textContent = translateText(aiData.notice || "Details extracted. Review and adjust below before saving.");
+          msg.classList.toggle("warning", aiData.source !== "ai");
+        } catch (err) {
+          if (requestId !== state.offerExtractionRunId) return;
+          msg.className = "import-status warning";
+          msg.textContent = `${translateText("AI extraction failed; your local details are still available.")} ${translateText(err.message)}`;
+        }
       } catch (err) {
+        if (requestId !== state.offerExtractionRunId) return;
         msg.className = "import-status error";
         msg.textContent = translateText(err.message);
       } finally {
-        buttons.forEach((button) => { button.disabled = false; });
+        if (requestId === state.offerExtractionRunId) {
+          buttons.forEach((button) => { button.disabled = false; });
+        }
       }
     }
 
@@ -5052,8 +5171,12 @@
       const el = $(`#${id}`);
       if (!el) return;
       el.classList.add("hidden");
+      if (id === "createJobOverlay") state.offerExtractionRunId += 1;
       if (id === "jobDrawerOverlay") {
+        state.letterRequestId += 1;
         state.drawerJobId = null;
+        $("#generateLocalButton").disabled = false;
+        $("#generateLetterButton").disabled = !state.aiAvailable;
         setDrawerDirty(false);
       }
     }
@@ -5319,10 +5442,10 @@
       };
       try {
         const created = await api("/api/jobs", { method: "POST", body: JSON.stringify(payload) });
-        closeOverlay("createJobOverlay");
         await loadJobs();
-        showToast("Application saved.");
         openDrawer(created.id, openTab);
+        closeOverlay("createJobOverlay");
+        showToast("Application saved.");
       } catch (err) {
         showToast(err.message, true);
       } finally {
@@ -5426,14 +5549,14 @@
     });
 
     // Cover Letter Studio actions
-    $("#generateLocalButton").addEventListener("click", (e) => requestLetter(false, e.currentTarget));
+    $("#generateLocalButton").addEventListener("click", () => requestLetter(false));
     $("#generateLetterButton").addEventListener("click", () => {
       if (!state.aiAvailable) return;
       $("#aiConsentOverlay").classList.remove("hidden");
     });
     $("#confirmAIConsentButton").addEventListener("click", () => {
       closeOverlay("aiConsentOverlay");
-      requestLetter(true, $("#generateLetterButton"));
+      requestLetter(true);
     });
 
     $("#peekOfferToggleBtn").addEventListener("click", () => {

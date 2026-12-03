@@ -3,7 +3,8 @@
   "functions": {
     "app.py": {
       "includeFiles": "index.html",
-      "excludeFiles": "{tests/**,Dockerfile,compose.yaml,README.md}"
+      "excludeFiles": "{tests/**,Dockerfile,compose.yaml,README.md}",
+      "maxDuration": 60
     }
   }
 }

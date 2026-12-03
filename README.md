@@ -36,6 +36,8 @@ Cloudflare Workers AI currently includes a free daily allocation of 10,000 Neuro
    - `CLOUDFLARE_MODEL=@cf/openai/gpt-oss-20b` (optional)
 4. Visit `/health` after deploying and verify it returns `{"status": "ok", "database": "postgres"}`.
 
+The Vercel function allows up to 60 seconds for an AI request. If Cloudflare still times out or rejects a request, EasyPly reports the failure and keeps its local draft or extraction available.
+
 ## Run with Docker
 
 ```sh
