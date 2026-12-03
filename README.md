@@ -21,6 +21,8 @@ Open [http://localhost:8000](http://localhost:8000). The SQLite database is crea
 
 Add your private AI key to the `GOOGLE_API_KEY` entry in `.env`. Keep `.env` on your machine; it is excluded from Git and Docker images. The app reads it automatically.
 
+For private testing, the default model is `gemini-3.6-flash`, which currently has a free tier. Daily request quotas reset at midnight Pacific time; per-minute limits reset sooner, and limits can change. When a quota is exhausted, EasyPly reports that it used its local draft instead. Google requires Paid Services when making Gemini API clients available to users in the EEA, Switzerland, or UK, so do not use the free tier for a public deployment there. See the [Gemini API terms](https://aistudio.google.com/docs/terms), [pricing](https://ai.google.dev/gemini-api/docs/pricing), and [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+
 ## Deploy on Vercel
 
 1. Import the standalone EasyPly repository into Vercel and leave its root directory at `./`. If deploying from a parent monorepo instead, set the root directory to `easyply-app`. Vercel detects the FastAPI app in `app.py`; `vercel.json` bundles `index.html` with the function.
@@ -30,6 +32,7 @@ Add your private AI key to the `GOOGLE_API_KEY` entry in `.env`. Keep `.env` on 
    - `SECRET_KEY` (a fixed random string so user sessions persist across serverless cold starts)
    - `COOKIE_SECURE=true`
    - `GOOGLE_API_KEY` (optional, for Gemini cover-letter tailoring)
+   - `GEMINI_MODEL=gemini-3.6-flash` (optional; this is the private-testing default)
 4. Visit `/health` after deploying and verify it returns `{"status": "ok", "database": "postgres"}`.
 
 ## Run with Docker

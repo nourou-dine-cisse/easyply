@@ -6,7 +6,7 @@ services:
     environment:
       SECRET_KEY: "${SECRET_KEY:-}"
       GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
-      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.5-flash}"
+      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.6-flash}"
       COOKIE_SECURE: "${COOKIE_SECURE:-false}"
       DATABASE_PATH: /data/easyply.db
     volumes:

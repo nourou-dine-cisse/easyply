@@ -817,7 +817,7 @@ def generate_letter_with_ai(profile: dict, job: dict, consent_to_google: bool) -
     )
     try:
         model = ChatGoogleGenerativeAI(
-            model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash"),
+            model=os.environ.get("GEMINI_MODEL", "gemini-3.6-flash"),
             api_key=api_key,
             temperature=0.4,
             retries=2,

@@ -204,6 +204,19 @@ class EasyPlyTestCase(unittest.TestCase):
                 self.assertNotIn("test-key", response["cover_letter"])
                 mock_model.assert_not_called()
 
+    def test_ai_generation_defaults_to_free_tier_model(self) -> None:
+        with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}, clear=True):
+            with patch("langchain_google_genai.ChatGoogleGenerativeAI") as mock_model:
+                mock_model.return_value.invoke.return_value = SimpleNamespace(
+                    content="Dear Acme team, I am interested in the data internship."
+                )
+                easyply.generate_letter_with_ai(
+                    {"name": "Alex"},
+                    {"title": "Data Intern", "company": "Acme"},
+                    consent_to_google=True,
+                )
+        self.assertEqual(mock_model.call_args.kwargs["model"], "gemini-3.6-flash")
+
     def test_ai_provider_failure_reports_local_fallback(self) -> None:
         with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}):
             with patch("langchain_google_genai.ChatGoogleGenerativeAI") as mock_model:
