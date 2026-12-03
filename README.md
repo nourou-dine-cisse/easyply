@@ -2,7 +2,7 @@
 
 EasyPly is a standalone internship application tracker. It gives each student a private account, saves job-offer details before listings disappear, tracks application stages and follow-up reminders, and creates editable cover-letter drafts and stage-specific preparation prompts.
 
-It uses FastAPI, SQLite, LangChain, and Google Gemini. Without a Gemini API key, or if Gemini fails, it clearly reports that it used the built-in local letter generator instead. The existing `Entrepreneurship` prototype remains unchanged.
+It uses FastAPI, SQLite, LangChain, and Cloudflare Workers AI. Without Cloudflare credentials, or if the provider fails, it reports that it used the built-in local parser or letter generator instead. The existing `Entrepreneurship` prototype remains unchanged.
 
 ## Run locally
 
@@ -19,9 +19,9 @@ uvicorn app:app --reload
 
 Open [http://localhost:8000](http://localhost:8000). The SQLite database is created as `easyply.db` next to `app.py`; override its location with `DATABASE_PATH`.
 
-Add your private AI key to the `GOOGLE_API_KEY` entry in `.env`. Keep `.env` on your machine; it is excluded from Git and Docker images. The app reads it automatically.
+Add your Cloudflare account ID and API token to `.env`. Keep `.env` on your machine; it is excluded from Git and Docker images. The default model is `@cf/openai/gpt-oss-20b`; override it with `CLOUDFLARE_MODEL` if needed.
 
-For private testing, the default model is `gemini-3.6-flash`, which currently has a free tier. Daily request quotas reset at midnight Pacific time; per-minute limits reset sooner, and limits can change. When a quota is exhausted, EasyPly reports that it used its local draft instead. Google requires Paid Services when making Gemini API clients available to users in the EEA, Switzerland, or UK, so do not use the free tier for a public deployment there. See the [Gemini API terms](https://aistudio.google.com/docs/terms), [pricing](https://ai.google.dev/gemini-api/docs/pricing), and [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+Cloudflare Workers AI currently includes a free daily allocation of 10,000 Neurons, which resets at 00:00 UTC. At the listed GPT-OSS 20B rates, a rough example of 2,500 input/150 output tokens per extraction and 3,500 input/350 output tokens per letter works out to about 200 extractions, 135 letters, or 80 complete extract-and-letter workflows per day. These are estimates, not limits: offer/profile length, model reasoning, retries, and pricing changes affect usage. Check Cloudflare's [pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/) and dashboard for current rates and usage. Both features fall back locally if the AI is unavailable. Always review extracted details and generated letters before using them.
 
 ## Deploy on Vercel
 
@@ -31,8 +31,9 @@ For private testing, the default model is `gemini-3.6-flash`, which currently ha
    - `DATABASE_URL` (the Supabase transaction pooler URI; required on Vercel)
    - `SECRET_KEY` (a fixed random string so user sessions persist across serverless cold starts)
    - `COOKIE_SECURE=true`
-   - `GOOGLE_API_KEY` (optional, for Gemini cover-letter tailoring)
-   - `GEMINI_MODEL=gemini-3.6-flash` (optional; this is the private-testing default)
+   - `CLOUDFLARE_ACCOUNT_ID` (optional; enables AI features)
+   - `CLOUDFLARE_API_TOKEN` (optional; enables AI features)
+   - `CLOUDFLARE_MODEL=@cf/openai/gpt-oss-20b` (optional)
 4. Visit `/health` after deploying and verify it returns `{"status": "ok", "database": "postgres"}`.
 
 ## Run with Docker
@@ -53,12 +54,13 @@ For a public HTTPS deployment, set a private random `SECRET_KEY`, set `COOKIE_SE
 - Offer import from pasted text or a public web link, with editable extracted details.
 - Saved offer description and source link, company, role, location, and deadline.
 - Search, stage filters, status tracking, and follow-up dates.
+- Optional AI-first offer-field extraction after opt-in, with the existing local parser as fallback.
 - Editable AI-assisted letter drafts after per-draft consent, with a clearly reported local fallback.
 - Interview and next-step prompts that adapt to the application's stage.
 - Password-confirmed account deletion that also removes the account's saved applications.
 - Responsive interface, SQLite persistence, and a Docker deployment path.
 
-AI-assisted drafts use your name, education, skills, achievements, and offer details only after you confirm. Your email, password, and private notes are not shared. If you decline, choose the local draft button instead. Offer-page imports fetch public HTTP(S) pages on standard web ports only. If a site blocks automated access, paste the offer text instead.
+AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you select the AI extraction checkbox; the existing local parser is used when you leave it unchecked or AI fails. For AI-assisted drafts, your name, education, skills, achievements, and offer details are shared only after you confirm. Your email, password, and private notes are not shared. Offer-page imports fetch public HTTP(S) pages on standard web ports only. If a site blocks automated access, paste the offer text instead.
 
 ## Validate
 

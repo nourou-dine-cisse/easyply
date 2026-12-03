@@ -1995,6 +1995,24 @@
       color: var(--spruce);
     }
     .import-status.error { color: var(--crimson); }
+    .import-status.warning { color: var(--ink-3); }
+    .import-ai-choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.45;
+      cursor: pointer;
+    }
+    .import-ai-choice input {
+      width: 16px;
+      height: 16px;
+      margin: 1px 0 0;
+      flex: 0 0 auto;
+      accent-color: var(--spruce);
+    }
 
     .consent-list {
       margin: 0 0 14px;
@@ -2378,7 +2396,7 @@
       </div>
 
       <div class="studio-foot">
-        Private by default. Your notes stay yours, and AI writing only runs after you confirm each draft.
+        Private by default. AI offer extraction runs only when selected; AI letter writing runs only after you confirm each draft.
       </div>
     </div>
 
@@ -2738,7 +2756,7 @@
                   Draft a cover letter directly inside any application's Cover Letter tab. You can create a private starter draft or request an AI-tailored draft.
                 </p>
                 <div class="privacy-callout">
-                  For AI-tailored drafts, EasyPly asks for your confirmation each time and shares only your name, education, skills, achievements, and offer details. Your email, password, and private notes are never shared.
+                  AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you select that option. AI letter drafts require confirmation and share your name, education, skills, achievements, and offer details. Your email, password, and private notes are never shared.
                 </div>
               </div>
             </section>
@@ -2971,9 +2989,13 @@
             <textarea id="offerText" maxlength="30000" style="min-height:84px" placeholder="Paste the job posting text here if the site blocks automated fetch…"></textarea>
           </div>
           <div class="import-well-foot">
-            <span class="field-hint">Common fields are extracted so you can edit them below.</span>
+            <span class="field-hint">Review the extracted fields before saving.</span>
             <button class="btn btn-secondary btn-sm" id="extractButton" type="button">Extract details</button>
           </div>
+          <label class="import-ai-choice" for="useAIForExtraction">
+            <input id="useAIForExtraction" type="checkbox">
+            <span>Try Cloudflare Workers AI for field extraction. The offer text will be sent to Cloudflare; the local parser is used if AI is unavailable.</span>
+          </label>
           <p class="import-status hidden" id="extractMessage" role="status"></p>
         </div>
 
@@ -4150,7 +4172,7 @@
       try {
         const data = await api(`/api/jobs/${state.drawerJobId}/letter`, {
           method: "POST",
-          body: JSON.stringify({ consent_to_google: consentToAI })
+          body: JSON.stringify({ consent_to_ai: consentToAI })
         });
         $("#editLetter").value = data.cover_letter;
         updateWordCount();
@@ -4210,14 +4232,16 @@
       const msg = $("#extractMessage");
       btn.disabled = true;
       msg.className = "import-status";
-      msg.textContent = "Reading the offer…";
+      const useAI = $("#useAIForExtraction").checked;
+      msg.textContent = useAI ? "Reading the offer with AI…" : "Reading the offer…";
       msg.classList.remove("hidden");
       try {
         const data = await api("/api/parse-offer", {
           method: "POST",
           body: JSON.stringify({
             url: $("#offerUrl").value.trim(),
-            text: $("#offerText").value.trim()
+            text: $("#offerText").value.trim(),
+            use_ai: useAI
           })
         });
         $("#offerUrl").value = data.url || $("#offerUrl").value;
@@ -4226,7 +4250,8 @@
         $("#newLocation").value = data.location || "";
         $("#newDeadline").value = data.application_deadline || "";
         $("#newDescription").value = data.description || "";
-        msg.textContent = "Details extracted. Review and adjust below before saving.";
+        msg.textContent = data.notice || "Details extracted. Review and adjust below before saving.";
+        msg.classList.toggle("warning", useAI && data.source !== "ai");
       } catch (err) {
         msg.className = "import-status error";
         msg.textContent = err.message;

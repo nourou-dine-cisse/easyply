@@ -110,7 +110,9 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertTrue(job.json()["applied_on"])
 
         letter = self.client.post(
-            f"/api/jobs/{job_id}/letter", headers=self.headers(), json={}
+            f"/api/jobs/{job_id}/letter",
+            headers=self.headers(),
+            json={"consent_to_ai": False},
         )
         self.assertEqual(letter.status_code, 200, letter.text)
         self.assertIn("Acme Labs", letter.json()["cover_letter"])
@@ -152,6 +154,68 @@ class EasyPlyTestCase(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 422)
 
+    def test_offer_extraction_uses_ai_after_opt_in_and_preserves_local_fallbacks(self) -> None:
+        self.register()
+        offer_text = (
+            "Data Analyst Intern\nCompany: Acme Labs\nLocation: Paris\n"
+            "Application deadline: 15 January 2027\nRequirements include Python and SQL."
+        )
+        with patch.dict(
+            os.environ,
+            {
+                "CLOUDFLARE_ACCOUNT_ID": "test-account",
+                "CLOUDFLARE_API_TOKEN": "test-token",
+                "CLOUDFLARE_MODEL": "test-model",
+            },
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
+                local = self.client.post(
+                    "/api/parse-offer",
+                    headers=self.headers(),
+                    json={"text": offer_text},
+                )
+                self.assertEqual(local.status_code, 200, local.text)
+                self.assertEqual(local.json()["source"], "local")
+                mock_model.assert_not_called()
+
+                mock_model.return_value.invoke.return_value = SimpleNamespace(
+                    content='{"company":"Acme Labs AI","title":"Data Analyst Intern","location":"","application_deadline":"15 January 2027"}'
+                )
+                ai = self.client.post(
+                    "/api/parse-offer",
+                    headers=self.headers(),
+                    json={"text": offer_text, "use_ai": True},
+                )
+
+        self.assertEqual(ai.status_code, 200, ai.text)
+        self.assertEqual(ai.json()["source"], "ai")
+        self.assertEqual(ai.json()["company"], "Acme Labs AI")
+        self.assertEqual(ai.json()["location"], "Paris")
+        self.assertIn("Requirements include Python and SQL", ai.json()["description"])
+        self.assertIn("untrusted data", str(mock_model.return_value.invoke.call_args.args[0]))
+
+    def test_offer_extraction_falls_back_to_local_parser_when_ai_fails(self) -> None:
+        self.register()
+        with patch.dict(
+            os.environ,
+            {"CLOUDFLARE_ACCOUNT_ID": "test-account", "CLOUDFLARE_API_TOKEN": "test-token"},
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
+                mock_model.return_value.invoke.side_effect = TimeoutError("service timeout")
+                response = self.client.post(
+                    "/api/parse-offer",
+                    headers=self.headers(),
+                    json={
+                        "text": "Data Analyst Intern\nCompany: Acme Labs\nLocation: Paris",
+                        "use_ai": True,
+                    },
+                )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["source"], "local")
+        self.assertEqual(response.json()["company"], "Acme Labs")
+        self.assertEqual(response.json()["location"], "Paris")
+        self.assertIn("local parser was used", response.json()["notice"])
+
     def test_html_extraction_keeps_the_offer_and_separates_headings(self) -> None:
         extracted = easyply.extract_offer(
             """
@@ -178,7 +242,7 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertIn("As a student,", letter)
         self.assertIn("contribute to data analysis", letter)
 
-    def test_ai_generation_uses_gemini_only_after_consent(self) -> None:
+    def test_ai_generation_uses_cloudflare_only_after_consent(self) -> None:
         profile = {
             "name": "Alex",
             "email": "private@example.edu",
@@ -186,56 +250,75 @@ class EasyPlyTestCase(unittest.TestCase):
             "skills": "Python",
         }
         job = {"title": "Data Intern", "company": "Acme", "description": "Python and data analysis"}
-        with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key", "GEMINI_MODEL": "test-model"}):
-            with patch("langchain_google_genai.ChatGoogleGenerativeAI") as mock_model:
+        with patch.dict(
+            os.environ,
+            {
+                "CLOUDFLARE_ACCOUNT_ID": "test-account",
+                "CLOUDFLARE_API_TOKEN": "test-token",
+                "CLOUDFLARE_MODEL": "test-model",
+            },
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
                 mock_model.return_value.invoke.return_value = SimpleNamespace(
                     content="Dear Acme team, I am interested in the data internship."
                 )
-                response = easyply.generate_letter_with_ai(profile, job, consent_to_google=True)
+                response = easyply.generate_letter_with_ai(profile, job, consent_to_ai=True)
                 self.assertEqual(response["source"], "ai")
                 self.assertIn("Dear Acme team", response["cover_letter"])
                 self.assertIn("Review and personalise", response["notice"])
                 invocation = mock_model.return_value.invoke.call_args.args[0]
                 self.assertNotIn("private@example.edu", str(invocation))
 
-            with patch("langchain_google_genai.ChatGoogleGenerativeAI") as mock_model:
-                response = easyply.generate_letter_with_ai(profile, job, consent_to_google=False)
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
+                response = easyply.generate_letter_with_ai(profile, job, consent_to_ai=False)
                 self.assertEqual(response["source"], "local")
                 self.assertNotIn("test-key", response["cover_letter"])
                 mock_model.assert_not_called()
 
-    def test_ai_generation_defaults_to_free_tier_model(self) -> None:
-        with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}, clear=True):
-            with patch("langchain_google_genai.ChatGoogleGenerativeAI") as mock_model:
+    def test_ai_generation_defaults_to_cloudflare_workers_ai_model(self) -> None:
+        with patch.dict(
+            os.environ,
+            {"CLOUDFLARE_ACCOUNT_ID": "test-account", "CLOUDFLARE_API_TOKEN": "test-token"},
+            clear=True,
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
                 mock_model.return_value.invoke.return_value = SimpleNamespace(
                     content="Dear Acme team, I am interested in the data internship."
                 )
                 easyply.generate_letter_with_ai(
                     {"name": "Alex"},
                     {"title": "Data Intern", "company": "Acme"},
-                    consent_to_google=True,
+                    consent_to_ai=True,
                 )
-        self.assertEqual(mock_model.call_args.kwargs["model"], "gemini-3.6-flash")
+        self.assertEqual(mock_model.call_args.kwargs["model"], "@cf/openai/gpt-oss-20b")
+        self.assertEqual(
+            mock_model.call_args.kwargs["base_url"],
+            "https://api.cloudflare.com/client/v4/accounts/test-account/ai/v1",
+        )
+        self.assertEqual(mock_model.call_args.kwargs["api_key"], "test-token")
 
     def test_ai_provider_failure_reports_local_fallback(self) -> None:
-        with patch.dict(os.environ, {"GOOGLE_API_KEY": "test-key"}):
-            with patch("langchain_google_genai.ChatGoogleGenerativeAI") as mock_model:
+        with patch.dict(
+            os.environ,
+            {"CLOUDFLARE_ACCOUNT_ID": "test-account", "CLOUDFLARE_API_TOKEN": "test-token"},
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
                 mock_model.return_value.invoke.side_effect = TimeoutError("service timeout")
                 response = easyply.generate_letter_with_ai(
                     {"name": "Alex"},
                     {"title": "Software Intern", "company": "Acme"},
-                    consent_to_google=True,
+                    consent_to_ai=True,
                 )
         self.assertEqual(response["source"], "local")
-        self.assertIn("AI writing couldn't be reached", response["notice"])
+        self.assertIn("Cloudflare AI couldn't be reached", response["notice"])
         self.assertIn("Dear Hiring Team", response["cover_letter"])
 
-    def test_missing_gemini_key_reports_local_fallback(self) -> None:
-        with patch.dict(os.environ, {"GOOGLE_API_KEY": "", "GEMINI_API_KEY": ""}):
+    def test_missing_cloudflare_credentials_reports_local_fallback(self) -> None:
+        with patch.dict(os.environ, {"CLOUDFLARE_ACCOUNT_ID": "", "CLOUDFLARE_API_TOKEN": ""}):
             response = easyply.generate_letter_with_ai(
                 {"name": "Alex"},
                 {"title": "Design Intern", "company": "Acme"},
-                consent_to_google=True,
+                consent_to_ai=True,
             )
         self.assertEqual(response["source"], "local")
         self.assertIn("AI writing isn't available", response["notice"])

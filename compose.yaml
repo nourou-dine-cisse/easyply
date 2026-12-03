@@ -5,8 +5,9 @@ services:
       - "${PORT:-8000}:8000"
     environment:
       SECRET_KEY: "${SECRET_KEY:-}"
-      GOOGLE_API_KEY: "${GOOGLE_API_KEY:-}"
-      GEMINI_MODEL: "${GEMINI_MODEL:-gemini-3.6-flash}"
+      CLOUDFLARE_ACCOUNT_ID: "${CLOUDFLARE_ACCOUNT_ID:-}"
+      CLOUDFLARE_API_TOKEN: "${CLOUDFLARE_API_TOKEN:-}"
+      CLOUDFLARE_MODEL: "${CLOUDFLARE_MODEL:-@cf/openai/gpt-oss-20b}"
       COOKIE_SECURE: "${COOKIE_SECURE:-false}"
       DATABASE_PATH: /data/easyply.db
     volumes:
