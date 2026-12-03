@@ -42,6 +42,10 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertIn('id="extractLocalButton"', response.text)
         self.assertIn("Accuracy warning:", response.text)
         self.assertNotIn('id="useAIForExtraction"', response.text)
+        self.assertIn("data-preference-controls", response.text)
+        self.assertIn('data-theme="dark"', response.text)
+        self.assertIn('easyply_language', response.text)
+        self.assertIn('"Sign in": "Se connecter"', response.text)
 
     def register(self, email: str = "student@example.edu") -> None:
         response = self.client.post(

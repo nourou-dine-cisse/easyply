@@ -31,6 +31,8 @@
 
       --spruce: #1B5E4B;
       --spruce-hover: #134839;
+      --spruce-action: #1B5E4B;
+      --spruce-action-hover: #134839;
       --spruce-tint: #E4F0EC;
       --spruce-line: #B8D5CA;
 
@@ -59,6 +61,42 @@
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --nav-height-mobile: 62px;
       --topbar-height: 58px;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #101714;
+      --bg-surface: #17201C;
+      --bg-subtle: #222D27;
+      --bg-inset: #1B2520;
+      --bg-studio: #0D1712;
+      --bg-studio-card: #172720;
+      --ink: #E7EEEA;
+      --ink-2: #B5C3BB;
+      --ink-3: #91A198;
+      --ink-on-dark: #F2F5F3;
+      --ink-on-dark-muted: #A9BBB3;
+      --border: #2E3C34;
+      --border-strong: #46564C;
+      --border-dark: rgba(255, 255, 255, 0.12);
+      --spruce: #75C7A7;
+      --spruce-hover: #91D9BB;
+      --spruce-action: #1B6B50;
+      --spruce-action-hover: #17563F;
+      --spruce-tint: #1D382E;
+      --spruce-line: #315C49;
+      --cobalt: #91B5EF;
+      --cobalt-tint: #202F49;
+      --ochre: #E6B86F;
+      --ochre-tint: #3A2D1B;
+      --crimson: #F08B8B;
+      --crimson-tint: #3A2222;
+      --crimson-line: #684040;
+      --slate-badge: #B4C0B9;
+      --slate-tint: #26312B;
+      --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+      --shadow-drawer: -12px 0 40px rgba(0, 0, 0, 0.32);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.38), 0 4px 12px rgba(0, 0, 0, 0.20);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -124,10 +162,10 @@
     .btn svg { width: 16px; height: 16px; flex: none; }
 
     .btn-primary {
-      background: var(--spruce);
+      background: var(--spruce-action);
       color: #FFFFFF;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--spruce-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--spruce-action-hover); }
 
     .btn-secondary {
       background: var(--bg-surface);
@@ -442,10 +480,16 @@
     }
 
     .auth-panel {
+      position: relative;
       display: grid;
       place-items: center;
-      padding: 32px 22px 48px;
+      padding: 70px 22px 48px;
       background: var(--bg-surface);
+    }
+    .auth-preferences {
+      position: absolute;
+      top: 16px;
+      right: 16px;
     }
     .auth-card { width: min(100%, 400px); }
     .auth-card h2 {
@@ -510,11 +554,11 @@
       top: 0;
       z-index: 15;
       height: var(--topbar-height);
-      padding: 0 16px;
+      padding: 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
       background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
@@ -522,11 +566,50 @@
     .mobile-topbar-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     /* Desktop Left Rail (hidden on mobile; bottom bar handles mobile nav) */
     .sidebar { display: none; }
+
+    .preference-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .language-switch {
+      display: inline-flex;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+    }
+    .language-switch button {
+      min-width: 31px;
+      min-height: 30px;
+      padding: 4px 7px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .language-switch button[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(19, 35, 29, 0.12);
+    }
+    .theme-toggle {
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .mobile-topbar .preference-controls { gap: 4px; }
+    .mobile-topbar .language-switch button { min-width: 27px; padding-inline: 5px; }
+    .mobile-topbar .theme-toggle { width: 32px; height: 32px; }
+    .mobile-topbar #mobileAddBtn { width: 38px; min-width: 38px; padding: 0; }
 
     /* Mobile Bottom Tab Bar (Fitts's Law for thumb reach) */
     .mobile-bottom-nav {
@@ -2141,6 +2224,7 @@
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideInRight { from { transform: translateX(36px); opacity: 0.4; } to { transform: translateX(0); opacity: 1; } }
     @keyframes popIn { from { transform: scale(0.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .tab-panel:not(.hidden) { animation: fadeIn 180ms ease both; }
 
     /* =========================================
        Touch & Reduced Motion Adaptation
@@ -2154,6 +2238,49 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
       }
+    }
+
+    :root[data-theme="dark"] .mobile-topbar,
+    :root[data-theme="dark"] .mobile-bottom-nav {
+      background: rgba(23, 32, 28, 0.94);
+    }
+    :root[data-theme="dark"] .field input::placeholder,
+    :root[data-theme="dark"] .field textarea::placeholder {
+      color: #A0AEA6;
+    }
+    :root[data-theme="dark"] .mono-0 { background: #1D382E; color: #A3DEC7; }
+    :root[data-theme="dark"] .mono-1 { background: #202F49; color: #A8C4F2; }
+    :root[data-theme="dark"] .mono-2 { background: #3A2D1B; color: #E6C48D; }
+    :root[data-theme="dark"] .mono-3 { background: #302840; color: #C5B4E8; }
+    :root[data-theme="dark"] .mono-4 { background: #3A2525; color: #E7A8A3; }
+    :root[data-theme="dark"] .mono-5 { background: #1E3438; color: #9BD0D5; }
+    :root[data-theme="dark"] .status-phone_screen { background: #202F49; color: #A8C4F2; }
+    :root[data-theme="dark"] .nav-tab.active .nav-badge { background: #25372F; }
+    :root[data-theme="dark"] .danger-panel { background: #211A1A; }
+    :root[data-theme="dark"] .offer-reader-sheet { background: var(--bg-inset); }
+    :root[data-theme="dark"] .quick-capture-form textarea:focus { background: var(--bg-surface); }
+    :root[data-theme="dark"] .field input:focus,
+    :root[data-theme="dark"] .field textarea:focus,
+    :root[data-theme="dark"] .field select:focus,
+    :root[data-theme="dark"] .quick-capture-form textarea:focus,
+    :root[data-theme="dark"] .search-box input:focus {
+      box-shadow: 0 0 0 3px rgba(117, 199, 167, 0.22);
+    }
+    :root[data-theme="dark"] .sort-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23B5C3BB' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    }
+    :root[data-theme="dark"] .closed-tray { border-top-color: var(--border); }
+    :root[data-theme="dark"] .brand-mark { background: var(--spruce-action); }
+    :root[data-theme="dark"] .btn-danger-solid { background: #9E3F3F; }
+    :root[data-theme="dark"] .btn-danger:hover:not(:disabled) {
+      background: #492828;
+      border-color: #785050;
+    }
+    :root[data-theme="dark"] .btn-danger-solid:hover:not(:disabled) { background: #C66060; }
+
+    body, .sidebar, .mobile-topbar, .mobile-bottom-nav, .main, .panel, .pipeline-ledger,
+    .drawer, .modal, .auth-panel, .auth-card, .job-row, .board-card, input, textarea, select {
+      transition: background-color 200ms var(--ease-out), color 180ms ease, border-color 200ms ease;
     }
 
     /* =========================================
@@ -2225,7 +2352,7 @@
         padding: 44px clamp(36px, 5vw, 72px);
       }
       .studio-specimen { display: grid; }
-      .auth-panel { padding: 48px 40px; }
+      .auth-panel { padding: 70px 40px 48px; }
 
       .app-shell {
         display: grid;
@@ -2315,6 +2442,10 @@
         border-top: 1px solid var(--border);
         display: grid;
         gap: 10px;
+      }
+      .sidebar-preferences {
+        justify-content: flex-end;
+        padding: 0 6px;
       }
       .account-row {
         display: flex;
@@ -2428,6 +2559,7 @@
     </div>
 
     <div class="auth-panel">
+      <div class="preference-controls auth-preferences" data-preference-controls></div>
       <div class="auth-card">
         <h2 id="authTitle">Sign in</h2>
         <p class="auth-subtitle" id="authSubtitle">Access your saved offers, pipeline, and cover letters.</p>
@@ -2477,12 +2609,13 @@
         <span>easyply</span>
       </a>
       <div class="mobile-topbar-actions">
+        <div class="preference-controls" data-preference-controls></div>
         <button class="btn-icon" id="mobileCmdBtn" type="button" aria-label="Search and jump">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
-        <button class="btn btn-primary btn-sm" id="mobileAddBtn" type="button">
+        <button class="btn btn-primary btn-sm" id="mobileAddBtn" type="button" aria-label="Add application">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          Add
+          <span class="sr-only">Add application</span>
         </button>
       </div>
     </header>
@@ -2545,6 +2678,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Sign out
         </button>
+        <div class="preference-controls sidebar-preferences" data-preference-controls></div>
       </div>
     </aside>
 
@@ -3182,23 +3316,397 @@
   <script>
     "use strict";
 
+    let currentLanguage = localStorage.getItem("easyply_language") === "fr" ? "fr" : "en";
+    let currentTheme = localStorage.getItem("easyply_theme") === "dark" ? "dark" : "light";
     const STATUS_ORDER = ["to_apply", "applied", "phone_screen", "interview", "offer", "rejected", "withdrawn"];
     const ACTIVE_STAGES = ["to_apply", "applied", "phone_screen", "interview", "offer"];
-    const STATUS_LABELS = {
-      to_apply: "To apply",
-      applied: "Applied",
-      phone_screen: "Phone screen",
-      interview: "Interview",
-      offer: "Offer",
-      rejected: "Rejected",
-      withdrawn: "Withdrawn"
+    const STATUS_LABELS_BY_LANGUAGE = {
+      en: {
+        to_apply: "To apply",
+        applied: "Applied",
+        phone_screen: "Phone screen",
+        interview: "Interview",
+        offer: "Offer",
+        rejected: "Rejected",
+        withdrawn: "Withdrawn"
+      },
+      fr: {
+        to_apply: "À postuler",
+        applied: "Envoyée",
+        phone_screen: "Entretien téléphonique",
+        interview: "Entretien",
+        offer: "Offre",
+        rejected: "Refusée",
+        withdrawn: "Retirée"
+      }
     };
+    let STATUS_LABELS = STATUS_LABELS_BY_LANGUAGE[currentLanguage];
     const STAGE_COLORS = {
       to_apply: "#8E9E97",
       applied: "#4B78B8",
       phone_screen: "#245399",
       interview: "#1B5E4B",
       offer: "#C27414"
+    };
+
+    const FRENCH_TRANSLATIONS = {
+      "+1 week": "+1 semaine",
+      "+2 weeks": "+2 semaines",
+      "+3 days": "+3 jours",
+      "0 due": "0 à traiter",
+      "0 of 0": "0 sur 0",
+      "0 words": "0 mot",
+      "218 words drafted": "218 mots rédigés",
+      "AI-assisted extraction": "Extraction assistée par l’IA",
+      "Access your saved offers, pipeline, and cover letters.": "Retrouvez vos offres, vos candidatures et vos lettres.",
+      "Accuracy warning: AI can misread details. Clicking sends the offer text to Cloudflare. If AI fails, the local parser is used.": "Attention : l’IA peut mal interpréter certaines informations. En cliquant, le texte de l’offre est envoyé à Cloudflare. En cas d’échec, l’extraction sans IA prend le relais.",
+      "Accuracy warning: unusual formats may be missed or misread. Review the fields before saving.": "Attention : certains formats peuvent être mal interprétés. Vérifiez les informations avant d’enregistrer.",
+      "Active": "En cours",
+      "Active pipeline": "Candidatures en cours",
+      "Adapts automatically when you change the application stage above.": "La liste s’adapte lorsque vous modifiez l’étape de candidature ci-dessus.",
+      "Add": "Ajouter",
+      "Add an application": "Ajouter une candidature",
+      "Add application": "Ajouter une candidature",
+      "Application": "Candidature",
+      "Application deadline": "Date limite de candidature",
+      "Application profile": "Profil de candidature",
+      "Applications": "Candidatures",
+      "Applied": "Envoyée",
+      "Board": "Tableau",
+      "Cancel": "Annuler",
+      "Checking availability…": "Vérification de la disponibilité…",
+      "Checking status": "Vérification de l’état",
+      "Clear": "Effacer",
+      "Close": "Fermer",
+      "Comma-separated skills help match your profile against saved job offers.": "Séparez les compétences par des virgules pour les comparer aux offres enregistrées.",
+      "Company": "Entreprise",
+      "Role": "Poste",
+      "Applied On": "Date d’envoi",
+      "Cover Letter Drafted": "Lettre rédigée",
+      "Offer URL": "Lien de l’offre",
+      "Complete your profile for tailored drafts.": "Complétez votre profil pour obtenir des lettres personnalisées.",
+      "Continue with AI": "Continuer avec l’IA",
+      "Copy letter": "Copier la lettre",
+      "Copy text": "Copier le texte",
+      "Cover letter": "Lettre de motivation",
+      "Create account": "Créer un compte",
+      "Create starter draft": "Créer un brouillon de départ",
+      "Current password": "Mot de passe actuel",
+      "Data Science Intern": "Stagiaire en science des données",
+      "Degree and year": "Diplôme et année",
+      "Delete": "Supprimer",
+      "Delete account": "Supprimer le compte",
+      "Delete application": "Supprimer la candidature",
+      "Delete my account": "Supprimer mon compte",
+      "Delete permanently": "Supprimer définitivement",
+      "Delete this application?": "Supprimer cette candidature ?",
+      "Delete your account?": "Supprimer votre compte ?",
+      "Details & notes": "Détails et notes",
+      "Draft a cover letter directly inside any application's Cover Letter tab. You can create a private starter draft or request an AI-tailored draft.": "Rédigez une lettre depuis l’onglet Lettre de motivation de chaque candidature. Créez un brouillon privé ou demandez une version personnalisée par l’IA.",
+      "EasyPly | Internship Application Tracker": "EasyPly | Suivi des candidatures de stage",
+      "Edit profile": "Modifier le profil",
+      "Edit text": "Modifier le texte",
+      "Email address": "Adresse e-mail",
+      "Export CSV": "Exporter en CSV",
+      "Export JSON backup": "Exporter une sauvegarde JSON",
+      "Extract and save offer": "Extraire et enregistrer l’offre",
+      "Extract locally": "Extraire sans IA",
+      "Extract with AI": "Extraire avec l’IA",
+      "Extracts the company, role, location, and deadline. The source link and full offer text are preserved; stage, reminder, and notes remain yours.": "Extrait l’entreprise, le poste, le lieu et la date limite. Le lien et le texte complet de l’offre sont conservés ; vous gardez la main sur l’étape, le rappel et les notes.",
+      "Follow-up reminder": "Rappel de relance",
+      "Follow-up reminder: Thu, Dec 10": "Rappel de relance : jeu. 10 déc.",
+      "Follow-up reminders due soon or overdue.": "Relances à venir ou en retard.",
+      "Full name": "Nom complet",
+      "Good morning": "Bonjour",
+      "Import details from a public link or pasted offer, then review before saving.": "Importez les informations depuis un lien public ou une offre copiée, puis vérifiez-les avant l’enregistrement.",
+      "Interview": "Entretien",
+      "Interview rate": "Taux d’entretien",
+      "Interviews": "Entretiens",
+      "Job offer URL or description text": "Lien de l’offre ou texte de sa description",
+      "Keep application": "Conserver la candidature",
+      "Letter profile readiness": "Profil prêt pour les lettres",
+      "Letters drafted": "Lettres rédigées",
+      "Local extraction": "Extraction sans IA",
+      "Location": "Lieu",
+      "Mark rejected": "Marquer comme refusée",
+      "Needs attention": "À traiter",
+      "No active applications yet": "Aucune candidature active pour le moment",
+      "Not submitted yet": "Pas encore envoyée",
+      "Notes": "Notes",
+      "Offer link": "Lien de l’offre",
+      "Offers": "Offres",
+      "Open pipeline board": "Ouvrir le tableau des candidatures",
+      "Optional": "Facultatif",
+      "Or paste the offer text": "Ou collez le texte de l’offre",
+      "Original listing": "Offre d’origine",
+      "Overview": "Vue d’ensemble",
+      "Password": "Mot de passe",
+      "Paste a public offer link or job text before it expires.": "Enregistrez le lien ou le texte de l’offre avant sa suppression.",
+      "Peek offer": "Aperçu de l’offre",
+      "Pick up an application to polish its letter or prep.": "Reprenez une candidature pour améliorer sa lettre ou préparer la suite.",
+      "Prep": "Préparation",
+      "Preparation checklist": "Liste de préparation",
+      "Preserve job descriptions before listings close, manage follow-up deadlines, and draft tailored cover letters grounded in your actual projects.": "Conservez les descriptions avant leur disparition, gérez les relances et rédigez des lettres adaptées à vos projets réels.",
+      "Preserved offer description": "Description de l’offre enregistrée",
+      "Private by default. Offer text is sent to AI only when you click Extract with AI; AI letter writing runs only after you confirm each draft.": "Vos données restent privées. Le texte d’une offre n’est envoyé à l’IA que si vous cliquez sur « Extraire avec l’IA ». La rédaction d’une lettre par l’IA nécessite votre confirmation.",
+      "Private notes": "Notes privées",
+      "Private notes are never sent to AI writing services.": "Vos notes privées ne sont jamais envoyées aux services d’IA.",
+      "Profile": "Profil",
+      "Profile & account": "Profil et compte",
+      "Profile skills matched in this offer": "Compétences du profil présentes dans l’offre",
+      "Projects or achievements to highlight": "Projets ou réalisations à mettre en avant",
+      "Quick capture": "Ajout rapide",
+      "Quick import from an offer": "Import rapide d’une offre",
+      "Recently updated": "Récemment modifiées",
+      "Response rate": "Taux de réponse",
+      "Review and correct the fields below, then choose Save application.": "Vérifiez et corrigez les informations ci-dessous, puis enregistrez la candidature.",
+      "Role title *": "Intitulé du poste *",
+      "Save and draft letter": "Enregistrer et créer la lettre",
+      "Save application": "Enregistrer la candidature",
+      "Save changes": "Enregistrer les modifications",
+      "Save profile": "Enregistrer le profil",
+      "Saved offer": "Offre enregistrée",
+      "Saved offer details": "Détails de l’offre enregistrée",
+      "Search or jump": "Rechercher ou accéder à une section",
+      "Shape how cover letters reflect your studies, skills, and projects.": "Personnalisez vos lettres selon vos études, vos compétences et vos projets.",
+      "Sign in": "Se connecter",
+      "Sign out": "Se déconnecter",
+      "Skills and tools": "Compétences et outils",
+      "Sort: Applied date": "Trier : date d’envoi",
+      "Sort: Company A to Z": "Trier : entreprise de A à Z",
+      "Sort: Follow-up soonest": "Trier : relance la plus proche",
+      "Sort: Pipeline stage": "Trier : étape de candidature",
+      "Sort: Recently updated": "Trier : modifications récentes",
+      "Starting stage": "Étape de départ",
+      "Student": "Étudiant",
+      "Table": "Liste",
+      "Tailor this letter with AI?": "Personnaliser cette lettre avec l’IA ?",
+      "Tailor with AI": "Personnaliser avec l’IA",
+      "Tailored cover letter draft": "Brouillon de lettre personnalisé",
+      "Target length: 180 to 250 words.": "Longueur conseillée : 180 à 250 mots.",
+      "This action cannot be undone. Password confirmation is required.": "Cette action est irréversible. La confirmation de votre mot de passe est requise.",
+      "Permanently remove your account, profile, and all saved applications.": "Supprimez définitivement votre compte, votre profil et toutes vos candidatures enregistrées.",
+      "This permanently deletes your profile and every saved application.": "Votre profil et toutes vos candidatures enregistrées seront supprimés définitivement.",
+      "This removes the saved offer, notes, and cover letter draft permanently.": "L’offre enregistrée, les notes et le brouillon de lettre seront définitivement supprimés.",
+      "This role title, company, location, and saved offer description": "L’intitulé du poste, l’entreprise, le lieu et la description enregistrée",
+      "To apply": "À postuler",
+      "To create a tailored draft, EasyPly will share only these details with an external AI writing service:": "Pour créer une lettre personnalisée, EasyPly transmettra uniquement les informations suivantes à un service d’IA externe :",
+      "Track every internship application from saved posting to signed offer.": "Suivez chaque candidature de stage, de l’offre enregistrée jusqu’à la signature.",
+      "Type DELETE to confirm": "Saisissez DELETE pour confirmer",
+      "University or school": "Université ou établissement",
+      "Unsaved changes": "Modifications non enregistrées",
+      "Update skills": "Mettre à jour les compétences",
+      "Use the password you set when you signed up.": "Utilisez le mot de passe choisi lors de votre inscription.",
+      "Used to draft tailored cover letters and match skills against offers. Your email is never shared.": "Utilisé pour personnaliser les lettres et comparer vos compétences aux offres. Votre adresse e-mail n’est jamais transmise.",
+      "Uses a fast rules-based parser. No offer text is sent to an AI service.": "Utilise une extraction rapide basée sur des règles. Aucun texte d’offre n’est envoyé à un service d’IA.",
+      "View all": "Tout afficher",
+      "Withdraw": "Retirer",
+      "Writing assistance & privacy": "Aide à la rédaction et confidentialité",
+      "Your applications and profile are stored privately for your account only. You can delete your account and all saved data anytime.": "Vos candidatures et votre profil sont privés et réservés à votre compte. Vous pouvez supprimer votre compte et toutes vos données à tout moment.",
+      "Your email, password, and private notes are never shared. You can cancel and create a private starter draft instead.": "Votre adresse e-mail, votre mot de passe et vos notes privées ne sont jamais transmis. Vous pouvez annuler et créer un brouillon privé à la place.",
+      "Your internship pipeline at a glance.": "Un aperçu de vos candidatures de stage.",
+      "Your name, university, degree, skills, and highlighted achievements": "Votre nom, votre université, votre diplôme, vos compétences et vos réalisations",
+      "Your saved offers, all in one place.": "Toutes vos offres enregistrées au même endroit.",
+      "“Dear Hiring Team, as an M2 Data Science student, I built an evaluation pipeline in Python and SQL that reduced query latency by 40%…”": "« Madame, Monsieur, en master 2 de science des données, j’ai conçu un pipeline d’évaluation en Python et SQL qui a réduit la latence des requêtes de 40 %… »",
+      "⌘K": "⌘K",
+      "Account access": "Accès au compte",
+      "Account action": "Action du compte",
+      "Application stage": "Étape de candidature",
+      "Application view mode": "Mode d’affichage des candidatures",
+      "Application workspace sections": "Sections de la candidature",
+      "At least 10 characters": "10 caractères minimum",
+      "Choose how to extract offer details": "Choisir comment extraire les informations de l’offre",
+      "City, country or remote": "Ville, pays ou télétravail",
+      "Close workspace": "Fermer la candidature",
+      "Company name": "Nom de l’entreprise",
+      "Describe 1 to 2 projects, measurable results, or experiences you want cited in letters…": "Décrivez un ou deux projets, résultats mesurables ou expériences à citer dans vos lettres…",
+      "EasyPly dashboard": "Tableau de bord EasyPly",
+      "EasyPly home": "Accueil EasyPly",
+      "Filter by stage": "Filtrer par étape",
+      "Generate a starter draft, tailor one with AI, or write directly here…": "Créez un brouillon, personnalisez-le avec l’IA ou rédigez directement ici…",
+      "Jump to an application or run an action…": "Accéder à une candidature ou lancer une action…",
+      "Main navigation": "Navigation principale",
+      "Mobile navigation": "Navigation mobile",
+      "Paste responsibilities, requirements, and qualifications here so you still have them if the listing is taken down…": "Collez ici les missions, critères et compétences pour les conserver si l’offre disparaît…",
+      "Paste the job posting text here if the site blocks automated fetch…": "Collez le texte de l’offre ici si le site bloque son import automatique…",
+      "Pipeline breakdown bar": "Répartition des candidatures",
+      "Pipeline distribution": "Répartition des candidatures",
+      "Python, SQL, React, data analysis, statistics, communication…": "Python, SQL, React, analyse de données, statistiques, communication…",
+      "Quick follow-up date presets": "Dates de relance rapides",
+      "Quick-add common skills": "Ajout rapide de compétences courantes",
+      "Recruiter name, referral context, compensation notes, or next steps…": "Nom du recruteur, recommandation, rémunération ou prochaines étapes…",
+      "Referral contact, link to portfolio, or next step…": "Contact, lien vers votre portfolio ou prochaine étape…",
+      "Responsibilities, requirements, and skills mentioned in the posting…": "Missions, critères et compétences mentionnés dans l’offre…",
+      "Search and jump": "Rechercher et accéder à une section",
+      "Search and quick actions": "Recherche et actions rapides",
+      "Search applications": "Rechercher des candidatures",
+      "Search company, role, or location (press /)": "Rechercher une entreprise, un poste ou un lieu (touche /)",
+      "Search conversion metrics": "Statistiques de conversion",
+      "Show password": "Afficher le mot de passe",
+      "Sort applications": "Trier les candidatures",
+      "Workspace navigation": "Navigation de l’espace",
+      "e.g. 15 January 2027": "ex. 15 janvier 2027",
+      "e.g. Data Analyst Intern": "ex. Stage d’analyste de données",
+      "e.g. ENSIIE": "ex. ENSIIE",
+      "e.g. M2 Data Science": "ex. M2 science des données",
+      "https://company.com/careers/intern or paste the role description…": "https://entreprise.fr/carrieres/stage ou collez la description du poste…",
+      "https://company.com/careers/internship": "https://entreprise.fr/carrieres/stage",
+      "you@university.edu": "vous@universite.fr",
+      "AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you click the AI extraction button. AI letter drafts require confirmation and share your name, education, skills, achievements, and offer details. Your email, password, and private notes are never shared.": "L’extraction d’offre par IA envoie à Cloudflare le texte collé ou importé uniquement si vous cliquez sur le bouton correspondant. La rédaction d’une lettre par l’IA nécessite votre confirmation et transmet votre nom, votre formation, vos compétences, vos réalisations et les détails de l’offre. Votre adresse e-mail, votre mot de passe et vos notes privées ne sont jamais transmis.",
+      "AI writing ready": "Rédaction par IA disponible",
+      "Starter drafts available": "Brouillons de départ disponibles",
+      "AI writing help is ready. EasyPly asks before each draft.": "L’aide à la rédaction par IA est disponible. EasyPly vous demande confirmation avant chaque lettre.",
+      "AI writing help isn't available right now. Editable starter drafts are always available.": "L’aide à la rédaction par IA est indisponible. Vous pouvez toujours créer et modifier un brouillon de départ.",
+      "AI writing isn't available right now": "La rédaction par IA est momentanément indisponible",
+      "Create your account": "Créer votre compte",
+      "Set up a private workspace for your internship applications.": "Créez un espace privé pour vos candidatures de stage.",
+      "Use at least 10 characters.": "Utilisez au moins 10 caractères.",
+      "University": "Université",
+      "Degree": "Diplôme",
+      "Skills": "Compétences",
+      "Projects": "Projets",
+      "Ready for specific, honest cover letters.": "Votre profil est prêt pour des lettres précises et sincères.",
+      "All caught up. No follow-ups due in the next 7 days.": "Tout est à jour. Aucune relance n’est prévue dans les 7 prochains jours.",
+      "Add follow-up dates to your applications to see reminders here.": "Ajoutez des dates de relance à vos candidatures pour afficher des rappels ici.",
+      "No applications saved yet. Use Quick capture on the right or click Add application.": "Aucune candidature enregistrée. Utilisez l’ajout rapide ou cliquez sur Ajouter une candidature.",
+      "Letter": "Lettre",
+      "All": "Toutes",
+      "Closed": "Clôturées",
+      "No matching applications": "Aucune candidature correspondante",
+      "Start building your pipeline": "Commencez à organiser vos candidatures",
+      "Try clearing your search or selecting another stage filter.": "Effacez votre recherche ou choisissez une autre étape.",
+      "Save an internship link or paste an offer description to track stages, follow-ups, and tailored letters.": "Enregistrez un lien de stage ou collez une offre pour suivre les étapes, les relances et les lettres personnalisées.",
+      "Clear filters": "Effacer les filtres",
+      "Add your first application": "Ajouter votre première candidature",
+      "Role and company": "Poste et entreprise",
+      "Deadline": "Date limite",
+      "Follow-up": "Relance",
+      "Stage": "Étape",
+      "Open original job posting": "Ouvrir l’offre d’origine",
+      "Not sent": "Pas encore envoyée",
+      "Open": "Ouverte",
+      "Drafted": "Rédigée",
+      "Write": "Rédiger",
+      "Open cover letter draft": "Ouvrir le brouillon de lettre",
+      "Write a cover letter for this role": "Rédiger une lettre pour ce poste",
+      "Drop an application here": "Déposez une candidature ici",
+      "Expand": "Développer",
+      "Company TBD": "Entreprise à préciser",
+      "unspecified company": "entreprise non précisée",
+      "company not set": "entreprise non renseignée",
+      "TBD": "À préciser",
+      "Applied:": "Envoyée :",
+      "Deadline:": "Date limite :",
+      "Reschedule follow-up to 1 week from today": "Reprogrammer la relance dans une semaine",
+      "Due today": "À faire aujourd’hui",
+      "No reminder": "Aucun rappel",
+      "Untitled role": "Poste sans intitulé",
+      "Applied on": "Envoyée le",
+      "Not marked applied yet": "Candidature pas encore marquée comme envoyée",
+      "No offer description saved yet. Click Edit text above to paste it before the listing expires.": "Aucune description enregistrée. Cliquez sur Modifier le texte pour la conserver avant la disparition de l’offre.",
+      "No saved offer description yet.": "Aucune description d’offre enregistrée pour le moment.",
+      "word": "mot",
+      "words": "mots",
+      "Done editing": "Terminer la modification",
+      "Loading stage suggestions…": "Chargement des conseils pour cette étape…",
+      "No keyword overlap detected yet. Add skills in Profile or save the offer text.": "Aucune compétence commune détectée. Ajoutez vos compétences dans Profil ou enregistrez le texte de l’offre.",
+      "ready": "prêts",
+      "Tailoring your cover letter with AI…": "Personnalisation de votre lettre avec l’IA…",
+      "Creating a private starter draft…": "Création d’un brouillon privé…",
+      "Extracting with AI… The full offer is preserved for review.": "Extraction par IA… Le texte complet de l’offre est conservé pour vérification.",
+      "Extracting locally… No offer text is being sent to AI.": "Extraction sans IA… Aucun texte d’offre n’est envoyé à un service d’IA.",
+      "Details extracted. Review and adjust below before saving.": "Informations extraites. Vérifiez et corrigez-les avant l’enregistrement.",
+      "No matching applications or commands.": "Aucune candidature ou commande correspondante.",
+      "Add a new application": "Ajouter une candidature",
+      "Go to Overview": "Ouvrir la vue d’ensemble",
+      "Go to Applications / Table view": "Ouvrir les candidatures / la liste",
+      "Go to Applications / Board view": "Ouvrir les candidatures / le tableau",
+      "Export applications as CSV": "Exporter les candidatures en CSV",
+      "Go to Profile & account": "Ouvrir le profil et le compte",
+      "Action": "Action",
+      "Navigation": "Navigation",
+      "Something went wrong. Please try again.": "Une erreur s’est produite. Veuillez réessayer.",
+      "No applications to export.": "Aucune candidature à exporter.",
+      "Yes": "Oui",
+      "No": "Non",
+      "Backup downloaded.": "Sauvegarde téléchargée.",
+      "Application saved.": "Candidature enregistrée.",
+      "Changes saved.": "Modifications enregistrées.",
+      "No offer text to copy yet.": "Aucun texte d’offre à copier.",
+      "Offer description copied.": "Description de l’offre copiée.",
+      "Could not copy automatically.": "La copie automatique a échoué.",
+      "Write or generate a cover letter first.": "Rédigez ou générez d’abord une lettre de motivation.",
+      "Cover letter copied to clipboard.": "Lettre de motivation copiée.",
+      "Type DELETE exactly to confirm.": "Saisissez exactement DELETE pour confirmer.",
+      "Application deleted.": "Candidature supprimée.",
+      "Profile saved.": "Profil enregistré.",
+      "Your account and saved applications were deleted.": "Votre compte et vos candidatures enregistrées ont été supprimés.",
+      "Hide offer": "Masquer l’offre",
+      "Follow-up moved to next week.": "Relance reportée à la semaine prochaine.",
+      "Company A to Z": "Entreprise de A à Z",
+      "1 saved opportunity in your workspace.": "1 opportunité enregistrée dans votre espace.",
+      "Overdue": "En retard",
+      "Enable night mode": "Activer le mode nuit",
+      "Turn off night mode": "Désactiver le mode nuit",
+      "Activer le mode nuit": "Activer le mode nuit",
+      "Désactiver le mode nuit": "Désactiver le mode nuit",
+      "Language": "Langue",
+      "English": "Anglais",
+      "Français": "Français",
+      "Hide password": "Masquer le mot de passe",
+      "Save your first internship offer to build your pipeline.": "Enregistrez votre première offre de stage pour commencer à suivre vos candidatures.",
+      "Your starter draft is ready. Your information wasn't shared with an external AI service.": "Votre brouillon de départ est prêt. Aucune information n’a été transmise à un service d’IA externe.",
+      "AI writing isn't available right now, so we prepared a starter draft instead.": "La rédaction par IA est indisponible. Un brouillon de départ a été créé à la place.",
+      "AI couldn't create a draft, so we prepared a starter draft instead.": "L’IA n’a pas pu créer la lettre. Un brouillon de départ a été créé à la place.",
+      "Your tailored draft is ready. Review and personalise it before sending.": "Votre lettre personnalisée est prête. Relisez-la et adaptez-la avant de l’envoyer.",
+      "Cloudflare AI extracted the fields. Review them; the saved offer description is unchanged.": "L’IA a extrait les informations. Vérifiez-les ; la description complète de l’offre reste inchangée.",
+      "Offer details were extracted locally; no offer text was sent to Cloudflare.": "Les informations ont été extraites sans IA ; aucun texte d’offre n’a été envoyé à Cloudflare.",
+      "AI extraction isn't configured; the local parser was used.": "L’extraction par IA n’est pas configurée ; l’extraction sans IA a été utilisée.",
+      "AI extraction isn't available; the local parser was used.": "L’extraction par IA est indisponible ; l’extraction sans IA a été utilisée.",
+      "No readable offer text was found; the local parser was used.": "Aucun texte d’offre lisible n’a été trouvé ; l’extraction sans IA a été utilisée.",
+      "AI couldn't return usable details; the local parser was used.": "L’IA n’a pas fourni d’informations utilisables ; l’extraction sans IA a été utilisée.",
+      "AI couldn't identify offer fields; the local parser was used.": "L’IA n’a pas identifié les informations de l’offre ; l’extraction sans IA a été utilisée.",
+      "AI writing couldn't create a draft, so we prepared a starter draft instead.": "L’IA n’a pas pu rédiger la lettre. Un brouillon de départ a été créé à la place.",
+      "Your offer link is not valid.": "Le lien de l’offre n’est pas valide.",
+      "The offer link could not be reached.": "Le lien de l’offre est inaccessible.",
+      "This offer link points to a restricted address.": "Ce lien pointe vers une adresse restreinte.",
+      "That offer link is not valid.": "Ce lien d’offre n’est pas valide.",
+      "Use a public http:// or https:// job-offer link on the standard web port.": "Utilisez un lien public http:// ou https:// accessible sur le port web standard.",
+      "The offer link has an invalid redirect.": "La redirection du lien d’offre est invalide.",
+      "That link does not contain a readable job page.": "Cette page ne contient pas d’offre lisible.",
+      "The offer page is too large to import.": "Cette offre est trop volumineuse pour être importée.",
+      "The offer page could not be downloaded. Paste its text instead.": "L’offre n’a pas pu être téléchargée. Collez son texte à la place.",
+      "The offer page redirected too many times.": "Le lien de l’offre comporte trop de redirections.",
+      "Please sign in to continue.": "Connectez-vous pour continuer.",
+      "Your session expired. Refresh and try again.": "Votre session a expiré. Actualisez la page et réessayez.",
+      "Application not found.": "Candidature introuvable.",
+      "Email or password is incorrect.": "L’adresse e-mail ou le mot de passe est incorrect.",
+      "Password is incorrect.": "Le mot de passe est incorrect.",
+      "An account with that email already exists.": "Un compte associé à cette adresse e-mail existe déjà.",
+      "Paste an offer link or the offer text.": "Collez un lien vers l’offre ou son texte.",
+      "Role title cannot be blank.": "L’intitulé du poste ne peut pas être vide.",
+      "Could not create account.": "Le compte n’a pas pu être créé.",
+      "Could not save application.": "La candidature n’a pas pu être enregistrée.",
+      "Cloudflare AI isn't available right now.": "L’IA Cloudflare est momentanément indisponible.",
+      "Cloudflare's rate limit or daily AI quota was reached (HTTP 429).": "La limite de requêtes ou le quota quotidien d’IA Cloudflare a été atteint (HTTP 429).",
+      "Cloudflare timed out or could not be reached.": "Cloudflare a dépassé le délai imparti ou est inaccessible.",
+      "The local parser was used.": "L’extraction sans IA a été utilisée.",
+      "The local starter draft was used.": "Le brouillon de départ a été utilisé.",
+      "Review and personalise it before sending.": "Relisez-la et adaptez-la avant de l’envoyer.",
+      "Check the offer's requirements and submission instructions before applying.": "Vérifiez les critères de l’offre et les consignes de candidature avant de postuler.",
+      "Save the full offer text now in case the original listing is removed.": "Enregistrez le texte complet de l’offre avant qu’elle ne disparaisse.",
+      "Choose one course project that best demonstrates your relevant skills.": "Choisissez un projet d’études qui illustre le mieux vos compétences pertinentes.",
+      "Prepare a 60-second introduction connecting your studies to this role.": "Préparez une présentation d’une minute qui relie vos études à ce poste.",
+      "Set a follow-up reminder and keep a copy of the exact offer.": "Programmez une relance et conservez une copie de l’offre.",
+      "Prepare concise answers about your availability, studies, and internship dates.": "Préparez des réponses courtes sur vos disponibilités, vos études et vos dates de stage.",
+      "Use concise situation-action-result examples and review the saved offer.": "Préparez des exemples concis suivant le schéma situation-action-résultat et relisez l’offre enregistrée.",
+      "Review the responsibilities, internship dates, compensation, and response deadline.": "Vérifiez les missions, les dates de stage, la rémunération et le délai de réponse.",
+      "Write down any questions you want answered before accepting.": "Notez les questions auxquelles vous souhaitez obtenir une réponse avant d’accepter.",
+      "Compare this offer with your priorities and other active applications.": "Comparez cette offre à vos priorités et à vos autres candidatures en cours.",
+      "Record any feedback and one lesson to apply to your next application.": "Notez les retours reçus et une leçon à appliquer à votre prochaine candidature.",
+      "Record why you withdrew so you can apply that preference to future searches.": "Notez la raison de votre retrait pour en tenir compte dans vos prochaines recherches.",
+      "Thank the contact if appropriate and keep the saved offer for future reference.": "Remerciez votre interlocuteur si cela convient et conservez l’offre pour référence.",
+      "Close any pending reminders for this application.": "Désactivez les rappels en attente pour cette candidature.",
     };
 
     const state = {
@@ -3222,14 +3730,190 @@
       dragJobId: null
     };
 
+    const STATIC_TEXT_NODES = [];
+    const STATIC_TRANSLATABLE_ATTRIBUTES = [];
+    const TRANSLATABLE_ATTRIBUTES = ["placeholder", "aria-label", "title"];
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-    function makeEl(tag, className, text) {
+    function translateText(text) {
+      if (currentLanguage !== "fr") return text;
+      if (FRENCH_TRANSLATIONS[text]) return FRENCH_TRANSLATIONS[text];
+
+      const wordCount = text.match(/^(\d+) word(s)?$/u);
+      if (wordCount) return `${wordCount[1]} ${Number(wordCount[1]) === 1 ? "mot" : "mots"}`;
+      const exported = text.match(/^Exported (\d+) applications? to CSV\.$/u);
+      if (exported) return `${exported[1]} candidature${Number(exported[1]) > 1 ? "s" : ""} exportée${Number(exported[1]) > 1 ? "s" : ""} en CSV.`;
+      const moved = text.match(/^Moved to (.+)\.$/u);
+      if (moved) return `Candidature passée à l’étape « ${moved[1]} ».`;
+      const stageUpdated = text.match(/^Stage updated to (.+)\.$/u);
+      if (stageUpdated) return `Étape mise à jour : ${stageUpdated[1]}.`;
+      const marked = text.match(/^Marked as (.+)\.$/u);
+      if (marked) return `Candidature marquée comme ${marked[1]}.`;
+      const personalizedCV = text.match(/^Make your CV and cover letter specific to (.+)\.$/u);
+      if (personalizedCV) return `Adaptez votre CV et votre lettre au poste ${personalizedCV[1]}.`;
+      const skillExample = text.match(/^Prepare one short example that demonstrates (.+)\.$/u);
+      if (skillExample) return `Préparez un exemple court qui illustre votre maîtrise de ${skillExample[1]}.`;
+      const projectExample = text.match(/^Practise explaining why (.+) and this company fit your goals\.$/u);
+      if (projectExample) return `Entraînez-vous à expliquer pourquoi ${projectExample[1]} et cette entreprise correspondent à vos objectifs.`;
+      const interviewQuestion = text.match(/^Prepare two specific questions about the team's work on (.+)\.$/u);
+      if (interviewQuestion) return `Préparez deux questions précises sur le travail de l’équipe autour de ${interviewQuestion[1]}.`;
+      const pageStatus = text.match(/^The offer page returned HTTP (\d+)\.$/u);
+      if (pageStatus) return `La page de l’offre a renvoyé une erreur HTTP ${pageStatus[1]}.`;
+      const cloudflareStatus = text.match(/^Cloudflare returned an error \(HTTP (\d+)\)\.(?: (.*))?$/u);
+      if (cloudflareStatus) {
+        return `Cloudflare a renvoyé une erreur (HTTP ${cloudflareStatus[1]}).${cloudflareStatus[2] ? ` ${translateText(cloudflareStatus[2])}` : ""}`;
+      }
+      const rejectedCredentials = text.match(/^Cloudflare rejected the API credentials or permissions \(HTTP (401|403)\)\.(?: (.*))?$/u);
+      if (rejectedCredentials) {
+        return `Cloudflare a refusé les identifiants ou les autorisations (HTTP ${rejectedCredentials[1]}).${rejectedCredentials[2] ? ` ${translateText(rejectedCredentials[2])}` : ""}`;
+      }
+      let localized = text;
+      Object.entries(FRENCH_TRANSLATIONS).forEach(([source, replacement]) => {
+        if (source.length > 12 && localized.includes(source)) localized = localized.replaceAll(source, replacement);
+      });
+      if (localized !== text) return localized;
+      const combinedPhrases = [
+        ["The local parser was used.", "L’extraction sans IA a été utilisée."],
+        ["The local starter draft was used.", "Le brouillon de départ a été utilisé."]
+      ];
+      for (const [source, replacement] of combinedPhrases) {
+        if (text.includes(source)) return text.replace(source, replacement);
+      }
+      return text;
+    }
+
+    function makeEl(tag, className, text, rawText = false) {
       const el = document.createElement(tag);
       if (className) el.className = className;
-      if (text !== undefined) el.textContent = text;
+      if (text !== undefined) el.textContent = rawText ? text : translateText(text);
       return el;
+    }
+
+    function captureStaticTranslations() {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent || parent.closest("script, style, svg") || !node.data.trim()) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      while (walker.nextNode()) {
+        STATIC_TEXT_NODES.push({ node: walker.currentNode, source: walker.currentNode.data });
+      }
+
+      $$("*").forEach((element) => {
+        TRANSLATABLE_ATTRIBUTES.forEach((attribute) => {
+          const value = element.getAttribute(attribute);
+          if (value !== null) {
+            STATIC_TRANSLATABLE_ATTRIBUTES.push({ element, attribute, source: value });
+          }
+        });
+      });
+    }
+
+    function translateStaticContent() {
+      STATIC_TEXT_NODES.forEach(({ node, source }) => {
+        if (!node.isConnected) return;
+        const leading = source.match(/^\s*/u)[0];
+        const trailing = source.match(/\s*$/u)[0];
+        node.data = `${leading}${translateText(source.trim())}${trailing}`;
+      });
+      STATIC_TRANSLATABLE_ATTRIBUTES.forEach(({ element, attribute, source }) => {
+        if (element.isConnected) element.setAttribute(attribute, translateText(source));
+      });
+    }
+
+    function renderPreferenceControls() {
+      $$("[data-preference-controls]").forEach((container) => {
+        const group = document.createElement("div");
+        group.className = "language-switch";
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-label", currentLanguage === "fr" ? "Langue" : "Language");
+
+        ["en", "fr"].forEach((language) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.dataset.language = language;
+          button.textContent = language.toUpperCase();
+          button.setAttribute("aria-pressed", String(currentLanguage === language));
+          button.setAttribute("aria-label", language === "fr" ? "Français" : "English");
+          group.append(button);
+        });
+
+        const themeButton = document.createElement("button");
+        themeButton.type = "button";
+        themeButton.className = "btn-icon theme-toggle";
+        themeButton.dataset.themeToggle = "";
+        themeButton.textContent = currentTheme === "light" ? "☾" : "☀";
+        themeButton.setAttribute("aria-pressed", String(currentTheme === "dark"));
+        themeButton.setAttribute(
+          "aria-label",
+          currentTheme === "light"
+            ? (currentLanguage === "fr" ? "Activer le mode nuit" : "Enable night mode")
+            : (currentLanguage === "fr" ? "Désactiver le mode nuit" : "Turn off night mode")
+        );
+        themeButton.title = themeButton.getAttribute("aria-label");
+        container.replaceChildren(group, themeButton);
+      });
+    }
+
+    function applyTheme() {
+      document.documentElement.dataset.theme = currentTheme;
+      document.documentElement.style.colorScheme = currentTheme;
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      if (themeColor) themeColor.content = currentTheme === "dark" ? "#101714" : "#F5F6F3";
+      renderPreferenceControls();
+    }
+
+    function refreshLocalizedViews() {
+      if (!state.user) {
+        setAuthMode(state.authMode);
+        return;
+      }
+      setUser(state.user);
+      updateAIStatus(state.aiAvailable);
+      renderOverview();
+      renderApplications();
+      if (state.drawerJobId) {
+        const job = state.jobs.find((item) => item.id === state.drawerJobId);
+        if (job) {
+          syncDrawerHeader(job);
+          updateOfferReader(job.description);
+          updateWordCount();
+          loadDrawerPrep(job.id);
+        }
+      }
+      if (!$("#commandOverlay").classList.contains("hidden")) renderCommandResults();
+    }
+
+    function applyLanguage() {
+      STATUS_LABELS = STATUS_LABELS_BY_LANGUAGE[currentLanguage];
+      document.documentElement.lang = currentLanguage;
+      document.title = translateText("EasyPly | Internship Application Tracker");
+      const description = document.querySelector('meta[name="description"]');
+      if (description) {
+        description.content = currentLanguage === "fr"
+          ? "EasyPly : suivez vos candidatures de stage, conservez les offres, gérez les relances et rédigez des lettres personnalisées."
+          : "EasyPly: track internship applications, preserve job postings, manage follow-ups, and draft tailored cover letters.";
+      }
+      translateStaticContent();
+      renderPreferenceControls();
+      refreshLocalizedViews();
+    }
+
+    function setLanguage(language) {
+      currentLanguage = language === "fr" ? "fr" : "en";
+      localStorage.setItem("easyply_language", currentLanguage);
+      applyLanguage();
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === "dark" ? "light" : "dark";
+      localStorage.setItem("easyply_theme", currentTheme);
+      applyTheme();
     }
 
     function escapeStatus(status) {
@@ -3284,17 +3968,26 @@
       const date = new Date(`${isoDate}T12:00:00`);
       return Number.isNaN(date.getTime())
         ? isoDate
-        : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+        : date.toLocaleDateString(currentLanguage === "fr" ? "fr-FR" : "en-US", { month: "short", day: "numeric" });
     }
 
     function followUpBadgeMeta(isoDate) {
-      if (!isoDate) return { text: "No reminder", cls: "urgency-none", days: null };
+      if (!isoDate) return { text: translateText("No reminder"), cls: "urgency-none", days: null };
       const diff = daysUntil(isoDate);
       if (diff === null) return { text: isoDate, cls: "urgency-none", days: null };
-      if (diff < 0) return { text: `Overdue ${Math.abs(diff)}d`, cls: "urgency-overdue", days: diff };
-      if (diff === 0) return { text: "Due today", cls: "urgency-today", days: 0 };
-      if (diff <= 3) return { text: `In ${diff}d (${formatDateShort(isoDate)})`, cls: "urgency-today", days: diff };
-      if (diff <= 7) return { text: `In ${diff}d (${formatDateShort(isoDate)})`, cls: "urgency-soon", days: diff };
+      if (diff < 0) {
+        const days = Math.abs(diff);
+        return { text: currentLanguage === "fr" ? `En retard de ${days} j` : `Overdue ${days}d`, cls: "urgency-overdue", days: diff };
+      }
+      if (diff === 0) return { text: translateText("Due today"), cls: "urgency-today", days: 0 };
+      if (diff <= 3) {
+        const text = currentLanguage === "fr" ? `Dans ${diff} j (${formatDateShort(isoDate)})` : `In ${diff}d (${formatDateShort(isoDate)})`;
+        return { text, cls: "urgency-today", days: diff };
+      }
+      if (diff <= 7) {
+        const text = currentLanguage === "fr" ? `Dans ${diff} j (${formatDateShort(isoDate)})` : `In ${diff}d (${formatDateShort(isoDate)})`;
+        return { text, cls: "urgency-soon", days: diff };
+      }
       return { text: formatDateShort(isoDate), cls: "urgency-none", days: diff };
     }
 
@@ -3306,6 +3999,7 @@
     function timeGreeting(name) {
       const h = new Date().getHours();
       const first = (name || "there").trim().split(/\s+/)[0];
+      if (currentLanguage === "fr") return `Bonjour, ${first}`;
       if (h < 12) return `Good morning, ${first}`;
       if (h < 18) return `Good afternoon, ${first}`;
       return `Good evening, ${first}`;
@@ -3329,7 +4023,7 @@
 
     function showToast(message, isError = false) {
       const toast = $("#toast");
-      toast.textContent = message;
+      toast.textContent = translateText(message);
       toast.classList.toggle("error", isError);
       toast.classList.remove("hidden");
       clearTimeout(state.toastTimer);
@@ -3349,17 +4043,17 @@
     function setAuthMode(mode) {
       state.authMode = mode;
       const reg = mode === "register";
-      $("#authTitle").textContent = reg ? "Create your account" : "Sign in";
-      $("#authSubtitle").textContent = reg
+      $("#authTitle").textContent = translateText(reg ? "Create your account" : "Sign in");
+      $("#authSubtitle").textContent = translateText(reg
         ? "Set up a private workspace for your internship applications."
-        : "Access your saved offers, pipeline, and cover letters.";
+        : "Access your saved offers, pipeline, and cover letters.");
       $("#authNameField").classList.toggle("hidden", !reg);
       $("#authName").required = reg;
       $("#authPassword").autocomplete = reg ? "new-password" : "current-password";
-      $("#passwordHint").textContent = reg
+      $("#passwordHint").textContent = translateText(reg
         ? "Use at least 10 characters."
-        : "Use the password you set when you signed up.";
-      $("#authSubmit").textContent = reg ? "Create account" : "Sign in";
+        : "Use the password you set when you signed up.");
+      $("#authSubmit").textContent = translateText(reg ? "Create account" : "Sign in");
       $("#authMessage").textContent = "";
       $$("[data-auth-mode]").forEach((btn) => {
         const active = btn.dataset.authMode === mode;
@@ -3383,13 +4077,13 @@
 
     function updateAIStatus(available) {
       state.aiAvailable = available;
-      $("#aiStatus").textContent = available
+      $("#aiStatus").textContent = translateText(available
         ? "AI writing help is ready. EasyPly asks before each draft."
-        : "AI writing help isn't available right now. Editable starter drafts are always available.";
-      $("#aiStatusBadge").textContent = available ? "AI writing ready" : "Starter drafts available";
+        : "AI writing help isn't available right now. Editable starter drafts are always available.");
+      $("#aiStatusBadge").textContent = translateText(available ? "AI writing ready" : "Starter drafts available");
       $("#aiStatusBadge").classList.toggle("ready", available);
       $("#generateLetterButton").disabled = !available;
-      $("#generateLetterButton").title = available ? "" : "AI writing isn't available right now";
+      $("#generateLetterButton").title = available ? "" : translateText("AI writing isn't available right now");
     }
 
     function setTab(tabName) {
@@ -3446,18 +4140,20 @@
     function renderProfileReadiness() {
       if (!state.user) return;
       const checks = [
-        { label: "University", ok: Boolean((state.user.university || "").trim()) },
-        { label: "Degree", ok: Boolean((state.user.degree || "").trim()) },
-        { label: "Skills", ok: Boolean((state.user.skills || "").trim()) },
-        { label: "Projects", ok: Boolean((state.user.achievements || "").trim()) }
+        { label: translateText("University"), ok: Boolean((state.user.university || "").trim()) },
+        { label: translateText("Degree"), ok: Boolean((state.user.degree || "").trim()) },
+        { label: translateText("Skills"), ok: Boolean((state.user.skills || "").trim()) },
+        { label: translateText("Projects"), ok: Boolean((state.user.achievements || "").trim()) }
       ];
       const done = checks.filter((c) => c.ok).length;
       const pct = Math.round((done / checks.length) * 100);
       $("#readinessPercent").textContent = `${pct}%`;
       $("#readinessFill").style.width = `${pct}%`;
       $("#readinessSubtitle").textContent = done === 4
-        ? "Ready for specific, honest cover letters."
-        : `Add ${4 - done} more detail${4 - done === 1 ? "" : "s"} for stronger letter drafts.`;
+        ? translateText("Ready for specific, honest cover letters.")
+        : currentLanguage === "fr"
+          ? `Ajoutez encore ${4 - done} élément${4 - done > 1 ? "s" : ""} pour améliorer vos lettres.`
+          : `Add ${4 - done} more detail${4 - done === 1 ? "" : "s"} for stronger letter drafts.`;
       const list = $("#readinessChecklist");
       list.replaceChildren();
       checks.forEach((item) => {
@@ -3492,7 +4188,9 @@
       const draftedCount = jobs.filter((j) => (j.cover_letter || "").trim().length > 0).length;
       $("#responseRateVal").textContent = submittedCount ? `${Math.round((respondedCount / submittedCount) * 100)}%` : "0%";
       $("#interviewRateVal").textContent = submittedCount ? `${Math.round((interviewedCount / submittedCount) * 100)}%` : "0%";
-      $("#lettersDraftedVal").textContent = `${draftedCount} of ${jobs.length}`;
+      $("#lettersDraftedVal").textContent = currentLanguage === "fr"
+        ? `${draftedCount} sur ${jobs.length}`
+        : `${draftedCount} of ${jobs.length}`;
 
       // Attention items: active jobs with a follow-up date due <= 7 days or overdue
       const attention = activeJobs
@@ -3505,22 +4203,30 @@
       const dueTodayCount = attention.filter((x) => x.days === 0).length;
 
       if (!jobs.length) {
-        $("#overviewPulse").textContent = "Save your first internship offer to build your pipeline.";
+        $("#overviewPulse").textContent = translateText("Save your first internship offer to build your pipeline.");
       } else if (overdueCount > 0) {
-        $("#overviewPulse").textContent = `${activeJobs.length} active application${activeJobs.length === 1 ? "" : "s"}, with ${overdueCount} overdue follow-up${overdueCount === 1 ? "" : "s"}.`;
+        $("#overviewPulse").textContent = currentLanguage === "fr"
+          ? `${activeJobs.length} candidature${activeJobs.length > 1 ? "s" : ""} active${activeJobs.length > 1 ? "s" : ""}, dont ${overdueCount} relance${overdueCount > 1 ? "s" : ""} en retard.`
+          : `${activeJobs.length} active application${activeJobs.length === 1 ? "" : "s"}, with ${overdueCount} overdue follow-up${overdueCount === 1 ? "" : "s"}.`;
       } else if (dueTodayCount > 0) {
-        $("#overviewPulse").textContent = `${activeJobs.length} active application${activeJobs.length === 1 ? "" : "s"}, and ${dueTodayCount} follow-up due today.`;
+        $("#overviewPulse").textContent = currentLanguage === "fr"
+          ? `${activeJobs.length} candidature${activeJobs.length > 1 ? "s" : ""} active${activeJobs.length > 1 ? "s" : ""}, dont ${dueTodayCount} relance${dueTodayCount > 1 ? "s" : ""} à faire aujourd’hui.`
+          : `${activeJobs.length} active application${activeJobs.length === 1 ? "" : "s"}, and ${dueTodayCount} follow-up due today.`;
       } else {
-        $("#overviewPulse").textContent = `${activeJobs.length} active application${activeJobs.length === 1 ? "" : "s"} in progress, ${counts.interview} in interviews.`;
+        $("#overviewPulse").textContent = currentLanguage === "fr"
+          ? `${activeJobs.length} candidature${activeJobs.length > 1 ? "s" : ""} active${activeJobs.length > 1 ? "s" : ""}, dont ${counts.interview} en entretien.`
+          : `${activeJobs.length} active application${activeJobs.length === 1 ? "" : "s"} in progress, ${counts.interview} in interviews.`;
       }
 
       // Pipeline proportional track
       const track = $("#ledgerTrack");
       track.replaceChildren();
       if (activeJobs.length === 0) {
-        $("#ledgerCaption").textContent = "No active applications yet";
+        $("#ledgerCaption").textContent = translateText("No active applications yet");
       } else {
-        $("#ledgerCaption").textContent = `${activeJobs.length} active of ${jobs.length} saved`;
+        $("#ledgerCaption").textContent = currentLanguage === "fr"
+          ? `${activeJobs.length} ${activeJobs.length === 1 ? "candidature active" : "candidatures actives"} sur ${jobs.length} ${jobs.length === 1 ? "enregistrée" : "enregistrées"}`
+          : `${activeJobs.length} active of ${jobs.length} saved`;
         ACTIVE_STAGES.forEach((stage) => {
           const n = counts[stage];
           if (!n) return;
@@ -3533,7 +4239,7 @@
 
       // Render Needs Attention list
       const badge = $("#attentionBadge");
-      badge.textContent = `${attention.length} due`;
+      badge.textContent = currentLanguage === "fr" ? `${attention.length} à traiter` : `${attention.length} due`;
       badge.className = `urgency-pill tabular ${overdueCount ? "urgency-overdue" : attention.length ? "urgency-today" : "urgency-none"}`;
 
       const attentionBox = $("#attentionList");
@@ -3554,8 +4260,8 @@
           const mono = monogramInfo(job.company, job.title);
           mainBtn.append(makeEl("span", `monogram ${mono.colorClass}`, mono.letter));
           const txt = makeEl("span", "attention-text");
-          txt.append(makeEl("strong", "", job.title));
-          txt.append(makeEl("span", "", `${job.company || "Company TBD"}, ${STATUS_LABELS[job.status]}`));
+          txt.append(makeEl("strong", "", job.title, true));
+          txt.append(makeEl("span", "", `${job.company || translateText("Company TBD")}, ${STATUS_LABELS[job.status]}`, true));
           mainBtn.append(txt);
           mainBtn.addEventListener("click", () => openDrawer(job.id));
 
@@ -3564,8 +4270,8 @@
           actions.append(makeEl("span", `urgency-pill ${meta.cls}`, meta.text));
           const snoozeBtn = makeEl("button", "btn btn-quiet btn-sm", "+7d");
           snoozeBtn.type = "button";
-          snoozeBtn.title = "Reschedule follow-up to 1 week from today";
-          snoozeBtn.addEventListener("click", () => quickPatchJob(job.id, { follow_up_date: addDaysISO(7) }, "Follow-up moved to next week."));
+          snoozeBtn.title = translateText("Reschedule follow-up to 1 week from today");
+          snoozeBtn.addEventListener("click", () => quickPatchJob(job.id, { follow_up_date: addDaysISO(7) }, translateText("Follow-up moved to next week.")));
           actions.append(snoozeBtn);
 
           row.append(mainBtn, actions);
@@ -3589,8 +4295,8 @@
           const mono = monogramInfo(job.company, job.title);
           mainBtn.append(makeEl("span", `monogram ${mono.colorClass}`, mono.letter));
           const txt = makeEl("span", "attention-text");
-          txt.append(makeEl("strong", "", job.title));
-          txt.append(makeEl("span", "", [job.company || "Company TBD", job.location].filter(Boolean).join(", ")));
+          txt.append(makeEl("strong", "", job.title, true));
+          txt.append(makeEl("span", "", [job.company || translateText("Company TBD"), job.location].filter(Boolean).join(", "), true));
           mainBtn.append(txt);
           mainBtn.addEventListener("click", () => openDrawer(job.id));
 
@@ -3656,13 +4362,13 @@
       });
 
       const pills = [
-        { key: "", label: "All", count: counts.all },
-        { key: "to_apply", label: "To apply", count: counts.to_apply },
-        { key: "applied", label: "Applied", count: counts.applied },
-        { key: "phone_screen", label: "Phone screen", count: counts.phone_screen },
-        { key: "interview", label: "Interview", count: counts.interview },
-        { key: "offer", label: "Offer", count: counts.offer },
-        { key: "closed", label: "Closed", count: counts.closed }
+        { key: "", label: translateText("All"), count: counts.all },
+        { key: "to_apply", label: STATUS_LABELS.to_apply, count: counts.to_apply },
+        { key: "applied", label: STATUS_LABELS.applied, count: counts.applied },
+        { key: "phone_screen", label: STATUS_LABELS.phone_screen, count: counts.phone_screen },
+        { key: "interview", label: STATUS_LABELS.interview, count: counts.interview },
+        { key: "offer", label: STATUS_LABELS.offer, count: counts.offer },
+        { key: "closed", label: translateText("Closed"), count: counts.closed }
       ];
 
       pills.forEach((pill) => {
@@ -3680,8 +4386,10 @@
 
     function renderApplications() {
       $("#applicationSubheading").textContent = state.jobs.length === 1
-        ? "1 saved opportunity in your workspace."
-        : `${state.jobs.length} saved opportunities in your workspace.`;
+        ? translateText("1 saved opportunity in your workspace.")
+        : currentLanguage === "fr"
+          ? `${state.jobs.length} opportunités enregistrées dans votre espace.`
+          : `${state.jobs.length} saved opportunities in your workspace.`;
 
       renderStagePills();
       const jobs = getFilteredSortedJobs();
@@ -3747,13 +4455,13 @@
       const list = makeEl("div", "job-list");
       const head = makeEl("div", "job-list-head");
       const columns = [
-        { label: "Role and company", sortKey: "company" },
-        { label: "Location", sortKey: null },
-        { label: "Applied", sortKey: "applied" },
-        { label: "Deadline", sortKey: null },
-        { label: "Follow-up", sortKey: "followup" },
-        { label: "Letter", sortKey: null },
-        { label: "Stage", sortKey: "stage" },
+        { label: translateText("Role and company"), sortKey: "company" },
+        { label: translateText("Location"), sortKey: null },
+        { label: translateText("Applied"), sortKey: "applied" },
+        { label: translateText("Deadline"), sortKey: null },
+        { label: translateText("Follow-up"), sortKey: "followup" },
+        { label: translateText("Letter"), sortKey: null },
+        { label: translateText("Stage"), sortKey: "stage" },
         { label: "", sortKey: null }
       ];
       columns.forEach((col) => {
@@ -3777,33 +4485,37 @@
         const row = makeEl("div", "job-row");
         row.tabIndex = 0;
         row.setAttribute("role", "button");
-        row.setAttribute("aria-label", `${job.title} at ${job.company || "unspecified company"}, ${STATUS_LABELS[job.status]}`);
+        row.setAttribute("aria-label", currentLanguage === "fr"
+          ? `${job.title} chez ${job.company || translateText("unspecified company")}, ${STATUS_LABELS[job.status]}`
+          : `${job.title} at ${job.company || "unspecified company"}, ${STATUS_LABELS[job.status]}`);
 
         const primary = makeEl("div", "job-row-primary");
         const mono = monogramInfo(job.company, job.title);
         primary.append(makeEl("span", `monogram ${mono.colorClass}`, mono.letter));
         const titles = makeEl("div", "job-row-titles");
         const titleLine = makeEl("div", "job-row-title-line");
-        titleLine.append(makeEl("strong", "", job.title));
+        titleLine.append(makeEl("strong", "", job.title, true));
         const extUrl = safeHttpUrl(job.url || "");
         if (extUrl) {
           const ext = makeEl("a", "job-row-ext");
           ext.href = extUrl;
           ext.target = "_blank";
           ext.rel = "noopener noreferrer";
-          ext.title = "Open original job posting";
-          ext.setAttribute("aria-label", `Open original posting for ${job.title}`);
+          ext.title = translateText("Open original job posting");
+          ext.setAttribute("aria-label", currentLanguage === "fr"
+            ? `Ouvrir l’offre d’origine pour ${job.title}`
+            : `Open original posting for ${job.title}`);
           ext.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
           ext.addEventListener("click", (e) => e.stopPropagation());
           titleLine.append(ext);
         }
-        titles.append(titleLine, makeEl("span", "", job.company || "Company TBD"));
+        titles.append(titleLine, makeEl("span", "", job.company || "Company TBD", Boolean(job.company)));
         primary.append(titles);
 
         const meta = makeEl("div", "job-row-meta");
 
         const locChip = makeEl("span", "meta-chip");
-        locChip.append(makeEl("span", "", job.location || "TBD"));
+        locChip.append(makeEl("span", "", job.location || "TBD", Boolean(job.location)));
 
         const appliedChip = makeEl("span", "meta-chip tabular");
         appliedChip.append(
@@ -3814,7 +4526,7 @@
         const deadlineChip = makeEl("span", "meta-chip");
         deadlineChip.append(
           makeEl("span", "meta-chip-label", "Deadline:"),
-          makeEl("span", "", job.application_deadline || "Open")
+          makeEl("span", "", job.application_deadline || "Open", Boolean(job.application_deadline))
         );
 
         const fuMeta = followUpBadgeMeta(job.follow_up_date);
@@ -3825,7 +4537,7 @@
         const letterWrap = makeEl("span", "meta-chip");
         const letterBtn = makeEl("button", `letter-status-btn${hasLetter ? " drafted" : ""}`, hasLetter ? "Drafted" : "Write");
         letterBtn.type = "button";
-        letterBtn.title = hasLetter ? "Open cover letter draft" : "Write a cover letter for this role";
+        letterBtn.title = translateText(hasLetter ? "Open cover letter draft" : "Write a cover letter for this role");
         letterBtn.addEventListener("click", (e) => {
           e.stopPropagation();
           openDrawer(job.id, "letter");
@@ -3836,7 +4548,9 @@
 
         const stageWrap = makeEl("div", "job-row-stage");
         const stageSelect = makeEl("select", `inline-stage-select status-${escapeStatus(job.status)}`);
-        stageSelect.setAttribute("aria-label", `Change stage for ${job.title}`);
+        stageSelect.setAttribute("aria-label", currentLanguage === "fr"
+          ? `Modifier l’étape de ${job.title}`
+          : `Change stage for ${job.title}`);
         STATUS_ORDER.forEach((val) => {
           const opt = document.createElement("option");
           opt.value = val;
@@ -3848,7 +4562,9 @@
         stageSelect.addEventListener("keydown", (e) => e.stopPropagation());
         stageSelect.addEventListener("change", (e) => {
           e.stopPropagation();
-          quickPatchJob(job.id, { status: stageSelect.value }, `Moved to ${STATUS_LABELS[stageSelect.value]}.`);
+          quickPatchJob(job.id, { status: stageSelect.value }, currentLanguage === "fr"
+            ? `Candidature passée à l’étape « ${STATUS_LABELS[stageSelect.value]} ».`
+            : `Moved to ${STATUS_LABELS[stageSelect.value]}.`);
         });
         stageWrap.append(stageSelect);
 
@@ -3914,7 +4630,9 @@
           if (!draggedId) return;
           const job = state.jobs.find((j) => j.id === draggedId);
           if (job && job.status !== stage) {
-            quickPatchJob(job.id, { status: stage }, `Moved to ${STATUS_LABELS[stage]}.`);
+            quickPatchJob(job.id, { status: stage }, currentLanguage === "fr"
+              ? `Candidature passée à l’étape « ${STATUS_LABELS[stage]} ».`
+              : `Moved to ${STATUS_LABELS[stage]}.`);
           }
         });
 
@@ -3931,7 +4649,9 @@
         if (state.stageFilter === "closed") details.open = true;
         const summary = makeEl("summary");
         summary.append(
-          makeEl("span", "", `Closed applications (${closedJobs.length})`),
+          makeEl("span", "", currentLanguage === "fr"
+            ? `Candidatures clôturées (${closedJobs.length})`
+            : `Closed applications (${closedJobs.length})`),
           makeEl("span", "", "Expand")
         );
         details.append(summary);
@@ -3947,7 +4667,9 @@
       card.draggable = true;
       card.tabIndex = 0;
       card.setAttribute("role", "button");
-      card.setAttribute("aria-label", `${job.title} at ${job.company || "company not set"}`);
+      card.setAttribute("aria-label", currentLanguage === "fr"
+        ? `${job.title} chez ${job.company || translateText("company not set")}`
+        : `${job.title} at ${job.company || "company not set"}`);
 
       card.addEventListener("dragstart", (e) => {
         state.dragJobId = job.id;
@@ -3964,8 +4686,8 @@
       const mono = monogramInfo(job.company, job.title);
       top.append(makeEl("span", `monogram ${mono.colorClass}`, mono.letter));
       const titles = makeEl("div", "board-card-title");
-      titles.append(makeEl("strong", "", job.title));
-      titles.append(makeEl("span", "", [job.company || "Company TBD", job.location].filter(Boolean).join(", ")));
+      titles.append(makeEl("strong", "", job.title, true));
+      titles.append(makeEl("span", "", [job.company || translateText("Company TBD"), job.location].filter(Boolean).join(", "), true));
       top.append(titles);
 
       const foot = makeEl("div", "board-card-foot");
@@ -3973,7 +4695,9 @@
       if (job.follow_up_date) {
         foot.append(makeEl("span", `urgency-pill ${fuMeta.cls}`, fuMeta.text));
       } else {
-        foot.append(makeEl("span", "", job.application_deadline ? `Due ${job.application_deadline}` : "No reminder"));
+        foot.append(makeEl("span", "", job.application_deadline
+          ? (currentLanguage === "fr" ? `Échéance : ${job.application_deadline}` : `Due ${job.application_deadline}`)
+          : "No reminder", Boolean(job.application_deadline)));
       }
       if ((job.cover_letter || "").trim()) {
         foot.append(makeEl("span", "letter-tag", "Letter"));
@@ -4045,8 +4769,8 @@
       const monoEl = $("#drawerMonogram");
       monoEl.textContent = mono.letter;
       monoEl.className = `monogram ${mono.colorClass}`;
-      $("#drawerRoleTitle").textContent = job.title || "Untitled role";
-      $("#drawerCompanyLine").textContent = [job.company || "Company TBD", job.location].filter(Boolean).join(", ");
+      $("#drawerRoleTitle").textContent = job.title || translateText("Untitled role");
+      $("#drawerCompanyLine").textContent = [job.company || translateText("Company TBD"), job.location].filter(Boolean).join(", ");
 
       const safeUrl = safeHttpUrl(job.url || "");
       const linkEl = $("#drawerExternalLink");
@@ -4058,8 +4782,8 @@
       }
 
       $("#drawerAppliedOnLabel").textContent = job.applied_on
-        ? `Applied on ${formatDateShort(job.applied_on)}`
-        : "Not marked applied yet";
+        ? (currentLanguage === "fr" ? `Envoyée le ${formatDateShort(job.applied_on)}` : `Applied on ${formatDateShort(job.applied_on)}`)
+        : translateText("Not marked applied yet");
 
       $("#letterTabDot").classList.toggle("hidden", !(job.cover_letter || "").trim());
 
@@ -4074,7 +4798,9 @@
         else if (activeIdx > idx) btn.classList.add("passed");
         btn.addEventListener("click", () => {
           if (job.status === stage) return;
-          quickPatchJob(job.id, { status: stage }, `Stage updated to ${STATUS_LABELS[stage]}.`);
+          quickPatchJob(job.id, { status: stage }, currentLanguage === "fr"
+            ? `Étape mise à jour : ${STATUS_LABELS[stage]}.`
+            : `Stage updated to ${STATUS_LABELS[stage]}.`);
         });
         stepper.append(btn);
       });
@@ -4092,14 +4818,16 @@
         reader.textContent = clean;
       } else {
         reader.className = "offer-reader-empty";
-        reader.textContent = "No offer description saved yet. Click Edit text above to paste it before the listing expires.";
+        reader.textContent = translateText("No offer description saved yet. Click Edit text above to paste it before the listing expires.");
       }
-      $("#peekOfferBox").textContent = clean || "No saved offer description yet.";
+      $("#peekOfferBox").textContent = clean || translateText("No saved offer description yet.");
     }
 
     function updateWordCount() {
       const words = countWords($("#editLetter").value);
-      $("#letterWordCount").textContent = `${words} word${words === 1 ? "" : "s"}`;
+      $("#letterWordCount").textContent = currentLanguage === "fr"
+        ? `${words} ${words > 1 ? "mots" : "mot"}`
+        : `${words} ${words === 1 ? "word" : "words"}`;
     }
 
     function openDrawer(jobId, initialTab = "details") {
@@ -4109,7 +4837,7 @@
       state.offerEditMode = false;
       $("#offerEditorView").classList.add("hidden");
       $("#offerReaderView").classList.remove("hidden");
-      $("#toggleEditOfferBtn").textContent = "Edit text";
+      $("#toggleEditOfferBtn").textContent = translateText("Edit text");
       $("#peekOfferBox").classList.add("hidden");
       $("#peekOfferToggleBtn").setAttribute("aria-pressed", "false");
       $("#letterNotice").classList.add("hidden");
@@ -4168,20 +4896,24 @@
         chipsBox.replaceChildren();
         const skills = Array.isArray(data.matched_skills) ? data.matched_skills : [];
         if (skills.length) {
-          skills.forEach((s) => chipsBox.append(makeEl("span", "skill-chip", s)));
+          skills.forEach((s) => chipsBox.append(makeEl("span", "skill-chip", s, true)));
         } else {
           chipsBox.append(makeEl("span", "field-hint", "No keyword overlap detected yet. Add skills in Profile or save the offer text."));
         }
 
         // Render Prep checklist
         const stage = data.status || "to_apply";
-        $("#prepStageTitle").textContent = `${STATUS_LABELS[stage] || "Stage"} checklist`;
+        $("#prepStageTitle").textContent = currentLanguage === "fr"
+          ? `Préparation : ${STATUS_LABELS[stage] || translateText("Stage")}`
+          : `${STATUS_LABELS[stage] || "Stage"} checklist`;
         const checkedMap = loadPrepChecked(jobId, stage);
         const tips = Array.isArray(data.tips) ? data.tips : [];
 
         const updateProgress = () => {
           const doneCount = tips.filter((_, i) => Boolean(checkedMap[i])).length;
-          $("#prepProgressPill").textContent = `${doneCount} / ${tips.length} ready`;
+          $("#prepProgressPill").textContent = currentLanguage === "fr"
+            ? `${doneCount} / ${tips.length} terminés`
+            : `${doneCount} / ${tips.length} ready`;
         };
 
         checklist.replaceChildren();
@@ -4201,7 +4933,7 @@
         });
         updateProgress();
       } catch (err) {
-        checklist.replaceChildren(makeEl("p", "field-error", err.message));
+        checklist.replaceChildren(makeEl("p", "field-error", translateText(err.message)));
       }
     }
 
@@ -4210,7 +4942,7 @@
       button.disabled = true;
       const notice = $("#letterNotice");
       notice.className = "letter-notice-banner";
-      notice.textContent = consentToAI ? "Tailoring your cover letter with AI…" : "Creating a private starter draft…";
+      notice.textContent = translateText(consentToAI ? "Tailoring your cover letter with AI…" : "Creating a private starter draft…");
       notice.classList.remove("hidden");
       try {
         const data = await api(`/api/jobs/${state.drawerJobId}/letter`, {
@@ -4221,11 +4953,11 @@
         updateWordCount();
         setDrawerDirty(true);
         $("#letterTabDot").classList.remove("hidden");
-        notice.textContent = data.notice;
+        notice.textContent = translateText(data.notice);
         notice.classList.toggle("warning", data.source !== "ai");
         showToast(data.notice);
       } catch (err) {
-        notice.textContent = err.message;
+        notice.textContent = translateText(err.message);
         notice.classList.add("warning");
         showToast(err.message, true);
       } finally {
@@ -4275,9 +5007,9 @@
       const msg = $("#extractMessage");
       buttons.forEach((button) => { button.disabled = true; });
       msg.className = "import-status";
-      msg.textContent = useAI
+      msg.textContent = translateText(useAI
         ? "Extracting with AI… The full offer is preserved for review."
-        : "Extracting locally… No offer text is being sent to AI.";
+        : "Extracting locally… No offer text is being sent to AI.");
       msg.classList.remove("hidden");
       try {
         const data = await api("/api/parse-offer", {
@@ -4294,11 +5026,11 @@
         $("#newLocation").value = data.location || "";
         $("#newDeadline").value = data.application_deadline || "";
         $("#newDescription").value = data.description || "";
-        msg.textContent = data.notice || "Details extracted. Review and adjust below before saving.";
+        msg.textContent = translateText(data.notice || "Details extracted. Review and adjust below before saving.");
         msg.classList.toggle("warning", data.source !== "ai");
       } catch (err) {
         msg.className = "import-status error";
-        msg.textContent = err.message;
+        msg.textContent = translateText(err.message);
       } finally {
         buttons.forEach((button) => { button.disabled = false; });
       }
@@ -4343,10 +5075,13 @@
         .map((j) => ({
           label: j.company ? `${j.title} (${j.company})` : j.title,
           sub: STATUS_LABELS[j.status] || "To apply",
+          userContent: true,
           run: () => openDrawer(j.id)
         }));
 
-      const actionMatches = actions.filter((a) => !q || a.label.toLowerCase().includes(q));
+      const actionMatches = actions.filter((a) => !q
+        || a.label.toLowerCase().includes(q)
+        || translateText(a.label).toLowerCase().includes(q));
       state.cmdItems = [...jobMatches, ...actionMatches];
       if (state.cmdIndex >= state.cmdItems.length) state.cmdIndex = 0;
 
@@ -4362,7 +5097,7 @@
         btn.type = "button";
         btn.setAttribute("role", "option");
         const left = makeEl("span", "cmd-item-left");
-        left.append(makeEl("span", "", item.label));
+        left.append(makeEl("span", "", item.label, item.userContent));
         btn.append(left, makeEl("span", "cmd-item-sub", item.sub));
         btn.addEventListener("click", () => {
           closeOverlay("commandOverlay");
@@ -4375,6 +5110,16 @@
     /* =========================================
        Event Bindings
        ========================================= */
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      const languageButton = target?.closest("[data-language]");
+      if (languageButton) {
+        setLanguage(languageButton.dataset.language);
+        return;
+      }
+      if (target?.closest("[data-theme-toggle]")) toggleTheme();
+    });
+
     // Auth mode & password visibility
     $$("[data-auth-mode]").forEach((btn) => {
       btn.addEventListener("click", () => setAuthMode(btn.dataset.authMode));
@@ -4384,7 +5129,7 @@
       const input = $("#authPassword");
       const show = input.type === "password";
       input.type = show ? "text" : "password";
-      $("#togglePasswordBtn").setAttribute("aria-label", show ? "Hide password" : "Show password");
+      $("#togglePasswordBtn").setAttribute("aria-label", translateText(show ? "Hide password" : "Show password"));
     });
 
     $("#authForm").addEventListener("submit", async (e) => {
@@ -4406,7 +5151,7 @@
         state.csrf = session.csrf_token;
         showDashboard(session.user, session.ai_available);
       } catch (err) {
-        $("#authMessage").textContent = err.message;
+        $("#authMessage").textContent = translateText(err.message);
       } finally {
         btn.disabled = false;
       }
@@ -4482,7 +5227,8 @@
         showToast("No applications to export.", true);
         return;
       }
-      const headers = ["Company", "Role", "Location", "Stage", "Applied On", "Deadline", "Follow-up", "Cover Letter Drafted", "Offer URL", "Notes"];
+      const headers = ["Company", "Role", "Location", "Stage", "Applied On", "Deadline", "Follow-up", "Cover Letter Drafted", "Offer URL", "Notes"]
+        .map((header) => translateText(header));
       const rows = jobs.map((j) => [
         j.company,
         j.title,
@@ -4660,7 +5406,7 @@
       state.offerEditMode = !state.offerEditMode;
       $("#offerEditorView").classList.toggle("hidden", !state.offerEditMode);
       $("#offerReaderView").classList.toggle("hidden", state.offerEditMode);
-      $("#toggleEditOfferBtn").textContent = state.offerEditMode ? "Done editing" : "Edit text";
+      $("#toggleEditOfferBtn").textContent = translateText(state.offerEditMode ? "Done editing" : "Edit text");
       if (!state.offerEditMode) {
         updateOfferReader($("#editDescription").value);
       } else {
@@ -4694,7 +5440,7 @@
       const box = $("#peekOfferBox");
       const open = box.classList.toggle("hidden") === false;
       $("#peekOfferToggleBtn").setAttribute("aria-pressed", String(open));
-      $("#peekOfferToggleBtn").textContent = open ? "Hide offer" : "Peek offer";
+      $("#peekOfferToggleBtn").textContent = translateText(open ? "Hide offer" : "Peek offer");
     });
 
     $("#copyLetterBtn").addEventListener("click", async () => {
@@ -4717,7 +5463,9 @@
     $("#deleteJobButton").addEventListener("click", () => {
       const job = state.jobs.find((j) => j.id === state.drawerJobId);
       if (!job) return;
-      $("#deleteJobSubtitle").textContent = `“${job.title}”${job.company ? ` at ${job.company}` : ""} and its saved offer and cover letter will be permanently removed.`;
+      $("#deleteJobSubtitle").textContent = currentLanguage === "fr"
+        ? `« ${job.title} »${job.company ? ` chez ${job.company}` : ""} ainsi que l’offre et la lettre enregistrées seront supprimées définitivement.`
+        : `“${job.title}”${job.company ? ` at ${job.company}` : ""} and its saved offer and cover letter will be permanently removed.`;
       $("#deleteJobOverlay").classList.remove("hidden");
     });
 
@@ -4775,7 +5523,7 @@
       e.preventDefault();
       const btn = $("#confirmDeleteAccountButton");
       if ($("#deleteConfirmation").value !== "DELETE") {
-        $("#deleteAccountMessage").textContent = "Type DELETE exactly to confirm.";
+        $("#deleteAccountMessage").textContent = translateText("Type DELETE exactly to confirm.");
         return;
       }
       btn.disabled = true;
@@ -4797,7 +5545,7 @@
         showAuth();
         showToast("Your account and saved applications were deleted.");
       } catch (err) {
-        $("#deleteAccountMessage").textContent = err.message;
+        $("#deleteAccountMessage").textContent = translateText(err.message);
       } finally {
         btn.disabled = false;
       }
@@ -4883,6 +5631,9 @@
       if (session.authenticated) showDashboard(session.user, session.ai_available);
       else showAuth();
     }
+    applyTheme();
+    captureStaticTranslations();
+    applyLanguage();
     start().catch(() => showAuth());
   </script>
 </body>
