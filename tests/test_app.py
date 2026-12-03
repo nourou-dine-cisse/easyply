@@ -33,6 +33,12 @@ class EasyPlyTestCase(unittest.TestCase):
     def headers(self) -> dict[str, str]:
         return {"X-CSRF-Token": self.csrf}
 
+    def test_homepage_serves_html(self) -> None:
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertIn("text/html", response.headers["content-type"])
+        self.assertIn("<title>EasyPly", response.text)
+
     def register(self, email: str = "student@example.edu") -> None:
         response = self.client.post(
             "/api/auth/register",
@@ -290,12 +296,6 @@ class EasyPlyTestCase(unittest.TestCase):
             with self.assertRaises(RuntimeError) as raised:
                 easyply._connect_raw()
         self.assertIn("DATABASE_URL", str(raised.exception))
-
-    def test_vercel_entrypoint_exports_fastapi_app(self) -> None:
-        import api.index as vercel_entry
-
-        self.assertIs(vercel_entry.app, easyply.app)
-
 
 if __name__ == "__main__":
     unittest.main()

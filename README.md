@@ -23,7 +23,7 @@ Add your private AI key to the `GOOGLE_API_KEY` entry in `.env`. Keep `.env` on 
 
 ## Deploy on Vercel
 
-1. Import this repository into Vercel (the root `vercel.json` and `api/index.py` route all requests to FastAPI and bundle `index.html`).
+1. Import the standalone EasyPly repository into Vercel and leave its root directory at `./`. If deploying from a parent monorepo instead, set the root directory to `easyply-app`. Vercel detects the FastAPI app in `app.py`; `vercel.json` bundles `index.html` with the function.
 2. Create a project at [supabase.com](https://supabase.com). In **Project Settings -> Database -> Connection string**, copy the **Transaction pooler** URI (port 6543) and replace `[YOUR-PASSWORD]` with your database password. EasyPly creates its tables on first request (or run `supabase/schema.sql` in the SQL Editor) and enables row level security so the public Supabase API cannot read them.
 3. Add these Environment Variables in **Project Settings -> Environment Variables**:
    - `DATABASE_URL` (the Supabase transaction pooler URI; required on Vercel)
