@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
+os.environ["COOKIE_SECURE"] = "false"
+
 import app as easyply
 
 
@@ -354,6 +356,56 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertEqual(mock_model.call_args.kwargs["api_key"], "test-token")
         self.assertEqual(mock_model.call_args.kwargs["timeout"], 20)
         self.assertEqual(mock_model.call_args.kwargs["max_retries"], 0)
+        self.assertEqual(mock_model.call_args.kwargs["max_tokens"], 1600)
+        self.assertEqual(mock_model.call_args.kwargs["extra_body"], {"reasoning_effort": "low"})
+
+    def test_offer_extraction_and_summarize_endpoint_use_ai_summary(self) -> None:
+        self.register()
+        with patch.dict(
+            os.environ,
+            {"CLOUDFLARE_ACCOUNT_ID": "test-account", "CLOUDFLARE_API_TOKEN": "test-token"},
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
+                mock_model.return_value.invoke.return_value = SimpleNamespace(
+                    content=(
+                        '{"company":"Mistral AI","title":"ML Intern","location":"Paris",'
+                        '"application_deadline":"15 January 2027",'
+                        '"description":"Role overview: Build LLM benchmarks.\\nRequired skills:\\n- Python\\n- SQL"}'
+                    )
+                )
+                extracted = self.client.post(
+                    "/api/parse-offer",
+                    headers=self.headers(),
+                    json={"text": "Noisy raw job posting text about Python and SQL.", "use_ai": True},
+                )
+        self.assertEqual(extracted.status_code, 200, extracted.text)
+        self.assertEqual(extracted.json()["source"], "ai")
+        self.assertIn("Role overview: Build LLM benchmarks.", extracted.json()["description"])
+
+        created = self.client.post(
+            "/api/jobs",
+            headers=self.headers(),
+            json={"title": "ML Intern", "company": "Mistral AI", "description": "Long raw posting text"},
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        job_id = created.json()["id"]
+
+        with patch.dict(
+            os.environ,
+            {"CLOUDFLARE_ACCOUNT_ID": "test-account", "CLOUDFLARE_API_TOKEN": "test-token"},
+        ):
+            with patch("langchain_openai.ChatOpenAI") as mock_model:
+                mock_model.return_value.invoke.return_value = SimpleNamespace(
+                    content="Role overview: Concise AI summary."
+                )
+                summarized = self.client.post(
+                    f"/api/jobs/{job_id}/summarize",
+                    headers=self.headers(),
+                    json={},
+                )
+        self.assertEqual(summarized.status_code, 200, summarized.text)
+        self.assertEqual(summarized.json()["source"], "ai")
+        self.assertEqual(summarized.json()["description"], "Role overview: Concise AI summary.")
 
     def test_ai_provider_failure_reports_local_fallback(self) -> None:
         with patch.dict(

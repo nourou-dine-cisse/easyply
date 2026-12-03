@@ -3075,8 +3075,9 @@
         <!-- Drawer Panel 2: Saved Offer Reader / Editor -->
         <div id="drawerPanel-offer" class="drawer-panel hidden">
           <div class="offer-reader-bar">
-            <span style="font-size:13.5px;font-weight:600;color:var(--ink-2);">Preserved offer description</span>
-            <div style="display:flex;gap:8px;">
+            <span style="font-size:13.5px;font-weight:600;color:var(--ink-2);">Offer summary and details</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="summarizeOfferBtn">Summarize with AI</button>
               <button type="button" class="btn btn-quiet btn-sm" id="copyOfferBtn">Copy text</button>
               <button type="button" class="btn btn-secondary btn-sm" id="toggleEditOfferBtn">Edit text</button>
             </div>
@@ -3178,7 +3179,7 @@
             <section class="extract-option extract-option-ai">
               <div>
                 <strong class="extract-option-title">AI-assisted extraction</strong>
-                <p class="extract-option-description">Extracts the company, role, location, and deadline. The source link and full offer text are preserved; stage, reminder, and notes remain yours.</p>
+                <p class="extract-option-description">Extracts company, role, location, and deadline, and turns the posting into a clean AI summary. Stage, reminder, and notes remain yours.</p>
               </div>
               <p class="extract-option-warning">Accuracy warning: AI can misread details. Clicking sends the offer text to Cloudflare. If AI fails, the local parser is used.</p>
               <button class="btn btn-primary btn-sm" id="extractAIButton" type="button">Extract with AI</button>
@@ -3437,7 +3438,13 @@
       "Extract and save offer": "Extraire et enregistrer l’offre",
       "Extract locally": "Extraire sans IA",
       "Extract with AI": "Extraire avec l’IA",
-      "Extracts the company, role, location, and deadline. The source link and full offer text are preserved; stage, reminder, and notes remain yours.": "Extrait l’entreprise, le poste, le lieu et la date limite. Le lien et le texte complet de l’offre sont conservés ; vous gardez la main sur l’étape, le rappel et les notes.",
+      "Extracts company, role, location, and deadline, and turns the posting into a clean AI summary. Stage, reminder, and notes remain yours.": "Extrait l’entreprise, le poste, le lieu et la date limite, et génère un résumé clair de l’offre par IA. Vous gardez la main sur l’étape, le rappel et les notes.",
+      "Offer summary and details": "Résumé et détails de l’offre",
+      "Summarize with AI": "Résumer avec l’IA",
+      "Summarizing offer…": "Résumé par l’IA en cours…",
+      "AI extracted the offer details and summarized the job description. Review them before saving.": "L’IA a extrait les informations et résumé la description du poste. Vérifiez avant d’enregistrer.",
+      "AI summary is ready. Review and save changes if you want to keep it.": "Le résumé par IA est prêt. Vérifiez et enregistrez les modifications pour le conserver.",
+      "Save the job description text first before summarizing.": "Enregistrez d’abord le texte de l’offre avant de le résumer.",
       "Follow-up reminder": "Rappel de relance",
       "Follow-up reminder: Thu, Dec 10": "Rappel de relance : jeu. 10 déc.",
       "Follow-up reminders due soon or overdue.": "Relances à venir ou en retard.",
@@ -3758,7 +3765,7 @@
       dragJobId: null,
       offerExtractionRunId: 0,
       letterRequestId: 0,
-      pendingQuickPatches: new Set()
+      patchQueues: new Map()
     };
 
     const STATIC_TEXT_NODES = [];
@@ -4115,6 +4122,11 @@
       $("#aiStatusBadge").classList.toggle("ready", available);
       $("#generateLetterButton").disabled = !available;
       $("#generateLetterButton").title = available ? "" : translateText("AI writing isn't available right now");
+      const sumBtn = $("#summarizeOfferBtn");
+      if (sumBtn) {
+        sumBtn.disabled = !available;
+        sumBtn.title = available ? "" : translateText("AI writing isn't available right now");
+      }
     }
 
     function setTab(tabName) {
@@ -4755,13 +4767,22 @@
       }
     }
 
-    async function quickPatchJob(jobId, payload, toastMsg) {
-      if (state.pendingQuickPatches.has(jobId)) return;
-      const previous = state.jobs.find((job) => job.id === jobId);
-      if (!previous) return;
+    function quickPatchJob(jobId, payload, toastMsg) {
+      const current = state.jobs.find((job) => job.id === jobId);
+      if (!current) return;
 
-      state.pendingQuickPatches.add(jobId);
-      const optimistic = { ...previous, ...payload };
+      let queue = state.patchQueues.get(jobId);
+      if (!queue) {
+        queue = { inFlight: false, queued: null, rollback: current };
+        state.patchQueues.set(jobId, queue);
+      } else if (!queue.inFlight) {
+        queue.rollback = current;
+      }
+
+      const optimistic = { ...current, ...payload };
+      if (payload.status && payload.status !== "to_apply" && !optimistic.applied_on) {
+        optimistic.applied_on = todayISO();
+      }
       state.jobs = state.jobs.map((job) => (job.id === jobId ? optimistic : job));
       renderOverview();
       renderApplications();
@@ -4769,32 +4790,72 @@
         syncDrawerHeader(optimistic);
         if (payload.follow_up_date !== undefined) $("#editFollowUp").value = optimistic.follow_up_date || "";
       }
+      if (toastMsg) showToast(toastMsg);
 
+      queue.queued = { ...(queue.queued || {}), ...payload };
+      if (!queue.inFlight) {
+        flushQuickPatchQueue(jobId);
+      }
+    }
+
+    async function flushQuickPatchQueue(jobId) {
+      const queue = state.patchQueues.get(jobId);
+      if (!queue || queue.inFlight) return;
+
+      queue.inFlight = true;
+      let statusChanged = false;
       try {
-        const updated = await api(`/api/jobs/${jobId}`, {
-          method: "PATCH",
-          body: JSON.stringify(payload)
-        });
-        state.jobs = state.jobs.map((j) => (j.id === jobId ? updated : j));
-        renderOverview();
-        renderApplications();
-        if (state.drawerJobId === jobId) {
-          syncDrawerHeader(updated);
-          if (payload.follow_up_date !== undefined) $("#editFollowUp").value = updated.follow_up_date || "";
-          if (payload.status) loadDrawerPrep(jobId);
+        while (queue.queued) {
+          const nextPayload = queue.queued;
+          queue.queued = null;
+          if (nextPayload.status) statusChanged = true;
+
+          const updated = await api(`/api/jobs/${jobId}`, {
+            method: "PATCH",
+            body: JSON.stringify(nextPayload)
+          });
+
+          if (!queue.queued) {
+            const current = state.jobs.find((j) => j.id === jobId);
+            const needsRender = !current
+              || current.status !== updated.status
+              || current.follow_up_date !== updated.follow_up_date
+              || current.applied_on !== updated.applied_on;
+            state.jobs = state.jobs.map((j) => (j.id === jobId ? updated : j));
+            if (needsRender) {
+              renderOverview();
+              renderApplications();
+              if (state.drawerJobId === jobId) {
+                syncDrawerHeader(updated);
+                if (nextPayload.follow_up_date !== undefined) $("#editFollowUp").value = updated.follow_up_date || "";
+              }
+            }
+          }
         }
-        if (toastMsg) showToast(toastMsg);
+        queue.rollback = state.jobs.find((j) => j.id === jobId) || queue.rollback;
+        if (statusChanged && state.drawerJobId === jobId) {
+          loadDrawerPrep(jobId);
+        }
       } catch (err) {
-        state.jobs = state.jobs.map((job) => (job.id === jobId ? previous : job));
-        renderOverview();
-        renderApplications();
-        if (state.drawerJobId === jobId) {
-          syncDrawerHeader(previous);
-          if (payload.follow_up_date !== undefined) $("#editFollowUp").value = previous.follow_up_date || "";
+        const rollback = queue.rollback;
+        queue.queued = null;
+        if (rollback) {
+          state.jobs = state.jobs.map((job) => (job.id === jobId ? rollback : job));
+          renderOverview();
+          renderApplications();
+          if (state.drawerJobId === jobId) {
+            syncDrawerHeader(rollback);
+            $("#editFollowUp").value = rollback.follow_up_date || "";
+          }
         }
         showToast(err.message, true);
       } finally {
-        state.pendingQuickPatches.delete(jobId);
+        queue.inFlight = false;
+        if (queue.queued) {
+          flushQuickPatchQueue(jobId);
+        } else {
+          state.patchQueues.delete(jobId);
+        }
       }
     }
 
@@ -4841,23 +4902,34 @@
 
       $("#letterTabDot").classList.toggle("hidden", !(job.cover_letter || "").trim());
 
-      // Render 5-step active stage stepper
+      // Update 5-step active stage stepper in place when possible for smooth transitions
       const stepper = $("#drawerStepper");
-      stepper.replaceChildren();
       const activeIdx = ACTIVE_STAGES.indexOf(job.status);
-      ACTIVE_STAGES.forEach((stage, idx) => {
-        const btn = makeEl("button", "step-btn", STATUS_LABELS[stage]);
-        btn.type = "button";
-        if (activeIdx === idx) btn.classList.add("current");
-        else if (activeIdx > idx) btn.classList.add("passed");
-        btn.addEventListener("click", () => {
-          if (job.status === stage) return;
-          quickPatchJob(job.id, { status: stage }, currentLanguage === "fr"
-            ? `Étape mise à jour : ${STATUS_LABELS[stage]}.`
-            : `Stage updated to ${STATUS_LABELS[stage]}.`);
+      const existingBtns = stepper.querySelectorAll(".step-btn");
+      if (existingBtns.length === ACTIVE_STAGES.length && stepper.dataset.jobId === String(job.id)) {
+        existingBtns.forEach((btn, idx) => {
+          btn.textContent = STATUS_LABELS[ACTIVE_STAGES[idx]];
+          btn.classList.toggle("current", activeIdx === idx);
+          btn.classList.toggle("passed", activeIdx > idx);
         });
-        stepper.append(btn);
-      });
+      } else {
+        stepper.dataset.jobId = String(job.id);
+        stepper.replaceChildren();
+        ACTIVE_STAGES.forEach((stage, idx) => {
+          const btn = makeEl("button", "step-btn", STATUS_LABELS[stage]);
+          btn.type = "button";
+          if (activeIdx === idx) btn.classList.add("current");
+          else if (activeIdx > idx) btn.classList.add("passed");
+          btn.addEventListener("click", () => {
+            const latest = state.jobs.find((j) => j.id === job.id);
+            if (!latest || latest.status === stage) return;
+            quickPatchJob(job.id, { status: stage }, currentLanguage === "fr"
+              ? `Étape mise à jour : ${STATUS_LABELS[stage]}.`
+              : `Stage updated to ${STATUS_LABELS[stage]}.`);
+          });
+          stepper.append(btn);
+        });
+      }
 
       $$("[data-quick-stage]").forEach((btn) => {
         btn.classList.toggle("active-closed", btn.dataset.quickStage === job.status);
@@ -5052,7 +5124,7 @@
 
       $("#createJobOverlay").classList.remove("hidden");
       if (prefillText) {
-        runOfferExtract(false);
+        runOfferExtract(Boolean(state.aiAvailable));
       } else {
         $("#offerUrl").focus();
       }
@@ -5080,7 +5152,7 @@
       buttons.forEach((button) => { button.disabled = true; });
       msg.className = "import-status";
       msg.textContent = translateText(useAI
-        ? "Extracting with AI… The full offer is preserved for review."
+        ? "Extracting and summarizing with AI…"
         : "Extracting locally… No offer text is being sent to AI.");
       msg.classList.remove("hidden");
 
@@ -5534,6 +5606,43 @@
         updateOfferReader($("#editDescription").value);
       } else {
         $("#editDescription").focus();
+      }
+    });
+
+    $("#summarizeOfferBtn").addEventListener("click", async () => {
+      if (!state.drawerJobId || !state.aiAvailable) return;
+      const jobId = state.drawerJobId;
+      const btn = $("#summarizeOfferBtn");
+      const currentText = $("#editDescription").value.trim();
+      if (!currentText) {
+        showToast("Save the job description text first before summarizing.", true);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = translateText("Summarizing offer…");
+      try {
+        // Ensure latest unsaved description is sent if user edited it locally first
+        const savedJob = state.jobs.find((j) => j.id === jobId);
+        if (savedJob && savedJob.description !== currentText) {
+          await api(`/api/jobs/${jobId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ description: currentText })
+          });
+        }
+        const data = await api(`/api/jobs/${jobId}/summarize`, {
+          method: "POST",
+          body: "{}"
+        });
+        if (state.drawerJobId !== jobId) return;
+        $("#editDescription").value = data.description;
+        updateOfferReader(data.description);
+        setDrawerDirty(true);
+        showToast(data.notice);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = !state.aiAvailable;
+        btn.textContent = translateText("Summarize with AI");
       }
     });
 
