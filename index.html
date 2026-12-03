@@ -2210,6 +2210,104 @@
     .cmd-item-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cmd-item-sub { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; }
 
+    /* Centered Loading Stage */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(245, 246, 243, 0.78);
+      backdrop-filter: blur(6px);
+      animation: fadeIn 160ms ease;
+    }
+    :root[data-theme="dark"] .loading-overlay {
+      background: rgba(16, 23, 20, 0.78);
+    }
+    .loading-card {
+      width: min(100%, 400px);
+      padding: 28px 26px 24px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-modal);
+      text-align: center;
+      display: grid;
+      gap: 14px;
+      animation: popIn 180ms var(--ease-out);
+    }
+    .loading-dots-stage {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 0 auto 2px;
+      height: 36px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      background: var(--spruce-tint);
+    }
+    .loading-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--spruce);
+      animation: loadingDotWave 1.25s infinite ease-in-out;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.18s; }
+    .loading-dot:nth-child(3) { animation-delay: 0.36s; }
+    .loading-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .loading-step {
+      margin: 0;
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--ink-2);
+      transition: opacity 200ms ease;
+    }
+    .loading-bar {
+      position: relative;
+      height: 4px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .loading-bar::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 38%;
+      border-radius: var(--radius-pill);
+      background: var(--spruce);
+      animation: loadingSweep 1.5s infinite ease-in-out;
+    }
+    .loading-tip {
+      margin: 2px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-3);
+      transition: opacity 200ms ease;
+    }
+    @keyframes loadingDotWave {
+      0%, 80%, 100% { transform: translateY(0) scale(0.78); opacity: 0.32; }
+      40% { transform: translateY(-6px) scale(1.1); opacity: 1; }
+    }
+    @keyframes loadingSweep {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(300%); }
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -3336,6 +3434,21 @@
     </div>
   </div>
 
+  <!-- Centered Loading Stage -->
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-busy="true">
+    <div class="loading-card">
+      <div class="loading-dots-stage" aria-hidden="true">
+        <span class="loading-dot"></span>
+        <span class="loading-dot"></span>
+        <span class="loading-dot"></span>
+      </div>
+      <h2 class="loading-title" id="loadingTitle">Opening your workspace</h2>
+      <p class="loading-step" id="loadingStep">Connecting to your saved applications</p>
+      <div class="loading-bar" aria-hidden="true"></div>
+      <p class="loading-tip" id="loadingTip"></p>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -3765,8 +3878,158 @@
       dragJobId: null,
       offerExtractionRunId: 0,
       letterRequestId: 0,
-      patchQueues: new Map()
+      patchQueues: new Map(),
+      activeLoaders: new Map(),
+      loaderSeq: 0,
+      loaderTimer: null
     };
+
+    const LOADING_PRESETS = {
+      boot: {
+        en: {
+          title: "Opening your workspace",
+          steps: ["Connecting to your account", "Loading saved offers and reminders"]
+        },
+        fr: {
+          title: "Ouverture de votre espace",
+          steps: ["Connexion à votre compte", "Chargement de vos candidatures et relances"]
+        }
+      },
+      auth: {
+        en: {
+          title: "Signing you in",
+          steps: ["Verifying your credentials", "Preparing your internship pipeline"]
+        },
+        fr: {
+          title: "Connexion en cours",
+          steps: ["Vérification de vos identifiants", "Préparation de votre tableau de suivi"]
+        }
+      },
+      extract_ai: {
+        en: {
+          title: "Extracting and summarizing offer",
+          steps: ["Reading the job posting", "Pulling company, role, location, and deadline", "Writing a structured plain-text summary"]
+        },
+        fr: {
+          title: "Extraction et résumé par IA",
+          steps: ["Lecture de l’offre de stage", "Extraction de l’entreprise, du poste et de l’échéance", "Rédaction d’un résumé clair de la fiche de poste"]
+        }
+      },
+      extract_local: {
+        en: {
+          title: "Reading job posting",
+          steps: ["Parsing offer details locally", "Filling fields for your review"]
+        },
+        fr: {
+          title: "Lecture de l’offre",
+          steps: ["Analyse locale de la fiche de poste", "Remplissage des champs pour vérification"]
+        }
+      },
+      summarize: {
+        en: {
+          title: "Summarizing job description",
+          steps: ["Scanning key responsibilities and skills", "Distilling the posting into a concise brief"]
+        },
+        fr: {
+          title: "Résumé de la description",
+          steps: ["Analyse des missions et compétences clés", "Rédaction d’une synthèse concise"]
+        }
+      },
+      letter_ai: {
+        en: {
+          title: "Tailoring your cover letter",
+          steps: ["Reviewing the saved job summary", "Matching your skills and projects", "Drafting a concise, honest letter"]
+        },
+        fr: {
+          title: "Rédaction de votre lettre par IA",
+          steps: ["Analyse du poste et des prérequis", "Mise en avant de vos compétences et projets", "Rédaction d’un brouillon concis et fidèle"]
+        }
+      },
+      letter_local: {
+        en: {
+          title: "Preparing starter draft",
+          steps: ["Combining your profile and offer details"]
+        },
+        fr: {
+          title: "Préparation du brouillon",
+          steps: ["Assemblage de votre profil et des détails de l’offre"]
+        }
+      }
+    };
+
+    const LOADING_TIPS = {
+      en: [
+        "Tip: Schedule a follow-up reminder 7 days after applying to stay top of mind.",
+        "Tip: Keep internship cover letters between 180 and 250 words so every line gets read.",
+        "Tip: Save offers early, as company postings often close before interview rounds start.",
+        "Tip: Link one concrete project result to each key skill requested in the offer.",
+        "Tip: Use Cmd+K or Ctrl+K anytime to jump straight to any saved application."
+      ],
+      fr: [
+        "Conseil : programmez une relance 7 jours après votre candidature pour rester visible.",
+        "Conseil : visez 180 à 250 mots pour une lettre de motivation claire et percutante.",
+        "Conseil : enregistrez l’offre dès maintenant, car les annonces disparaissent souvent avant l’entretien.",
+        "Conseil : associez un résultat de projet concret à chaque compétence demandée dans l’offre.",
+        "Conseil : utilisez Cmd+K ou Ctrl+K pour ouvrir instantanément n’importe quelle candidature."
+      ]
+    };
+
+    function showLoading(presetKey = "boot") {
+      const id = ++state.loaderSeq;
+      state.activeLoaders.set(id, presetKey);
+      renderLoadingStage(presetKey);
+      return id;
+    }
+
+    function renderLoadingStage(presetKey) {
+      const lang = currentLanguage === "fr" ? "fr" : "en";
+      const preset = (LOADING_PRESETS[presetKey] || LOADING_PRESETS.boot)[lang];
+      const tips = LOADING_TIPS[lang];
+      const overlay = $("#loadingOverlay");
+      const titleEl = $("#loadingTitle");
+      const stepEl = $("#loadingStep");
+      const tipEl = $("#loadingTip");
+
+      let stepIdx = 0;
+      let tipIdx = Math.floor(Math.random() * tips.length);
+      titleEl.textContent = preset.title;
+      stepEl.textContent = preset.steps[0] || "";
+      tipEl.textContent = tips[tipIdx];
+      overlay.classList.remove("hidden");
+
+      clearInterval(state.loaderTimer);
+      state.loaderTimer = setInterval(() => {
+        if (preset.steps.length > 1) {
+          stepIdx = (stepIdx + 1) % preset.steps.length;
+          stepEl.style.opacity = "0";
+          setTimeout(() => {
+            stepEl.textContent = preset.steps[stepIdx];
+            stepEl.style.opacity = "1";
+          }, 180);
+        }
+        if (stepIdx === 0) {
+          tipIdx = (tipIdx + 1) % tips.length;
+          tipEl.style.opacity = "0";
+          setTimeout(() => {
+            tipEl.textContent = tips[tipIdx];
+            tipEl.style.opacity = "1";
+          }, 180);
+        }
+      }, 1900);
+    }
+
+    function hideLoading(id) {
+      if (id !== undefined) state.activeLoaders.delete(id);
+      else state.activeLoaders.clear();
+      if (state.activeLoaders.size === 0) {
+        clearInterval(state.loaderTimer);
+        state.loaderTimer = null;
+        $("#loadingOverlay").classList.add("hidden");
+      } else {
+        const remaining = Array.from(state.activeLoaders.values());
+        renderLoadingStage(remaining[remaining.length - 1]);
+      }
+    }
 
     const STATIC_TEXT_NODES = [];
     const STATIC_TRANSLATABLE_ATTRIBUTES = [];
@@ -4159,14 +4422,18 @@
       renderApplications();
     }
 
-    function showDashboard(user, aiAvailable) {
+    async function showDashboard(user, aiAvailable) {
       setUser(user);
       updateAIStatus(aiAvailable);
       $("#authView").classList.add("hidden");
       $("#appView").classList.remove("hidden");
       setViewMode(state.viewMode);
       setTab("overview");
-      loadJobs().catch((err) => showToast(err.message, true));
+      try {
+        await loadJobs();
+      } catch (err) {
+        showToast(err.message, true);
+      }
     }
 
     function fillProfile(profile) {
@@ -5075,6 +5342,7 @@
       notice.className = "letter-notice-banner";
       notice.textContent = translateText(consentToAI ? "Tailoring your cover letter with AI…" : "Creating a private starter draft…");
       notice.classList.remove("hidden");
+      const loaderId = showLoading(consentToAI ? "letter_ai" : "letter_local");
       try {
         const data = await api(`/api/jobs/${jobId}/letter`, {
           method: "POST",
@@ -5094,6 +5362,7 @@
         notice.classList.add("warning");
         showToast(err.message, true);
       } finally {
+        hideLoading(loaderId);
         if (requestId === state.letterRequestId) {
           letterButtons[0].disabled = false;
           letterButtons[1].disabled = !state.aiAvailable;
@@ -5155,6 +5424,7 @@
         ? "Extracting and summarizing with AI…"
         : "Extracting locally… No offer text is being sent to AI.");
       msg.classList.remove("hidden");
+      const loaderId = showLoading(useAI ? "extract_ai" : "extract_local");
 
       const applyExtractedOffer = (data, baseline = null) => {
         const fields = [
@@ -5221,6 +5491,7 @@
         msg.className = "import-status error";
         msg.textContent = translateText(err.message);
       } finally {
+        hideLoading(loaderId);
         if (requestId === state.offerExtractionRunId) {
           buttons.forEach((button) => { button.disabled = false; });
         }
@@ -5337,6 +5608,7 @@
         password: $("#authPassword").value
       };
       if (state.authMode === "register") payload.name = $("#authName").value.trim();
+      const loaderId = showLoading("auth");
       try {
         await api(state.authMode === "register" ? "/api/auth/register" : "/api/auth/login", {
           method: "POST",
@@ -5344,10 +5616,11 @@
         });
         const session = await api("/api/session");
         state.csrf = session.csrf_token;
-        showDashboard(session.user, session.ai_available);
+        await showDashboard(session.user, session.ai_available);
       } catch (err) {
         $("#authMessage").textContent = translateText(err.message);
       } finally {
+        hideLoading(loaderId);
         btn.disabled = false;
       }
     });
@@ -5620,6 +5893,7 @@
       }
       btn.disabled = true;
       btn.textContent = translateText("Summarizing offer…");
+      const loaderId = showLoading("summarize");
       try {
         // Ensure latest unsaved description is sent if user edited it locally first
         const savedJob = state.jobs.find((j) => j.id === jobId);
@@ -5641,6 +5915,7 @@
       } catch (err) {
         showToast(err.message, true);
       } finally {
+        hideLoading(loaderId);
         btn.disabled = !state.aiAvailable;
         btn.textContent = translateText("Summarize with AI");
       }
@@ -5857,16 +6132,23 @@
 
     // Boot
     async function start() {
-      renderQuickSkills();
-      const session = await api("/api/session");
-      state.csrf = session.csrf_token;
-      if (session.authenticated) showDashboard(session.user, session.ai_available);
-      else showAuth();
+      const loaderId = showLoading("boot");
+      try {
+        renderQuickSkills();
+        const session = await api("/api/session");
+        state.csrf = session.csrf_token;
+        if (session.authenticated) await showDashboard(session.user, session.ai_available);
+        else showAuth();
+      } catch {
+        showAuth();
+      } finally {
+        hideLoading(loaderId);
+      }
     }
     applyTheme();
     captureStaticTranslations();
     applyLanguage();
-    start().catch(() => showAuth());
+    start();
   </script>
 </body>
 </html>
