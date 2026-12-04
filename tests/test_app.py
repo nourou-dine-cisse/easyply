@@ -539,5 +539,145 @@ class EasyPlyTestCase(unittest.TestCase):
                 easyply._connect_raw()
         self.assertIn("DATABASE_URL", str(raised.exception))
 
+    def test_relational_button_click_tracking_per_individual_user(self) -> None:
+        # 1. Pre-login click in a browser session gets backfilled once the user registers
+        pre_login = self.client.post(
+            "/api/track/click",
+            headers=self.headers(),
+            json={
+                "session_key": "sess_alice_001",
+                "button_key": "auth_mode_register",
+                "label": "Create account",
+                "category": "auth",
+                "page_view": "auth",
+                "locale": "fr",
+                "theme": "dark",
+            },
+        )
+        self.assertEqual(pre_login.status_code, 201, pre_login.text)
+
+        alice_reg = self.client.post(
+            "/api/auth/register",
+            headers={**self.headers(), "X-Tracking-Session": "sess_alice_001"},
+            json={
+                "name": "Alice Martin",
+                "email": "alice@example.edu",
+                "password": "alice-password-123",
+            },
+        )
+        self.assertEqual(alice_reg.status_code, 201, alice_reg.text)
+        self.csrf = self.client.get("/api/session").json()["csrf_token"]
+
+        alice_job = self.client.post(
+            "/api/jobs",
+            headers=self.headers(),
+            json={"title": "Data Science Intern", "company": "Nova Labs"},
+        )
+        self.assertEqual(alice_job.status_code, 201, alice_job.text)
+        alice_job_id = alice_job.json()["id"]
+
+        for _ in range(2):
+            clicked = self.client.post(
+                "/api/track/click",
+                headers=self.headers(),
+                json={
+                    "session_key": "sess_alice_001",
+                    "button_key": "draft_letter_ai",
+                    "label": "Tailor with AI",
+                    "category": "ai",
+                    "page_view": "job_drawer:letter",
+                    "job_id": alice_job_id,
+                    "locale": "fr",
+                    "theme": "dark",
+                    "metadata": {"source": "drawer"},
+                },
+            )
+            self.assertEqual(clicked.status_code, 201, clicked.text)
+
+        alice_stats = self.client.get("/api/analytics/my-clicks")
+        self.assertEqual(alice_stats.status_code, 200, alice_stats.text)
+        alice_data = alice_stats.json()
+        self.assertEqual(alice_data["total_clicks"], 3)
+        by_key = {row["button_key"]: row["click_count"] for row in alice_data["by_button"]}
+        self.assertEqual(by_key, {"draft_letter_ai": 2, "auth_mode_register": 1})
+        self.assertEqual(alice_data["recent_clicks"][0]["job_title"], "Data Science Intern")
+        self.assertEqual(alice_data["recent_clicks"][0]["company"], "Nova Labs")
+
+        # 2. Second independent user (Bob) tracked separately; cannot link Alice's job_id
+        bob_client = TestClient(easyply.app)
+        bob_csrf = bob_client.get("/api/session").json()["csrf_token"]
+        bob_reg = bob_client.post(
+            "/api/auth/register",
+            headers={"X-CSRF-Token": bob_csrf, "X-Tracking-Session": "sess_bob_001"},
+            json={
+                "name": "Bob Bernard",
+                "email": "bob@example.edu",
+                "password": "bob-password-123",
+            },
+        )
+        self.assertEqual(bob_reg.status_code, 201, bob_reg.text)
+        bob_csrf = bob_client.get("/api/session").json()["csrf_token"]
+        bob_click = bob_client.post(
+            "/api/track/click",
+            headers={"X-CSRF-Token": bob_csrf},
+            json={
+                "session_key": "sess_bob_001",
+                "button_key": "export_csv",
+                "label": "Export CSV",
+                "category": "export",
+                "page_view": "applications_list",
+                "job_id": alice_job_id,
+            },
+        )
+        self.assertEqual(bob_click.status_code, 201, bob_click.text)
+
+        bob_stats = bob_client.get("/api/analytics/my-clicks").json()
+        self.assertEqual(bob_stats["total_clicks"], 1)
+        self.assertIsNone(bob_stats["recent_clicks"][0]["job_id"])
+
+        # 3. Overview endpoint is locked down without ANALYTICS_ADMIN_KEY
+        self.assertEqual(self.client.get("/api/analytics/overview").status_code, 403)
+        with patch.dict(os.environ, {"ANALYTICS_ADMIN_KEY": "teacher-secret-key"}):
+            self.assertEqual(
+                self.client.get(
+                    "/api/analytics/overview", headers={"X-Analytics-Key": "wrong"}
+                ).status_code,
+                403,
+            )
+            overview = self.client.get(
+                "/api/analytics/overview",
+                headers={"X-Analytics-Key": "teacher-secret-key"},
+            )
+            self.assertEqual(overview.status_code, 200, overview.text)
+            payload = overview.json()
+            self.assertEqual(payload["tracked_users"], 2)
+            self.assertEqual(payload["total_clicks"], 4)
+            emails = {row["user_email"] for row in payload["per_user_summary"]}
+            self.assertEqual(emails, {"alice@example.edu", "bob@example.edu"})
+
+        # 4. Verify relational normalization: tracked_buttons has exactly 3 unique rows
+        with easyply.open_database() as db:
+            buttons = db.fetchall("SELECT button_key FROM tracked_buttons ORDER BY button_key")
+            self.assertEqual(
+                [b["button_key"] for b in buttons],
+                ["auth_mode_register", "draft_letter_ai", "export_csv"],
+            )
+
+        # 5. Deleting Bob cascades Bob's click events while preserving Alice's clicks & catalog
+        bob_del = bob_client.request(
+            "DELETE",
+            "/api/account",
+            headers={"X-CSRF-Token": bob_csrf},
+            json={"password": "bob-password-123", "confirmation": "DELETE"},
+        )
+        self.assertEqual(bob_del.status_code, 204)
+        with patch.dict(os.environ, {"ANALYTICS_ADMIN_KEY": "teacher-secret-key"}):
+            after = self.client.get(
+                "/api/analytics/overview",
+                headers={"X-Analytics-Key": "teacher-secret-key"},
+            ).json()
+            self.assertEqual(after["tracked_users"], 1)
+            self.assertEqual(after["total_clicks"], 3)
+
 if __name__ == "__main__":
     unittest.main()

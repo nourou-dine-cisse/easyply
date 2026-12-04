@@ -39,3 +39,96 @@ create index if not exists jobs_user_updated on jobs (user_id, updated_at desc, 
 -- database owner through DATABASE_URL, which bypasses RLS.
 alter table users enable row level security;
 alter table jobs enable row level security;
+
+-- ============================================================================
+-- Relational Button Click Tracking Tables (normalized 3NF)
+-- ============================================================================
+
+-- 1. One row per browser session, linked to an individual user once signed in
+create table if not exists tracking_sessions (
+    id serial primary key,
+    session_key text not null unique,
+    user_id integer references users(id) on delete set null,
+    locale text not null default 'en',
+    theme text not null default 'light',
+    user_agent text not null default '',
+    started_at timestamptz not null default current_timestamp,
+    last_seen_at timestamptz not null default current_timestamp
+);
+
+create index if not exists tracking_sessions_user_seen
+    on tracking_sessions (user_id, last_seen_at desc);
+
+-- 2. Dimension/catalog table of tracked UI buttons (avoids repeating metadata)
+create table if not exists tracked_buttons (
+    id serial primary key,
+    button_key text not null unique,
+    label text not null default '',
+    category text not null default 'general',
+    created_at timestamptz not null default current_timestamp
+);
+
+-- 3. Fact/event table recording every individual user button click
+create table if not exists button_click_events (
+    id serial primary key,
+    user_id integer references users(id) on delete cascade,
+    session_id integer not null references tracking_sessions(id) on delete cascade,
+    button_id integer not null references tracked_buttons(id) on delete restrict,
+    job_id integer references jobs(id) on delete set null,
+    page_view text not null default '',
+    metadata_json text not null default '{}',
+    clicked_at timestamptz not null default current_timestamp
+);
+
+create index if not exists button_click_events_user_time
+    on button_click_events (user_id, clicked_at desc);
+create index if not exists button_click_events_button_time
+    on button_click_events (button_id, clicked_at desc);
+create index if not exists button_click_events_session_time
+    on button_click_events (session_id, clicked_at desc);
+
+alter table tracking_sessions enable row level security;
+alter table tracked_buttons enable row level security;
+alter table button_click_events enable row level security;
+
+-- Convenience relational views for inspecting per-user clicks in Supabase
+create or replace view user_button_clicks_summary
+with (security_invoker = true) as
+select
+    u.id as user_id,
+    u.name as user_name,
+    u.email as user_email,
+    b.button_key,
+    b.label as button_label,
+    b.category,
+    count(e.id) as click_count,
+    min(e.clicked_at) as first_clicked_at,
+    max(e.clicked_at) as last_clicked_at
+from button_click_events e
+join users u on u.id = e.user_id
+join tracked_buttons b on b.id = e.button_id
+group by u.id, u.name, u.email, b.button_key, b.label, b.category;
+
+create or replace view recent_button_clicks
+with (security_invoker = true) as
+select
+    e.id as event_id,
+    e.clicked_at,
+    u.id as user_id,
+    u.name as user_name,
+    u.email as user_email,
+    s.session_key,
+    b.button_key,
+    b.label as button_label,
+    b.category,
+    e.page_view,
+    e.job_id,
+    j.title as job_title,
+    j.company,
+    e.metadata_json
+from button_click_events e
+join tracking_sessions s on s.id = e.session_id
+join tracked_buttons b on b.id = e.button_id
+left join users u on u.id = e.user_id
+left join jobs j on j.id = e.job_id
+order by e.clicked_at desc, e.id desc;

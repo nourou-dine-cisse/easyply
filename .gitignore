@@ -6,3 +6,6 @@ __pycache__/
 *.db-wal
 *.db-shm
 .DS_Store
+promo-video/out/frames/
+promo-video/out/probe/
+promo-video/out/*.wav

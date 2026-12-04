@@ -263,11 +263,106 @@ def initialize_database() -> None:
                     CREATE INDEX IF NOT EXISTS jobs_user_updated
                         ON jobs (user_id, updated_at DESC, id DESC)
                     """,
+                    """
+                    CREATE TABLE IF NOT EXISTS tracking_sessions (
+                        id SERIAL PRIMARY KEY,
+                        session_key TEXT NOT NULL UNIQUE,
+                        user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        locale TEXT NOT NULL DEFAULT 'en',
+                        theme TEXT NOT NULL DEFAULT 'light',
+                        user_agent TEXT NOT NULL DEFAULT '',
+                        started_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        last_seen_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """,
+                    """
+                    CREATE INDEX IF NOT EXISTS tracking_sessions_user_seen
+                        ON tracking_sessions (user_id, last_seen_at DESC)
+                    """,
+                    """
+                    CREATE TABLE IF NOT EXISTS tracked_buttons (
+                        id SERIAL PRIMARY KEY,
+                        button_key TEXT NOT NULL UNIQUE,
+                        label TEXT NOT NULL DEFAULT '',
+                        category TEXT NOT NULL DEFAULT 'general',
+                        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """,
+                    """
+                    CREATE TABLE IF NOT EXISTS button_click_events (
+                        id SERIAL PRIMARY KEY,
+                        user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                        session_id INTEGER NOT NULL REFERENCES tracking_sessions(id) ON DELETE CASCADE,
+                        button_id INTEGER NOT NULL REFERENCES tracked_buttons(id) ON DELETE RESTRICT,
+                        job_id INTEGER REFERENCES jobs(id) ON DELETE SET NULL,
+                        page_view TEXT NOT NULL DEFAULT '',
+                        metadata_json TEXT NOT NULL DEFAULT '{}',
+                        clicked_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    )
+                    """,
+                    """
+                    CREATE INDEX IF NOT EXISTS button_click_events_user_time
+                        ON button_click_events (user_id, clicked_at DESC)
+                    """,
+                    """
+                    CREATE INDEX IF NOT EXISTS button_click_events_button_time
+                        ON button_click_events (button_id, clicked_at DESC)
+                    """,
+                    """
+                    CREATE INDEX IF NOT EXISTS button_click_events_session_time
+                        ON button_click_events (session_id, clicked_at DESC)
+                    """,
                     # Supabase exposes public tables through its REST API. Enabling RLS with
                     # no policies blocks the public anon key; this server connects as the
                     # database owner, which bypasses RLS.
                     "ALTER TABLE users ENABLE ROW LEVEL SECURITY",
                     "ALTER TABLE jobs ENABLE ROW LEVEL SECURITY",
+                    "ALTER TABLE tracking_sessions ENABLE ROW LEVEL SECURITY",
+                    "ALTER TABLE tracked_buttons ENABLE ROW LEVEL SECURITY",
+                    "ALTER TABLE button_click_events ENABLE ROW LEVEL SECURITY",
+                    """
+                    CREATE OR REPLACE VIEW user_button_clicks_summary
+                    WITH (security_invoker = true) AS
+                    SELECT
+                        u.id AS user_id,
+                        u.name AS user_name,
+                        u.email AS user_email,
+                        b.button_key,
+                        b.label AS button_label,
+                        b.category,
+                        COUNT(e.id) AS click_count,
+                        MIN(e.clicked_at) AS first_clicked_at,
+                        MAX(e.clicked_at) AS last_clicked_at
+                    FROM button_click_events e
+                    JOIN users u ON u.id = e.user_id
+                    JOIN tracked_buttons b ON b.id = e.button_id
+                    GROUP BY u.id, u.name, u.email, b.button_key, b.label, b.category
+                    """,
+                    """
+                    CREATE OR REPLACE VIEW recent_button_clicks
+                    WITH (security_invoker = true) AS
+                    SELECT
+                        e.id AS event_id,
+                        e.clicked_at,
+                        u.id AS user_id,
+                        u.name AS user_name,
+                        u.email AS user_email,
+                        s.session_key,
+                        b.button_key,
+                        b.label AS button_label,
+                        b.category,
+                        e.page_view,
+                        e.job_id,
+                        j.title AS job_title,
+                        j.company,
+                        e.metadata_json
+                    FROM button_click_events e
+                    JOIN tracking_sessions s ON s.id = e.session_id
+                    JOIN tracked_buttons b ON b.id = e.button_id
+                    LEFT JOIN users u ON u.id = e.user_id
+                    LEFT JOIN jobs j ON j.id = e.job_id
+                    ORDER BY e.clicked_at DESC, e.id DESC
+                    """,
                 )
                 for statement in statements:
                     connection.execute(statement)
@@ -304,6 +399,78 @@ def initialize_database() -> None:
                     );
                     CREATE INDEX IF NOT EXISTS jobs_user_updated
                         ON jobs(user_id, updated_at DESC, id DESC);
+                    CREATE TABLE IF NOT EXISTS tracking_sessions (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        session_key TEXT NOT NULL UNIQUE,
+                        user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+                        locale TEXT NOT NULL DEFAULT 'en',
+                        theme TEXT NOT NULL DEFAULT 'light',
+                        user_agent TEXT NOT NULL DEFAULT '',
+                        started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        last_seen_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    );
+                    CREATE INDEX IF NOT EXISTS tracking_sessions_user_seen
+                        ON tracking_sessions(user_id, last_seen_at DESC);
+                    CREATE TABLE IF NOT EXISTS tracked_buttons (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        button_key TEXT NOT NULL UNIQUE,
+                        label TEXT NOT NULL DEFAULT '',
+                        category TEXT NOT NULL DEFAULT 'general',
+                        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    );
+                    CREATE TABLE IF NOT EXISTS button_click_events (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+                        session_id INTEGER NOT NULL REFERENCES tracking_sessions(id) ON DELETE CASCADE,
+                        button_id INTEGER NOT NULL REFERENCES tracked_buttons(id) ON DELETE RESTRICT,
+                        job_id INTEGER REFERENCES jobs(id) ON DELETE SET NULL,
+                        page_view TEXT NOT NULL DEFAULT '',
+                        metadata_json TEXT NOT NULL DEFAULT '{}',
+                        clicked_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    );
+                    CREATE INDEX IF NOT EXISTS button_click_events_user_time
+                        ON button_click_events(user_id, clicked_at DESC);
+                    CREATE INDEX IF NOT EXISTS button_click_events_button_time
+                        ON button_click_events(button_id, clicked_at DESC);
+                    CREATE INDEX IF NOT EXISTS button_click_events_session_time
+                        ON button_click_events(session_id, clicked_at DESC);
+                    CREATE VIEW IF NOT EXISTS user_button_clicks_summary AS
+                    SELECT
+                        u.id AS user_id,
+                        u.name AS user_name,
+                        u.email AS user_email,
+                        b.button_key,
+                        b.label AS button_label,
+                        b.category,
+                        COUNT(e.id) AS click_count,
+                        MIN(e.clicked_at) AS first_clicked_at,
+                        MAX(e.clicked_at) AS last_clicked_at
+                    FROM button_click_events e
+                    JOIN users u ON u.id = e.user_id
+                    JOIN tracked_buttons b ON b.id = e.button_id
+                    GROUP BY u.id, u.name, u.email, b.button_key, b.label, b.category;
+                    CREATE VIEW IF NOT EXISTS recent_button_clicks AS
+                    SELECT
+                        e.id AS event_id,
+                        e.clicked_at,
+                        u.id AS user_id,
+                        u.name AS user_name,
+                        u.email AS user_email,
+                        s.session_key,
+                        b.button_key,
+                        b.label AS button_label,
+                        b.category,
+                        e.page_view,
+                        e.job_id,
+                        j.title AS job_title,
+                        j.company,
+                        e.metadata_json
+                    FROM button_click_events e
+                    JOIN tracking_sessions s ON s.id = e.session_id
+                    JOIN tracked_buttons b ON b.id = e.button_id
+                    LEFT JOIN users u ON u.id = e.user_id
+                    LEFT JOIN jobs j ON j.id = e.job_id
+                    ORDER BY e.clicked_at DESC, e.id DESC;
                     """
                 )
         _INITIALIZED_TARGETS.add(target_key)
@@ -499,6 +666,39 @@ class JobUpdate(BaseModel):
     applied_on: str | None = Field(default=None, max_length=40)
     notes: str | None = Field(default=None, max_length=4000)
     cover_letter: str | None = Field(default=None, max_length=12000)
+
+
+class ButtonClickInput(BaseModel):
+    session_key: str = Field(min_length=4, max_length=80)
+    button_key: str = Field(min_length=1, max_length=100)
+    label: str = Field(default="", max_length=160)
+    category: str = Field(default="general", max_length=60)
+    page_view: str = Field(default="", max_length=80)
+    job_id: int | None = None
+    locale: str = Field(default="en", max_length=12)
+    theme: str = Field(default="light", max_length=16)
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("session_key")
+    @classmethod
+    def clean_session_key(cls, value: str) -> str:
+        cleaned = re.sub(r"[^a-zA-Z0-9_-]", "", value.strip())[:80]
+        if len(cleaned) < 4:
+            raise ValueError("Invalid tracking session key.")
+        return cleaned
+
+    @field_validator("button_key")
+    @classmethod
+    def clean_button_key(cls, value: str) -> str:
+        cleaned = re.sub(r"[^a-z0-9_:-]+", "_", value.strip().lower()).strip("_")[:100]
+        if not cleaned:
+            raise ValueError("Invalid button key.")
+        return cleaned
+
+    @field_validator("category", "page_view", "locale", "theme")
+    @classmethod
+    def clean_short_token(cls, value: str) -> str:
+        return re.sub(r"[^a-zA-Z0-9_:-]+", "_", value.strip().lower()).strip("_")[:80]
 
 
 def password_digest(password: str, salt: bytes | None = None) -> str:
@@ -1224,8 +1424,125 @@ async def session_info(request: Request) -> dict:
     }
 
 
+def _clean_tracking_session_header(request: Request) -> str:
+    raw = request.headers.get("x-tracking-session", "").strip()
+    cleaned = re.sub(r"[^a-zA-Z0-9_-]", "", raw)[:80]
+    return cleaned if len(cleaned) >= 4 else ""
+
+
+def link_tracking_session_to_user(db: DatabaseAdapter, session_key: str, user_id: int) -> None:
+    if not session_key:
+        return
+    session_row = db.fetchone(
+        """
+        UPDATE tracking_sessions
+        SET user_id = COALESCE(user_id, ?), last_seen_at = CURRENT_TIMESTAMP
+        WHERE session_key = ? AND (user_id IS NULL OR user_id = ?)
+        RETURNING id
+        """,
+        (user_id, session_key, user_id),
+    )
+    if session_row is not None:
+        db.execute(
+            """
+            UPDATE button_click_events
+            SET user_id = ?
+            WHERE session_id = ? AND user_id IS NULL
+            """,
+            (user_id, session_row["id"]),
+        )
+
+
+def record_button_click(
+    db: DatabaseAdapter,
+    *,
+    user_id: int | None,
+    payload: ButtonClickInput,
+    user_agent: str,
+) -> int:
+    session_row = db.fetchone(
+        """
+        INSERT INTO tracking_sessions (session_key, user_id, locale, theme, user_agent)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(session_key) DO UPDATE SET
+            user_id = COALESCE(tracking_sessions.user_id, excluded.user_id),
+            locale = excluded.locale,
+            theme = excluded.theme,
+            last_seen_at = CURRENT_TIMESTAMP
+        RETURNING id
+        """,
+        (
+            payload.session_key,
+            user_id,
+            payload.locale or "en",
+            payload.theme or "light",
+            user_agent[:240],
+        ),
+    )
+    if session_row is None:
+        raise HTTPException(status_code=500, detail="Could not record tracking session.")
+
+    button_row = db.fetchone(
+        """
+        INSERT INTO tracked_buttons (button_key, label, category)
+        VALUES (?, ?, ?)
+        ON CONFLICT(button_key) DO UPDATE SET
+            label = CASE WHEN excluded.label <> '' THEN excluded.label ELSE tracked_buttons.label END,
+            category = CASE
+                WHEN excluded.category <> 'general' THEN excluded.category
+                ELSE tracked_buttons.category
+            END
+        RETURNING id
+        """,
+        (
+            payload.button_key,
+            payload.label.strip()[:160],
+            payload.category or "general",
+        ),
+    )
+    if button_row is None:
+        raise HTTPException(status_code=500, detail="Could not register tracked button.")
+
+    safe_job_id: int | None = None
+    if payload.job_id is not None and user_id is not None:
+        owned = db.fetchone(
+            "SELECT id FROM jobs WHERE id = ? AND user_id = ?",
+            (payload.job_id, user_id),
+        )
+        if owned is not None:
+            safe_job_id = owned["id"]
+
+    try:
+        metadata_json = json.dumps(payload.metadata, ensure_ascii=False, separators=(",", ":"))
+    except (TypeError, ValueError):
+        metadata_json = "{}"
+    if len(metadata_json) > 500:
+        metadata_json = "{}"
+
+    event_row = db.fetchone(
+        """
+        INSERT INTO button_click_events (
+            user_id, session_id, button_id, job_id, page_view, metadata_json
+        ) VALUES (?, ?, ?, ?, ?, ?)
+        RETURNING id
+        """,
+        (
+            user_id,
+            session_row["id"],
+            button_row["id"],
+            safe_job_id,
+            payload.page_view[:80],
+            metadata_json,
+        ),
+    )
+    if event_row is None:
+        raise HTTPException(status_code=500, detail="Could not save click event.")
+    return int(event_row["id"])
+
+
 @app.post("/api/auth/register", status_code=201, dependencies=[Depends(require_csrf)])
 async def register(payload: RegisterInput, request: Request) -> dict:
+    track_session = _clean_tracking_session_header(request)
     try:
         with open_database() as db:
             row = db.fetchone(
@@ -1235,6 +1552,7 @@ async def register(payload: RegisterInput, request: Request) -> dict:
             if row is None:
                 raise HTTPException(status_code=500, detail="Could not create account.")
             user_id = row["id"]
+            link_tracking_session_to_user(db, track_session, user_id)
     except Exception as error:
         if is_unique_violation(error):
             raise HTTPException(status_code=409, detail="An account with that email already exists.") from error
@@ -1247,13 +1565,15 @@ async def register(payload: RegisterInput, request: Request) -> dict:
 
 @app.post("/api/auth/login", dependencies=[Depends(require_csrf)])
 async def login(payload: LoginInput, request: Request) -> dict:
+    track_session = _clean_tracking_session_header(request)
     with open_database() as db:
         row = db.fetchone(
             "SELECT id, password_hash FROM users WHERE LOWER(email) = LOWER(?)",
             (payload.email.strip(),),
         )
-    if row is None or not password_matches(payload.password, row["password_hash"]):
-        raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+        if row is None or not password_matches(payload.password, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+        link_tracking_session_to_user(db, track_session, row["id"])
     request.session.clear()
     request.session["user_id"] = row["id"]
     csrf_token(request)
@@ -1450,5 +1770,104 @@ async def interview_prep(job_id: int, user: dict = Depends(current_user)) -> dic
         "tips": stage_tips(user, job),
         "status": job["status"],
         "matched_skills": matched_skills(user, job),
+    }
+
+
+@app.post("/api/track/click", status_code=201, dependencies=[Depends(require_csrf)])
+async def track_button_click(payload: ButtonClickInput, request: Request) -> dict[str, Any]:
+    raw_user_id = request.session.get("user_id")
+    verified_user_id: int | None = None
+    with open_database() as db:
+        if isinstance(raw_user_id, int):
+            existing_user = db.fetchone("SELECT id FROM users WHERE id = ?", (raw_user_id,))
+            if existing_user is not None:
+                verified_user_id = existing_user["id"]
+        event_id = record_button_click(
+            db,
+            user_id=verified_user_id,
+            payload=payload,
+            user_agent=request.headers.get("user-agent", ""),
+        )
+    return {"id": event_id, "tracked": True}
+
+
+@app.get("/api/analytics/my-clicks")
+async def my_click_analytics(user: dict = Depends(current_user)) -> dict[str, Any]:
+    with open_database() as db:
+        summary = db.fetchall(
+            """
+            SELECT button_key, button_label, category, click_count, first_clicked_at, last_clicked_at
+            FROM user_button_clicks_summary
+            WHERE user_id = ?
+            ORDER BY click_count DESC, last_clicked_at DESC
+            """,
+            (user["id"],),
+        )
+        recent = db.fetchall(
+            """
+            SELECT event_id, clicked_at, button_key, button_label, category,
+                   page_view, job_id, job_title, company, metadata_json
+            FROM recent_button_clicks
+            WHERE user_id = ?
+            LIMIT 100
+            """,
+            (user["id"],),
+        )
+    total = sum(int(row["click_count"]) for row in summary)
+    return {
+        "user_id": user["id"],
+        "total_clicks": total,
+        "by_button": summary,
+        "recent_clicks": recent,
+    }
+
+
+@app.get("/api/analytics/overview")
+async def analytics_overview(request: Request) -> dict[str, Any]:
+    configured_key = os.environ.get("ANALYTICS_ADMIN_KEY", "").strip()
+    provided_key = request.headers.get("x-analytics-key", "").strip()
+    if not configured_key or not provided_key or not secrets.compare_digest(configured_key, provided_key):
+        raise HTTPException(status_code=403, detail="Analytics access is restricted.")
+    with open_database() as db:
+        per_user = db.fetchall(
+            """
+            SELECT user_id, user_name, user_email, button_key, button_label, category,
+                   click_count, first_clicked_at, last_clicked_at
+            FROM user_button_clicks_summary
+            ORDER BY user_id ASC, click_count DESC
+            """
+        )
+        by_button = db.fetchall(
+            """
+            SELECT
+                b.button_key,
+                b.label AS button_label,
+                b.category,
+                COUNT(e.id) AS total_clicks,
+                COUNT(DISTINCT e.user_id) AS unique_users,
+                MAX(e.clicked_at) AS last_clicked_at
+            FROM tracked_buttons b
+            LEFT JOIN button_click_events e ON e.button_id = b.id
+            GROUP BY b.id, b.button_key, b.label, b.category
+            ORDER BY total_clicks DESC, b.button_key ASC
+            """
+        )
+        recent = db.fetchall(
+            """
+            SELECT event_id, clicked_at, user_id, user_name, user_email, session_key,
+                   button_key, button_label, category, page_view, job_id, job_title,
+                   company, metadata_json
+            FROM recent_button_clicks
+            LIMIT 200
+            """
+        )
+    total_clicks = sum(int(row["total_clicks"]) for row in by_button)
+    tracked_users = len({row["user_id"] for row in per_user})
+    return {
+        "tracked_users": tracked_users,
+        "total_clicks": total_clicks,
+        "by_button": by_button,
+        "per_user_summary": per_user,
+        "recent_clicks": recent,
     }
 

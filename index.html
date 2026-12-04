@@ -4341,11 +4341,189 @@
       return `Good evening, ${first}`;
     }
 
+    function getTrackingSessionKey() {
+      const storageKey = "easyply_track_session";
+      try {
+        let existing = sessionStorage.getItem(storageKey);
+        if (existing && existing.length >= 8) return existing;
+        const generated = (window.crypto && typeof window.crypto.randomUUID === "function")
+          ? window.crypto.randomUUID().replace(/-/g, "")
+          : `ts_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem(storageKey, generated);
+        return generated;
+      } catch {
+        return `ts_${Date.now().toString(36)}`;
+      }
+    }
+
+    function resetTrackingSessionKey() {
+      try { sessionStorage.removeItem("easyply_track_session"); } catch {}
+    }
+
+    function getCurrentPageView() {
+      if (!$("#authView").classList.contains("hidden")) return "auth";
+      if (!$("#createJobOverlay").classList.contains("hidden")) return "create_modal";
+      if (!$("#jobDrawerOverlay").classList.contains("hidden")) return `job_drawer:${state.drawerTab || "details"}`;
+      if (state.activeTab === "applications") return `applications_${state.viewMode || "list"}`;
+      return state.activeTab || "overview";
+    }
+
+    function slugifyTrackToken(value) {
+      return String(value || "")
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 64);
+    }
+
+    const TRACK_ID_META = {
+      authSubmit: { key: "auth_submit", category: "auth" },
+      togglePasswordBtn: { key: "toggle_password_visibility", category: "auth" },
+      logoutButton: { key: "logout", category: "auth" },
+      mobileLogoutBtn: { key: "logout_mobile", category: "auth" },
+      sidebarAddBtn: { key: "open_add_application_sidebar", category: "capture" },
+      addJobButton: { key: "open_add_application_overview", category: "capture" },
+      applicationsAddButton: { key: "open_add_application_list", category: "capture" },
+      mobileAddBtn: { key: "open_add_application_mobile", category: "capture" },
+      desktopCmdBtn: { key: "open_command_palette", category: "navigation" },
+      mobileCmdBtn: { key: "open_command_palette_mobile", category: "navigation" },
+      overviewBoardBtn: { key: "open_pipeline_board_from_overview", category: "navigation" },
+      viewApplicationsButton: { key: "view_all_applications", category: "navigation" },
+      profileQuickButton: { key: "edit_profile_quick", category: "profile" },
+      exportCsvBtn: { key: "export_csv", category: "export" },
+      exportJsonBtn: { key: "export_json_backup", category: "export" },
+      openDeleteAccountButton: { key: "open_delete_account_modal", category: "profile" },
+      confirmDeleteAccountButton: { key: "confirm_delete_account", category: "profile" },
+      summarizeOfferBtn: { key: "summarize_offer_ai", category: "ai" },
+      copyOfferBtn: { key: "copy_offer_text", category: "capture" },
+      toggleEditOfferBtn: { key: "toggle_edit_offer_text", category: "capture" },
+      jumpProfileFromLetterBtn: { key: "jump_profile_from_letter", category: "navigation" },
+      generateLocalButton: { key: "draft_letter_local", category: "letter" },
+      generateLetterButton: { key: "draft_letter_ai", category: "ai" },
+      peekOfferToggleBtn: { key: "peek_offer_from_letter", category: "letter" },
+      copyLetterBtn: { key: "copy_cover_letter", category: "letter" },
+      deleteJobButton: { key: "open_delete_job_modal", category: "pipeline" },
+      confirmDeleteJobBtn: { key: "confirm_delete_job", category: "pipeline" },
+      saveDrawerButton: { key: "save_job_changes", category: "pipeline" },
+      extractAIButton: { key: "extract_offer_ai", category: "ai" },
+      extractLocalButton: { key: "extract_offer_local", category: "capture" },
+      createAndDraftBtn: { key: "save_application_and_draft", category: "capture" },
+      createJobSubmitBtn: { key: "save_application", category: "capture" },
+      confirmAIConsentButton: { key: "confirm_ai_consent", category: "ai" }
+    };
+
+    function describeTrackedButton(btn) {
+      const label = (btn.getAttribute("aria-label") || btn.textContent || "").replace(/\s+/g, " ").trim().slice(0, 120);
+      const metadata = {};
+      let button_key = btn.dataset.trackKey || "";
+      let category = btn.dataset.trackCategory || "general";
+
+      if (!button_key && btn.id && TRACK_ID_META[btn.id]) {
+        button_key = TRACK_ID_META[btn.id].key;
+        category = TRACK_ID_META[btn.id].category;
+        if (btn.id === "authSubmit") metadata.auth_mode = state.authMode;
+      } else if (!button_key && btn.dataset.language) {
+        button_key = `switch_language_${btn.dataset.language}`;
+        category = "preferences";
+        metadata.language = btn.dataset.language;
+      } else if (!button_key && btn.hasAttribute("data-theme-toggle")) {
+        const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        button_key = "toggle_theme";
+        category = "preferences";
+        metadata.next_theme = nextTheme;
+      } else if (!button_key && btn.dataset.authMode) {
+        button_key = `auth_mode_${btn.dataset.authMode}`;
+        category = "auth";
+      } else if (!button_key && btn.dataset.tab) {
+        button_key = `nav_tab_${btn.dataset.tab}`;
+        category = "navigation";
+      } else if (!button_key && btn.dataset.viewMode) {
+        button_key = `switch_view_${btn.dataset.viewMode}`;
+        category = "pipeline";
+      } else if (!button_key && btn.dataset.drawerTab) {
+        button_key = `drawer_tab_${btn.dataset.drawerTab}`;
+        category = "pipeline";
+      } else if (!button_key && btn.dataset.quickStage) {
+        button_key = `quick_stage_${btn.dataset.quickStage}`;
+        category = "pipeline";
+        metadata.stage = btn.dataset.quickStage;
+      } else if (!button_key && btn.dataset.followupDays !== undefined) {
+        button_key = `followup_preset_${btn.dataset.followupDays}d`;
+        category = "pipeline";
+        metadata.days = Number(btn.dataset.followupDays);
+      } else if (!button_key && btn.dataset.jumpStage !== undefined) {
+        button_key = `ledger_jump_${btn.dataset.jumpStage || "all"}`;
+        category = "navigation";
+      } else if (!button_key && btn.dataset.close) {
+        button_key = `close_${slugifyTrackToken(btn.dataset.close)}`;
+        category = "modal";
+      } else if (!button_key && btn.classList.contains("step-btn")) {
+        const stage = btn.dataset.stage || slugifyTrackToken(label);
+        button_key = `drawer_stage_step_${stage}`;
+        category = "pipeline";
+        metadata.stage = stage;
+      } else if (!button_key && btn.classList.contains("stage-pill-btn")) {
+        const stage = btn.dataset.stage || slugifyTrackToken(label);
+        button_key = `filter_stage_${stage || "all"}`;
+        category = "pipeline";
+        metadata.stage = stage || "all";
+      } else if (!button_key && btn.classList.contains("cmd-item")) {
+        button_key = "command_palette_item";
+        category = "navigation";
+      } else if (!button_key && btn.type === "submit" && btn.closest("form")?.id) {
+        const formId = btn.closest("form").id;
+        button_key = `submit_${slugifyTrackToken(formId)}`;
+        category = formId.includes("profile") ? "profile" : formId.includes("quick") ? "capture" : "general";
+      } else if (!button_key) {
+        button_key = btn.id ? slugifyTrackToken(btn.id) : `btn_${slugifyTrackToken(label) || "unnamed"}`;
+      }
+
+      let job_id = null;
+      const jobHolder = btn.closest("[data-job-id]");
+      if (jobHolder && /^\d+$/.test(jobHolder.dataset.jobId || "")) {
+        job_id = Number(jobHolder.dataset.jobId);
+      } else if (btn.closest("#jobDrawerOverlay") && typeof state.drawerJobId === "number") {
+        job_id = state.drawerJobId;
+      }
+
+      return { button_key, label, category, job_id, metadata };
+    }
+
+    function trackButtonClick(btn) {
+      if (!state.csrf || !btn || btn.disabled) return;
+      const info = describeTrackedButton(btn);
+      if (!info.button_key) return;
+      const payload = {
+        session_key: getTrackingSessionKey(),
+        button_key: info.button_key,
+        label: info.label,
+        category: info.category,
+        page_view: getCurrentPageView(),
+        job_id: info.job_id,
+        locale: currentLanguage || "en",
+        theme: document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+        metadata: info.metadata
+      };
+      fetch("/api/track/click", {
+        method: "POST",
+        keepalive: true,
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": state.csrf
+        },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
     async function api(path, options = {}) {
       const headers = new Headers(options.headers || {});
       if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
       if (options.method && !["GET", "HEAD"].includes(options.method.toUpperCase())) {
         headers.set("X-CSRF-Token", state.csrf);
+        headers.set("X-Tracking-Session", getTrackingSessionKey());
       }
       const response = await fetch(path, { ...options, headers, credentials: "same-origin" });
       if (response.status === 204) return null;
@@ -5613,6 +5791,12 @@
        ========================================= */
     document.addEventListener("click", (event) => {
       const target = event.target instanceof Element ? event.target : null;
+      const button = target?.closest("button");
+      if (button) trackButtonClick(button);
+    }, true);
+
+    document.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
       const languageButton = target?.closest("[data-language]");
       if (languageButton) {
         setLanguage(languageButton.dataset.language);
@@ -5663,6 +5847,7 @@
     async function handleLogout() {
       try {
         await api("/api/auth/logout", { method: "POST", body: "{}" });
+        resetTrackingSessionKey();
         const session = await api("/api/session");
         state.csrf = session.csrf_token;
         state.user = null;
