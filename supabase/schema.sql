@@ -34,6 +34,7 @@ create table if not exists jobs (
     notes text not null default '',
     cover_letter text not null default '',
     cv_score_json text not null default '',
+    tailored_cv_json text not null default '',
     created_at timestamptz not null default current_timestamp,
     updated_at timestamptz not null default current_timestamp
 );

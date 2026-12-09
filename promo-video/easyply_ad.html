@@ -592,11 +592,98 @@
     }
     .s4-backdrop-ui {
       position: absolute;
-      top: 190px;
+      top: 160px;
       left: 110px;
-      width: 780px;
-      opacity: 0.36;
-      filter: blur(1px);
+      bottom: 56px;
+      width: 630px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 12;
+    }
+    .s4-cv-card {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(19, 35, 29, 0.08);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .s4-score-hero {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+    }
+    .s4-score-ring {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      border: 6px solid var(--spruce);
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 600;
+      color: var(--ink);
+      flex: none;
+    }
+    .s4-kw-block {
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .s4-kw-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .s4-kw-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .s4-tip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+    .s4-tip-item {
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #F4FAF7;
+      font-size: 15.5px;
+      line-height: 1.42;
+      color: var(--ink);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .s4-tip-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--spruce);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin-top: 1px;
     }
     .s4-drawer {
       position: absolute;
@@ -607,13 +694,25 @@
       background: var(--bg-surface);
       border: 1.5px solid var(--border);
       border-radius: 24px;
-      box-shadow: -20px 20px 70px rgba(19, 35, 29, 0.16);
-      padding: 26px 34px;
+      box-shadow: -20px 20px 70px rgba(19, 35, 29, 0.14);
+      padding: 24px 32px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       z-index: 15;
       overflow: hidden;
+    }
+    .s4-extra-bar {
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--ink-2);
     }
     .s4-drawer-head {
       display: flex;
@@ -744,9 +843,25 @@
       right: 110px;
       bottom: 84px;
       display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 28px;
+      grid-template-columns: 310px 1.15fr 1fr;
+      gap: 24px;
     }
+    .s5-nav-item {
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .s5-nav-item.active {
+      background: var(--spruce-tint);
+      color: var(--spruce);
+    }
+    .s5-dark .s5-nav-item { color: #A6B8B0; }
+    .s5-dark .s5-nav-item.active { background: #1D382E; color: #75C7A7; }
     .s5-panel {
       border-radius: 22px;
       border: 1.5px solid var(--border);
@@ -881,38 +996,41 @@
         <div class="s1-lines">
           <span class="s1-phrase" id="p1">40 tabs.</span>
           <span class="s1-phrase" id="p2">Dead links.</span>
-          <span class="s1-phrase accent" id="p3">Missed follow-ups.</span>
+          <span class="s1-phrase accent" id="p3">Generic letters.</span>
         </div>
-        <p class="s1-sub" id="s1Sub">Internship hunting deserves a real workspace.</p>
+        <p class="s1-sub" id="s1Sub">Internships and jobs deserve a real workspace.</p>
       </div>
       <div id="s1Wipe"></div>
     </section>
 
-    <!-- SCENE 2: AI OFFER CAPTURE & SUMMARY -->
+    <!-- SCENE 2: CV UPLOAD & AUTO-EXTRACTED PROFILE -->
     <section id="s2" class="scene">
       <div class="scene-title-bar" id="s2Head">
-        <h1 class="scene-headline">Paste an offer. Get a clean AI summary.</h1>
+        <h1 class="scene-headline">Upload your CV once. Auto-fill your profile.</h1>
         <span class="example-tag">Example data</span>
       </div>
       <div class="s2-workspace" id="s2Workspace">
         <div class="card-surface" id="s2Left">
-          <div class="card-kicker"><span>Quick capture</span><span style="color:var(--ink-3);font-weight:600;">URL or text</span></div>
+          <div class="card-kicker"><span>CV import studio</span><span style="color:var(--ink-3);font-weight:600;">PDF or text</span></div>
           <div class="url-box" id="s2UrlText"></div>
           <div class="raw-posting">
-            Careers | Cookie Preferences | Sign In<br><br>
-            Nova Labs is hiring a Data Science Intern in Paris for 6 months starting February 2027. Build evaluation pipelines in Python and SQL, collaborate with ML engineers, and analyze model performance across production benchmarks. Requirements: M2 Data Science or CS student, Python, SQL, Machine Learning...<br><br>
-            Apply by 15 January 2027 | Privacy Policy | Legal Notice
+            Education: ENSIIE Engineering School, M2 Data Science (2026)<br><br>
+            Skills: Python, SQL, FastAPI, Docker, Machine Learning, scikit-learn<br><br>
+            Projects:<br>
+            - Built a real-time LLM evaluation benchmark pipeline in Python and SQL<br>
+            - Created an analytics dashboard tracking latency across production models<br><br>
+            Experience: Data Analytics Intern at Kestrel Health, automated weekly KPIs
           </div>
-          <div class="action-btn-lg" id="s2ExtractBtn">Extract with AI</div>
+          <div class="action-btn-lg" id="s2ExtractBtn">Extract profile</div>
         </div>
 
         <div class="card-surface" id="s2Right">
-          <div class="card-kicker"><span>Structured offer saved</span><span id="s2SourcePill" class="pill-spruce">AI summary</span></div>
+          <div class="card-kicker"><span>Structured profile extracted</span><span id="s2SourcePill" class="pill-spruce">Name anonymized</span></div>
           <div class="s2-dots-pill" id="s2LoadingPill">
             <span class="s2-dot" id="ld1"></span>
             <span class="s2-dot" id="ld2"></span>
             <span class="s2-dot" id="ld3"></span>
-            <span style="font-size:15px;font-weight:700;color:var(--spruce);margin-left:6px;">Summarizing offer</span>
+            <span style="font-size:15px;font-weight:700;color:var(--spruce);margin-left:6px;">Extracting CV details</span>
           </div>
           <div class="s2-skel-wrap" id="s2Skeleton">
             <div class="s2-skel-grid">
@@ -931,26 +1049,27 @@
           </div>
           <div id="s2ResultContent" class="s2-res-wrap">
             <div class="extracted-grid" style="margin-bottom:0;">
-              <div class="ex-field" id="ex1"><div class="ex-label">Company</div><div class="ex-val">Nova Labs</div></div>
-              <div class="ex-field" id="ex2"><div class="ex-label">Role title</div><div class="ex-val">Data Science Intern</div></div>
-              <div class="ex-field" id="ex3"><div class="ex-label">Location</div><div class="ex-val">Paris</div></div>
-              <div class="ex-field" id="ex4"><div class="ex-label">Deadline</div><div class="ex-val">15 January 2027</div></div>
+              <div class="ex-field" id="ex1"><div class="ex-label">University</div><div class="ex-val">ENSIIE Engineering</div></div>
+              <div class="ex-field" id="ex2"><div class="ex-label">Degree</div><div class="ex-val">M2 Data Science</div></div>
+              <div class="ex-field" id="ex3"><div class="ex-label">CV File</div><div class="ex-val">camille_cv.pdf</div></div>
+              <div class="ex-field" id="ex4"><div class="ex-label">Profile readiness</div><div class="ex-val">100% ready</div></div>
             </div>
             <div class="summary-box" id="s2SummaryBox">
-              <div class="summary-heading">AI Job Description Summary</div>
-              <div class="summary-bullet" id="sb1">Build reproducible LLM evaluation pipelines in Python and SQL.</div>
-              <div class="summary-bullet" id="sb2">Analyze model quality benchmarks alongside ML researchers.</div>
-              <div class="summary-bullet" id="sb3">Requirements: M2 Data Science, Python, SQL, Machine Learning.</div>
-              <div class="summary-bullet" id="sb4">Logistics: 6-month internship in Paris starting Feb 2027.</div>
+              <div class="summary-heading">Extracted Projects &amp; Experience</div>
+              <div class="summary-bullet" id="sb1">Built real-time LLM evaluation benchmark pipeline in Python and SQL.</div>
+              <div class="summary-bullet" id="sb2">Created analytics dashboard tracking model latency in production.</div>
+              <div class="summary-bullet" id="sb3">Data Analytics Intern at Kestrel Health, automated weekly KPIs.</div>
+              <div class="summary-bullet" id="sb4">Ready to score every job offer and back tailored cover letters.</div>
             </div>
             <div class="s2-kw-bar" id="s2KwBar">
               <div class="s2-kw-chips">
-                <span>Detected skills:</span>
+                <span>Extracted skills:</span>
                 <span class="pill-spruce">Python</span>
                 <span class="pill-spruce">SQL</span>
+                <span class="pill-spruce">FastAPI</span>
                 <span class="pill-spruce">Machine Learning</span>
               </div>
-              <span style="color:var(--spruce);font-weight:700;">Ready in workspace</span>
+              <span style="color:var(--spruce);font-weight:700;">Saved privately</span>
             </div>
           </div>
         </div>
@@ -1036,21 +1155,42 @@
       <div id="s3Toast">Stage updated to Interview.</div>
     </section>
 
-    <!-- SCENE 4: COVER LETTER STUDIO DRAWER -->
+    <!-- SCENE 4: PER-JOB CV MATCH SCORE + COVER LETTER STUDIO -->
     <section id="s4" class="scene">
       <div class="scene-title-bar" id="s4Head">
-        <h1 class="scene-headline">Tailored letters grounded in your projects.</h1>
+        <h1 class="scene-headline">Score your CV. Tailor every letter.</h1>
         <span class="example-tag">Example data</span>
       </div>
-      <div class="s4-backdrop-ui">
-        <div class="ledger-strip" style="margin-bottom:24px;">
-          <div class="ledger-top"><strong>Active pipeline</strong><span>4 saved applications</span></div>
-          <div class="ledger-track"><div class="ledger-seg" style="background:#8E9E97;width:25%"></div><div class="ledger-seg" style="background:#4B78B8;width:25%"></div><div class="ledger-seg" style="background:#1B5E4B;width:50%"></div></div>
-        </div>
-        <div class="card-surface" style="gap:16px;">
-          <div class="s5-row"><div><strong>Data Science Intern</strong><span>Nova Labs, Paris</span></div><span class="pill-spruce">Interview</span></div>
-          <div class="s5-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Remote</span></div><span class="pill-cobalt">Applied</span></div>
-          <div class="s5-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Paris</span></div><span class="pill-spruce">Interview</span></div>
+      <div class="s4-backdrop-ui" id="s4CvCard">
+        <div class="s4-cv-card">
+          <div class="card-kicker" style="margin-bottom:0;"><span>CV Match &amp; ATS Scorer</span><span class="pill-spruce">Nova Labs</span></div>
+          <div class="s4-score-hero">
+            <div class="s4-score-ring tabular" id="s4ScoreRing">84</div>
+            <div>
+              <div style="font-size:21px;font-weight:700;color:var(--ink);">CV Match Score: 84 / 100</div>
+              <div style="font-size:15.5px;color:var(--ink-2);margin-top:4px;">Strong fit across Python, SQL, and LLM benchmark evaluation.</div>
+            </div>
+          </div>
+          <div class="s4-kw-block">
+            <div class="s4-kw-label">Matched keywords in your CV</div>
+            <div class="s4-kw-row">
+              <span class="pill-spruce">Python</span>
+              <span class="pill-spruce">SQL</span>
+              <span class="pill-spruce">Machine Learning</span>
+              <span class="pill-spruce">Benchmarks</span>
+            </div>
+          </div>
+          <div class="s4-kw-block">
+            <div class="s4-kw-label">Missing from your CV</div>
+            <div class="s4-kw-row">
+              <span class="pill-ochre">PyTorch</span>
+              <span class="pill-ochre">Kubernetes</span>
+            </div>
+          </div>
+          <div class="s4-tip-list">
+            <div class="s4-tip-item"><span class="s4-tip-num">1</span><span>Move your LLM benchmark pipeline to the top of your CV with measurable latency results.</span></div>
+            <div class="s4-tip-item"><span class="s4-tip-num">2</span><span>Surface PyTorch coursework explicitly if you used it in M2 labs.</span></div>
+          </div>
         </div>
       </div>
 
@@ -1059,46 +1199,52 @@
           <div style="display:flex;align-items:center;gap:14px;">
             <span class="mono" style="background:#E3F0EB;color:#195644;width:50px;height:50px;font-size:20px;">N</span>
             <div>
-              <div class="serif" style="font-size:32px;font-weight:500;color:var(--ink);">Data Science Intern</div>
-              <div style="font-size:16px;color:var(--ink-2);">Nova Labs, Paris</div>
+              <div class="serif" style="font-size:30px;font-weight:500;color:var(--ink);">Cover Letter Studio</div>
+              <div style="font-size:15.5px;color:var(--ink-2);">Data Science Intern | Backed by camille_cv.pdf</div>
             </div>
           </div>
           <div class="action-btn-lg" id="s4TailorBtn" style="height:48px;font-size:17px;padding:0 22px;">Tailor with AI</div>
         </div>
 
-        <div class="s4-stepper">
-          <div class="s4-step passed">To apply</div>
-          <div class="s4-step passed">Applied</div>
-          <div class="s4-step passed">Phone screen</div>
-          <div class="s4-step current">Interview</div>
-          <div class="s4-step">Offer</div>
-        </div>
-
         <div class="s4-skills">
-          <span>Matched profile skills:</span>
+          <span>Matched CV skills:</span>
           <span class="s4-chip" id="sc1">Python</span>
           <span class="s4-chip" id="sc2">SQL</span>
           <span class="s4-chip" id="sc3">Machine Learning</span>
+        </div>
+
+        <div class="s4-extra-bar">
+          <span><strong>Focus note:</strong> Emphasize my LLM benchmark project concisely.</span>
+          <span class="pill-spruce">EN / FR</span>
         </div>
 
         <div class="s4-letter-paper" id="s4LetterPaper"></div>
 
         <div class="s4-foot">
           <span id="s4WordCount" class="tabular">0 words</span>
-          <span>Explicit consent before every AI draft. Private notes never shared.</span>
+          <span>Real name anonymized before Cloudflare AI. Private notes never shared.</span>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 5: FOLLOW-UPS + LIGHT/DARK MODE SWEEP -->
+    <!-- SCENE 5: SIDEBAR TOOLS + FOLLOW-UPS + LIGHT/DARK MODE SWEEP -->
     <section id="s5" class="scene">
       <!-- Light base -->
       <div class="s5-layer">
         <div class="scene-title-bar">
-          <h1 class="scene-headline">Never miss a follow-up. Light or dark.</h1>
+          <h1 class="scene-headline">Every tool in one sidebar. Light or dark.</h1>
           <span class="example-tag">Example data</span>
         </div>
         <div class="s5-grid">
+          <div class="s5-panel" style="gap:10px;">
+            <h3>Workspace</h3>
+            <div class="s5-nav-item"><span>Overview</span></div>
+            <div class="s5-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
+            <div class="s5-nav-item active"><span>CV Match</span></div>
+            <div class="s5-nav-item"><span>Cover Letters</span></div>
+            <div class="s5-nav-item"><span>Interview Prep</span></div>
+            <div class="s5-nav-item"><span>Profile &amp; CV</span></div>
+          </div>
           <div class="s5-panel">
             <h3>Needs attention</h3>
             <div class="s5-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
@@ -1106,17 +1252,17 @@
             <div class="s5-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
             <div class="s5-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
             <div class="s5-panel-foot">
-              <div style="display:flex;justify-content:space-between;"><span>Automatic follow-up cadence</span><span>7 days after applying</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Automatic follow-up cadence</span><span>7 days</span></div>
             </div>
           </div>
           <div class="s5-panel">
             <h3>Interview prep checklist</h3>
             <div class="s5-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Highlight Python pipeline</strong><span>Matched profile skill</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s5-row"><div><strong>Highlight Python pipeline</strong><span>Matched CV skill</span></div><span class="pill-spruce">Done</span></div>
             <div class="s5-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
             <div class="s5-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
             <div class="s5-panel-foot">
-              <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4 complete</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4</span></div>
               <div class="s5-progress-track"><div class="s5-progress-fill"></div></div>
             </div>
           </div>
@@ -1126,10 +1272,19 @@
       <!-- Dark clipped overlay swept across -->
       <div class="s5-layer s5-dark" id="s5DarkLayer">
         <div class="scene-title-bar">
-          <h1 class="scene-headline">Never miss a follow-up. Light or dark.</h1>
+          <h1 class="scene-headline">Every tool in one sidebar. Light or dark.</h1>
           <span class="example-tag">Example data</span>
         </div>
         <div class="s5-grid">
+          <div class="s5-panel" style="gap:10px;">
+            <h3>Workspace</h3>
+            <div class="s5-nav-item"><span>Overview</span></div>
+            <div class="s5-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
+            <div class="s5-nav-item active"><span>CV Match</span></div>
+            <div class="s5-nav-item"><span>Cover Letters</span></div>
+            <div class="s5-nav-item"><span>Interview Prep</span></div>
+            <div class="s5-nav-item"><span>Profile &amp; CV</span></div>
+          </div>
           <div class="s5-panel">
             <h3>Needs attention</h3>
             <div class="s5-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
@@ -1137,17 +1292,17 @@
             <div class="s5-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
             <div class="s5-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
             <div class="s5-panel-foot">
-              <div style="display:flex;justify-content:space-between;"><span>Automatic follow-up cadence</span><span>7 days after applying</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Automatic follow-up cadence</span><span>7 days</span></div>
             </div>
           </div>
           <div class="s5-panel">
             <h3>Interview prep checklist</h3>
             <div class="s5-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Highlight Python pipeline</strong><span>Matched profile skill</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s5-row"><div><strong>Highlight Python pipeline</strong><span>Matched CV skill</span></div><span class="pill-spruce">Done</span></div>
             <div class="s5-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
             <div class="s5-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
             <div class="s5-panel-foot">
-              <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4 complete</span></div>
+              <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4</span></div>
               <div class="s5-progress-track"><div class="s5-progress-fill"></div></div>
             </div>
           </div>
@@ -1164,7 +1319,7 @@
           <span class="brand-mark" id="s6Mark">e</span>
           <span class="brand-word">easyply</span>
         </div>
-        <h2 class="s6-tagline" id="s6Tagline">Every offer, follow-up, and letter in one student workspace.</h2>
+        <h2 class="s6-tagline" id="s6Tagline">Upload your CV. Score every role. Tailor every letter.</h2>
         <div class="s6-cta" id="s6Cta">Start organizing your search</div>
         <p class="s6-foot" id="s6Foot">English and French  |  Light and dark mode  |  Private by default</p>
       </div>
@@ -1305,8 +1460,8 @@ Camille Laurent`;
         $("s2Right").style.opacity = clamp(prog(lt, 0.24, 0.3));
         $("s2Right").style.transform = `translate3d(0, ${(1 - cardR) * 42 - drift * 0.4}px, 0)`;
 
-        // URL typing (0.3s -> 1.15s)
-        const fullUrl = "https://nova-labs.example/careers/data-science-intern";
+        // CV filename typing (0.3s -> 1.15s)
+        const fullUrl = "Uploaded: camille_cv.pdf (148 KB)";
         const chars = Math.floor(easeOutCubic(prog(lt, 0.3, 0.85)) * fullUrl.length);
         $("s2UrlText").textContent = fullUrl.slice(0, chars) + (lt < 1.25 ? "|" : "");
 
@@ -1445,9 +1600,15 @@ Camille Laurent`;
         $("s4Head").style.opacity = clamp(prog(lt, 0.0, 0.22));
         $("s4Head").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
 
-        const drawerP = spring(prog(lt, 0.05, 0.65), 170, 25);
-        $("s4Drawer").style.opacity = clamp(prog(lt, 0.05, 0.2));
-        $("s4Drawer").style.transform = `translate3d(${(1 - drawerP) * 140}px, ${-lt * 2.5}px, 0)`;
+        const cvCardP = spring(prog(lt, 0.04, 0.6), 170, 25);
+        $("s4CvCard").style.opacity = clamp(prog(lt, 0.04, 0.22));
+        $("s4CvCard").style.transform = `translate3d(${(1 - cvCardP) * -70}px, ${-lt * 2.5}px, 0)`;
+        const scoreVal = Math.round(easeOutCubic(prog(lt, 0.15, 0.9)) * 84);
+        $("s4ScoreRing").textContent = `${scoreVal}`;
+
+        const drawerP = spring(prog(lt, 0.08, 0.65), 170, 25);
+        $("s4Drawer").style.opacity = clamp(prog(lt, 0.08, 0.22));
+        $("s4Drawer").style.transform = `translate3d(${(1 - drawerP) * 120}px, ${-lt * 2.5}px, 0)`;
 
         // Matched skills pop in sequentially
         ["sc1", "sc2", "sc3"].forEach((id, i) => {
