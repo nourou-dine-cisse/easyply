@@ -1,8 +1,8 @@
 /**
- * Deterministic Playwright Chromium frame renderer for EasyPly SaaS Ad.
+ * Deterministic Playwright Chromium frame renderer for EasyPly SaaS Product Presentation.
  * Modes:
- *   node render.mjs probe          -> renders 8 keyframe stills + contact preview
- *   node render.mjs full [workers] -> renders all 720 frames in parallel (30fps x 24s)
+ *   node render.mjs probe          -> renders 10 keyframe stills + poster
+ *   node render.mjs full [workers] -> renders all 1140 frames in parallel (30fps x 38s)
  */
 import http from 'http';
 import fs from 'fs';
@@ -22,7 +22,6 @@ const HTML_PATH = path.join(__dirname, 'easyply_ad.html');
 fs.mkdirSync(FRAMES_DIR, { recursive: true });
 fs.mkdirSync(PROBE_DIR, { recursive: true });
 
-// Minimal local server so Google Fonts & file assets load deterministically
 function startServer() {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
@@ -81,24 +80,25 @@ try {
     const { context, page } = await openReadyPage(browser, url);
     const probes = [
       ['01_hook.png', 2.4],
-      ['02_capture_load.png', 5.55],
-      ['03_capture_summary.png', 7.3],
-      ['04_board_drag.png', 10.1],
-      ['05_board_dropped.png', 11.4],
-      ['06_letter_studio.png', 16.8],
-      ['07_light_dark_wipe.png', 19.45],
-      ['08_brand_end.png', 22.8],
+      ['02_offer_capture.png', 7.4],
+      ['03_cv_autofill.png', 12.2],
+      ['04_cv_a4_editorial.png', 17.2],
+      ['05_cv_a4_modern.png', 18.8],
+      ['06_ats_cover_letter.png', 23.8],
+      ['07_pipeline_drag.png', 27.2],
+      ['08_pipeline_dropped.png', 29.3],
+      ['09_light_dark_wipe.png', 32.3],
+      ['10_brand_end.png', 36.8],
     ];
     for (const [name, t] of probes) {
       await renderFrameAt(page, t, path.join(PROBE_DIR, name));
       console.log(`Probed ${name} @ t=${t}s`);
     }
-    // Also save poster frame for frame-0 embed
-    await renderFrameAt(page, 22.8, path.join(OUT_DIR, 'poster.png'));
+    await renderFrameAt(page, 36.8, path.join(OUT_DIR, 'poster.png'));
     await context.close();
   } else {
-    const workers = Number(process.argv[3] || 4);
-    const totalFrames = 24 * 30; // 720 frames
+    const workers = Number(process.argv[3] || 6);
+    const totalFrames = 38 * 30; // 1140 frames
     const chunkSize = Math.ceil(totalFrames / workers);
     const t0 = Date.now();
     await Promise.all(
@@ -110,7 +110,7 @@ try {
         for (let f = start; f < end; f++) {
           const fname = `f${String(f).padStart(5, '0')}.png`;
           await renderFrameAt(page, f / 30, path.join(FRAMES_DIR, fname));
-          if ((f - start) % 45 === 0) {
+          if ((f - start) % 60 === 0) {
             console.log(`[worker ${w}] frame ${f}/${end - 1}`);
           }
         }

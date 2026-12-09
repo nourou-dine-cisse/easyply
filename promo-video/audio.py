@@ -1,7 +1,7 @@
 """
 Synthesize a calm, studio-editorial 120 BPM soundtrack + frame-locked UI micro-SFX
-for the 24.0s EasyPly SaaS promo film (48 kHz stereo WAV).
-Pure deterministic numpy/scipy — zero external audio dependencies.
+for the 38.0s EasyPly SaaS product presentation (48 kHz stereo WAV).
+Pure deterministic numpy/scipy with zero external audio dependencies.
 """
 from pathlib import Path
 import numpy as np
@@ -9,7 +9,7 @@ from scipy.io import wavfile
 from scipy.signal import butter, lfilter
 
 SR = 48000
-DURATION = 24.0
+DURATION = 38.0
 N = int(SR * DURATION)
 BPM = 120.0
 BEAT = 60.0 / BPM  # 0.5s
@@ -37,7 +37,6 @@ def rhodes_chord(freqs: list[float], dur_s: float) -> np.ndarray:
     t = np.arange(int(dur_s * SR)) / SR
     out = np.zeros_like(t)
     for idx, f in enumerate(freqs):
-        # Soft FM electric piano tine + warm fundamental
         tine = np.sin(2 * np.pi * f * 3.0 * t) * np.exp(-t * 9.0) * 0.25
         note = np.sin(2 * np.pi * f * t + tine) * np.exp(-t * 1.15)
         note += 0.22 * np.sin(2 * np.pi * f * 2.0 * t) * np.exp(-t * 2.2)
@@ -89,7 +88,7 @@ def main() -> None:
     rng = np.random.default_rng(42)
     mix = np.zeros((N, 2), dtype=np.float64)
 
-    # Warm D-major / B-minor studio chord progression (Dmaj9 -> Bm9 -> Gmaj7 -> A6)
+    # Warm D-major / B-minor studio chord progression (Dmaj9 -> Bm9 -> Gmaj7 -> A)
     chords = [
         [293.66, 369.99, 440.00, 554.37, 659.25],  # Dmaj9
         [246.94, 293.66, 369.99, 440.00, 554.37],  # Bm9
@@ -107,49 +106,70 @@ def main() -> None:
     ) * np.minimum(1.0, pad_t / 0.6) * np.exp(-np.maximum(0.0, pad_t - 3.1) * 5.0)
     add_stereo(mix, lowpass(pad, 900.0), 0.0, gain=0.18)
 
-    # Subtle rhythmic thumps on Problem Hook phrases
     for hit_t in (0.08, 0.88, 1.68):
         add_stereo(mix, ui_pop(220.0, 140.0), hit_t, gain=0.22)
 
-    # Swell right before daylight reveal (2.6s -> 3.5s)
     add_stereo(mix, soft_whoosh(0.95, rng), 2.6, gain=0.22)
 
-    # Main groove from beat 7 (3.5s) to beat 42 (21.0s)
+    # Main groove from 3.5s to 34.5s (15.5 chord bars)
     kick = soft_kick()
-    chord_starts = [3.5, 5.5, 7.5, 9.5, 11.5, 13.5, 15.5, 17.5, 19.5]
-    for idx, t0 in enumerate(chord_starts):
+    t_chord = 3.5
+    idx = 0
+    while t_chord < 34.4:
         c = chords[idx % len(chords)]
-        dur = 2.0 if t0 < 19.5 else 1.6
-        add_stereo(mix, rhodes_chord(c, dur), t0, gain=0.34, pan=-0.12 if idx % 2 == 0 else 0.12)
-        # Warm sub-bass pulse
+        dur = min(2.0, 34.55 - t_chord)
+        add_stereo(mix, rhodes_chord(c, dur), t_chord, gain=0.33, pan=-0.12 if idx % 2 == 0 else 0.12)
         bt = np.arange(int(dur * SR)) / SR
         bass = np.sin(2 * np.pi * basses[idx % len(basses)] * bt) * np.exp(-bt * 1.4) * np.minimum(1.0, bt / 0.02)
-        add_stereo(mix, lowpass(bass, 220.0), t0, gain=0.24)
+        add_stereo(mix, lowpass(bass, 220.0), t_chord, gain=0.23)
+        t_chord += 2.0
+        idx += 1
 
     # Beat-locked soft percussion (kick on beats, gentle shaker on offbeats)
     t_beat = 3.5
     step = 0
-    while t_beat < 20.9:
+    while t_beat < 34.4:
         if step % 2 == 0:
-            add_stereo(mix, kick, t_beat, gain=0.38)
+            add_stereo(mix, kick, t_beat, gain=0.36)
         else:
-            add_stereo(mix, soft_shaker(rng), t_beat, gain=0.09, pan=0.22 if (step % 4 == 1) else -0.22)
-        add_stereo(mix, soft_shaker(rng), t_beat + 0.25, gain=0.05, pan=-0.18)
+            add_stereo(mix, soft_shaker(rng), t_beat, gain=0.085, pan=0.22 if (step % 4 == 1) else -0.22)
+        add_stereo(mix, soft_shaker(rng), t_beat + 0.25, gain=0.045, pan=-0.18)
         t_beat += BEAT
         step += 1
 
-    # Frame-exact UI micro-SFX synced to animation beats
+    # Frame-exact UI micro-SFX synced to animation beats across all 8 scenes
+    # Scene 2 (3.5s -> 8.5s): Offer capture
     add_stereo(mix, ui_click(), 5.10, gain=0.34)                # Click "Extract with AI"
-    add_stereo(mix, ui_pop(480.0, 740.0), 5.95, gain=0.26)      # AI Summary reveal
-    add_stereo(mix, soft_whoosh(0.7, rng), 9.65, gain=0.16)     # Drag card across board
-    add_stereo(mix, ui_pop(540.0, 880.0), 10.70, gain=0.30)     # Drop into Interview + toast
-    add_stereo(mix, soft_whoosh(0.45, rng), 13.05, gain=0.14)   # Slide-over Drawer enters
-    add_stereo(mix, ui_click(), 14.12, gain=0.34)               # Click "Tailor with AI"
-    add_stereo(mix, soft_whoosh(1.1, rng), 18.80, gain=0.18)    # Light -> Dark wipe
+    add_stereo(mix, ui_pop(480.0, 740.0), 5.95, gain=0.26)      # AI offer summary reveal
 
-    # Scene 6 (21.0s - 24.0s): Warm resolving Dmaj9 final chord + chime
-    add_stereo(mix, rhodes_chord(chords[0], 3.0), 21.0, gain=0.40)
-    add_stereo(mix, ui_pop(587.33, 880.0), 21.05, gain=0.20, pan=0.15)
+    # Scene 3 (8.5s -> 13.5s): CV upload & profile auto-fill
+    add_stereo(mix, soft_whoosh(0.4, rng), 8.55, gain=0.13)     # Scene transition
+    add_stereo(mix, ui_click(), 9.92, gain=0.34)                # Click "Extract profile with AI"
+    add_stereo(mix, ui_pop(500.0, 780.0), 10.75, gain=0.26)     # Structured profile reveal
+
+    # Scene 4 (13.5s -> 19.5s): CV Maker & A4 job adaptation + 3 template switches
+    add_stereo(mix, soft_whoosh(0.4, rng), 13.55, gain=0.13)    # Scene transition
+    add_stereo(mix, ui_click(), 14.92, gain=0.34)               # Click "Tailor CV with AI"
+    add_stereo(mix, ui_pop(520.0, 840.0), 15.05, gain=0.26)     # A4 CV tailored pulse
+    add_stereo(mix, ui_click(), 16.62, gain=0.30)               # Switch to Editorial Executive
+    add_stereo(mix, ui_pop(580.0, 860.0), 16.70, gain=0.20)     # Template morph pop
+    add_stereo(mix, ui_click(), 17.92, gain=0.30)               # Switch to Modern Two-Column
+    add_stereo(mix, ui_pop(620.0, 920.0), 18.00, gain=0.22)     # Template morph pop
+
+    # Scene 5 (19.5s -> 25.0s): ATS CV Match + Cover Letter Studio
+    add_stereo(mix, soft_whoosh(0.45, rng), 19.55, gain=0.14)   # Drawer slides in
+    add_stereo(mix, ui_click(), 20.62, gain=0.34)               # Click "Draft with AI"
+
+    # Scene 6 (25.0s -> 30.5s): Pipeline drag & drop
+    add_stereo(mix, soft_whoosh(0.7, rng), 26.68, gain=0.16)    # Drag card across board
+    add_stereo(mix, ui_pop(540.0, 880.0), 27.80, gain=0.30)     # Drop into Interview + toast
+
+    # Scene 7 (30.5s -> 34.5s): Light -> Dark sweep
+    add_stereo(mix, soft_whoosh(1.2, rng), 31.50, gain=0.18)    # Daylight to dark wipe
+
+    # Scene 8 (34.5s -> 38.0s): Warm resolving Dmaj9 final chord + chime
+    add_stereo(mix, rhodes_chord(chords[0], 3.5), 34.5, gain=0.40)
+    add_stereo(mix, ui_pop(587.33, 880.0), 34.55, gain=0.20, pan=0.15)
 
     # Gentle fade-out on final 0.5s & soft limiter
     fade_n = int(0.5 * SR)

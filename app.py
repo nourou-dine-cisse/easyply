@@ -2655,10 +2655,11 @@ async def update_job(
 )
 async def delete_job(job_id: int, user: dict = Depends(current_user)) -> Response:
     with open_database() as db:
-        cursor = db.execute(
-            "DELETE FROM jobs WHERE id = ? AND user_id = ?", (job_id, user["id"])
+        deleted = db.fetchone(
+            "DELETE FROM jobs WHERE id = ? AND user_id = ? RETURNING id",
+            (job_id, user["id"]),
         )
-    if cursor.rowcount == 0:
+    if deleted is None:
         raise HTTPException(status_code=404, detail="Application not found.")
     return Response(status_code=204)
 

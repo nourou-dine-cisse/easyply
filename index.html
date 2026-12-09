@@ -2780,18 +2780,43 @@
       color: var(--ink-2);
     }
 
-    /* Always light crisp paper so the user sees exact PDF print output */
+    /* True Scaled A4 Sheet Container (210mm x 297mm = 794px x 1123px @ 96dpi) */
+    .cv-a4-scale-box {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(19, 35, 29, 0.14);
+      background: #FFFFFF;
+    }
+    .cv-fit-badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--spruce-tint);
+      color: var(--spruce);
+    }
+    .cv-fit-badge.overflow {
+      background: var(--ochre-tint);
+      color: var(--ochre);
+    }
+    /* Always light crisp paper at exact A4 pixel proportions */
     .cv-sheet {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 794px;
+      height: 1123px;
+      transform-origin: top left;
       background: #FFFFFF;
       color: #131B18;
       border: 1px solid #D5DDD8;
-      border-radius: 6px;
-      box-shadow: 0 12px 32px rgba(19, 35, 29, 0.12);
-      padding: 34px 36px;
-      min-height: 680px;
+      padding: 44px 48px;
       font-family: var(--font-ui);
-      font-size: 12.5px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      line-height: 1.52;
+      overflow: hidden;
       overflow-wrap: break-word;
     }
     .cv-sheet h1 {
@@ -2800,14 +2825,14 @@
       letter-spacing: -0.02em;
     }
     .cv-sheet h2 {
-      margin: 16px 0 6px;
-      font-size: 11.5px;
+      margin: 18px 0 7px;
+      font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
     }
     .cv-sheet p { margin: 0 0 8px; color: #2B3632; }
-    .cv-sheet ul { margin: 0 0 8px; padding-left: 16px; display: grid; gap: 4px; color: #222D29; }
+    .cv-sheet ul { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 5px; color: #222D29; }
 
     /* Template 1: Classic Academic / Harvard */
     .cv-sheet.tpl-classic {
@@ -2815,36 +2840,36 @@
     }
     .cv-sheet.tpl-classic .cv-head {
       text-align: center;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
       border-bottom: 1.5px solid #131B18;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .cv-sheet.tpl-classic h1 { font-size: 24px; font-weight: 700; }
-    .cv-sheet.tpl-classic .cv-headline { font-size: 13px; color: #36443F; margin-top: 3px; font-style: italic; }
-    .cv-sheet.tpl-classic .cv-contact { font-size: 11.5px; color: #4A5953; margin-top: 4px; }
+    .cv-sheet.tpl-classic h1 { font-size: 28px; font-weight: 700; }
+    .cv-sheet.tpl-classic .cv-headline { font-size: 14.5px; color: #36443F; margin-top: 4px; font-style: italic; }
+    .cv-sheet.tpl-classic .cv-contact { font-size: 12.5px; color: #4A5953; margin-top: 5px; }
     .cv-sheet.tpl-classic h2 {
       color: #111815;
       border-bottom: 1px solid #BFC9C2;
-      padding-bottom: 3px;
+      padding-bottom: 4px;
     }
 
     /* Template 2: Editorial Executive */
     .cv-sheet.tpl-editorial {
-      border-top: 6px solid #1B5E4B;
+      border-top: 8px solid #1B5E4B;
     }
     .cv-sheet.tpl-editorial .cv-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 12px;
+      gap: 14px;
       flex-wrap: wrap;
-      padding-bottom: 14px;
+      padding-bottom: 16px;
       border-bottom: 1px solid #DCE2DD;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    .cv-sheet.tpl-editorial h1 { font-family: var(--font-display); font-size: 27px; font-weight: 500; }
-    .cv-sheet.tpl-editorial .cv-headline { font-size: 13px; font-weight: 600; color: #1B5E4B; margin-top: 2px; }
-    .cv-sheet.tpl-editorial .cv-contact { font-size: 11.5px; color: #4E5E57; text-align: right; }
+    .cv-sheet.tpl-editorial h1 { font-family: var(--font-display); font-size: 32px; font-weight: 500; }
+    .cv-sheet.tpl-editorial .cv-headline { font-size: 14.5px; font-weight: 600; color: #1B5E4B; margin-top: 3px; }
+    .cv-sheet.tpl-editorial .cv-contact { font-size: 12.5px; color: #4E5E57; text-align: right; }
     .cv-sheet.tpl-editorial h2 { color: #1B5E4B; }
 
     /* Template 3: Modern Minimal Two-Column */
@@ -2856,41 +2881,46 @@
     }
     .cv-sheet.tpl-modern .cv-mod-aside {
       background: #F1F5F3;
-      padding: 26px 20px;
+      padding: 36px 26px;
       border-right: 1px solid #DCE2DD;
     }
     .cv-sheet.tpl-modern .cv-mod-main {
-      padding: 26px 26px;
+      padding: 36px 34px;
     }
-    .cv-sheet.tpl-modern h1 { font-size: 20px; font-weight: 700; line-height: 1.15; }
-    .cv-sheet.tpl-modern .cv-headline { font-size: 12px; font-weight: 600; color: #1B5E4B; margin-top: 4px; }
-    .cv-sheet.tpl-modern .cv-contact { font-size: 11px; color: #4A5953; margin-top: 8px; }
+    .cv-sheet.tpl-modern h1 { font-size: 24px; font-weight: 700; line-height: 1.15; }
+    .cv-sheet.tpl-modern .cv-headline { font-size: 13px; font-weight: 600; color: #1B5E4B; margin-top: 5px; }
+    .cv-sheet.tpl-modern .cv-contact { font-size: 12px; color: #4A5953; margin-top: 10px; }
     .cv-sheet.tpl-modern h2 { color: #1B5E4B; }
     .cv-skill-tags {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 4px;
+      gap: 5px;
+      margin-top: 6px;
     }
     .cv-skill-tag {
-      padding: 2px 7px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: #E4F0EC;
       color: #164B3C;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
     }
 
     @media print {
-      @page { size: A4; margin: 10mm; }
+      @page { size: A4; margin: 0; }
       body * { visibility: hidden !important; }
-      #cvSheetPreview, #cvSheetPreview * { visibility: visible !important; }
-      #cvSheetPreview {
+      body:not(.print-drawer-cv) #cvSheetPreview,
+      body:not(.print-drawer-cv) #cvSheetPreview *,
+      body.print-drawer-cv #drawerCvSheetPreview,
+      body.print-drawer-cv #drawerCvSheetPreview * { visibility: visible !important; }
+      body:not(.print-drawer-cv) #cvSheetPreview,
+      body.print-drawer-cv #drawerCvSheetPreview {
         position: fixed !important;
         left: 0 !important;
         top: 0 !important;
-        width: 100% !important;
-        min-height: auto !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        transform: none !important;
         border: 0 !important;
         box-shadow: none !important;
         border-radius: 0 !important;
@@ -3431,6 +3461,28 @@
         display: grid;
         grid-template-columns: 244px minmax(0, 1fr);
         padding-bottom: 0;
+        transition: grid-template-columns 200ms var(--ease-out);
+      }
+      .app-shell.sidebar-collapsed {
+        grid-template-columns: 0px minmax(0, 1fr);
+      }
+      .app-shell.sidebar-collapsed .sidebar {
+        padding: 0;
+        border-right: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .app-shell.sidebar-collapsed .main {
+        width: min(100%, 1380px);
+      }
+      .sidebar-reopen-bar {
+        display: none;
+        margin-bottom: 14px;
+      }
+      .app-shell.sidebar-collapsed .sidebar-reopen-bar {
+        display: flex;
+        align-items: center;
       }
       .mobile-topbar, .mobile-bottom-nav { display: none; }
 
@@ -3444,9 +3496,16 @@
         padding: 22px 14px 18px;
         background: var(--bg-surface);
         border-right: 1px solid var(--border);
+        transition: opacity 160ms ease, padding 180ms ease;
       }
       .sidebar-top { display: grid; gap: 18px; }
-      .sidebar-brand-row { padding: 2px 8px; }
+      .sidebar-brand-row {
+        padding: 2px 4px 2px 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
       .sidebar-search-btn {
         width: 100%;
         min-height: 38px;
@@ -3596,13 +3655,13 @@
 
       <div class="studio-copy">
         <h1>Track every internship and job application from saved posting to signed offer.</h1>
-        <p><strong>Upload your CV once</strong> to auto-fill your profile, save job offers before links expire, score your CV against each role, and draft tailored cover letters grounded in your real projects.</p>
+        <p><strong>Upload your CV once</strong> to auto-fill your profile, save job offers before links expire, build and adapt A4 CVs for each role, score ATS match, and draft tailored cover letters.</p>
       </div>
 
       <div class="studio-demo-card" aria-label="EasyPly product walkthrough video">
         <div class="studio-demo-head">
           <span class="studio-demo-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span>See EasyPly in 24 seconds</span>
+          <span>See EasyPly in 38 seconds</span>
         </div>
         <video
           id="authDemoVideo"
@@ -3619,6 +3678,7 @@
         <div class="studio-demo-foot">
           <div class="studio-demo-tags">
             <span class="studio-demo-tag">CV Auto-Fill</span>
+            <span class="studio-demo-tag">A4 CV Maker</span>
             <span class="studio-demo-tag">ATS Score /100</span>
             <span class="studio-demo-tag">AI Letters</span>
             <span class="studio-demo-tag">Pipeline</span>
@@ -3706,6 +3766,9 @@
             <span class="brand-mark">e</span>
             <span>easyply</span>
           </a>
+          <button class="btn-icon" id="sidebarCollapseBtn" type="button" aria-label="Collapse sidebar" title="Collapse sidebar (⌘B)" style="width:32px;height:32px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 9 12 12 15 15"/></svg>
+          </button>
         </div>
 
         <button class="btn btn-primary full-width" id="sidebarAddBtn" type="button">
@@ -3791,6 +3854,12 @@
 
     <!-- Main Workspace Canvas -->
     <main class="main">
+      <div class="sidebar-reopen-bar">
+        <button class="btn btn-secondary btn-sm" id="sidebarReopenBtn" type="button" aria-label="Show sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="13 9 16 12 13 15"/></svg>
+          Show sidebar
+        </button>
+      </div>
 
       <!-- TAB 1: OVERVIEW (Action-First Student Desk) -->
       <section id="overviewPanel" class="tab-panel" role="tabpanel" aria-labelledby="overviewTab">
@@ -4105,10 +4174,15 @@
 
           <div class="cv-preview-shell">
             <div class="cv-preview-bar">
-              <span>Live A4 Resume Preview</span>
-              <button type="button" class="btn btn-quiet btn-sm" id="cvMakerCopyTextBtn">Copy plain text</button>
+              <span>Live A4 Resume Preview (210 × 297 mm)</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="cvA4FitBadge" class="cv-fit-badge">Fits on 1 A4 page</span>
+                <button type="button" class="btn btn-quiet btn-sm" id="cvMakerCopyTextBtn">Copy plain text</button>
+              </div>
             </div>
-            <article id="cvSheetPreview" class="cv-sheet tpl-classic" aria-label="Live CV preview"></article>
+            <div class="cv-a4-scale-box" id="cvA4ScaleBox">
+              <article id="cvSheetPreview" class="cv-sheet tpl-classic" aria-label="Live CV preview"></article>
+            </div>
           </div>
         </div>
       </section>
@@ -4514,6 +4588,10 @@
             CV Match
             <span class="tab-dot hidden" id="cvScoreTabDot" aria-hidden="true"></span>
           </button>
+          <button class="drawer-tab" type="button" role="tab" aria-selected="false" data-drawer-tab="tailorcv">
+            Tailored CV
+            <span class="tab-dot hidden" id="drawerCvTabDot" aria-hidden="true"></span>
+          </button>
           <button class="drawer-tab" type="button" role="tab" aria-selected="false" data-drawer-tab="letter">
             Cover letter
             <span class="tab-dot hidden" id="letterTabDot" aria-hidden="true"></span>
@@ -4614,6 +4692,43 @@
             <div class="cv-kw-card">
               <h4>Suggestions to tailor your CV for this role</h4>
               <ol class="cv-suggestions-list" id="cvSuggestionsList"></ol>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drawer Panel 2.75: Tailored CV (before Cover Letter!) -->
+        <div id="drawerPanel-tailorcv" class="drawer-panel hidden">
+          <div class="letter-controls-card" style="margin-bottom:14px;">
+            <div class="letter-controls-row">
+              <strong style="font-size:13.5px;color:var(--ink);">Adapted CV for this role</strong>
+              <select id="drawerCvLangSelect" class="letter-lang-select" aria-label="Adapted CV language">
+                <option value="auto">Language: Auto</option>
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="cv-tpl-pills" role="group" aria-label="Choose CV template">
+              <button type="button" class="cv-tpl-btn active" data-cv-template="classic">Classic Academic</button>
+              <button type="button" class="cv-tpl-btn" data-cv-template="editorial">Editorial Executive</button>
+              <button type="button" class="cv-tpl-btn" data-cv-template="modern">Modern Two-Column</button>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-primary btn-sm" id="drawerTailorCvAiBtn">Tailor CV with AI</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="drawerTailorCvLocalBtn">Fill from profile</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="drawerPrintCvBtn">Export PDF / Print</button>
+              <button type="button" class="btn btn-quiet btn-sm" id="drawerOpenFullCvMakerBtn">Edit in full CV Maker</button>
+            </div>
+          </div>
+
+          <div id="drawerCvNotice" class="letter-notice-banner hidden" role="status" style="margin:0 0 12px;"></div>
+
+          <div class="cv-preview-shell" style="position:static;padding:12px;">
+            <div class="cv-preview-bar">
+              <span>A4 Preview (210 × 297 mm)</span>
+              <span id="drawerCvFitBadge" class="cv-fit-badge">Fits on 1 A4 page</span>
+            </div>
+            <div class="cv-a4-scale-box" id="drawerCvA4ScaleBox">
+              <article id="drawerCvSheetPreview" class="cv-sheet tpl-classic" aria-label="Adapted CV preview"></article>
             </div>
           </div>
         </div>
@@ -5348,7 +5463,8 @@
       "Experience": "Expériences",
       "Your application pipeline at a glance.": "Votre suivi de candidatures en un coup d’œil.",
       "Track every internship and job application from saved posting to signed offer.": "Suivez chaque candidature de stage, alternance ou emploi jusqu’à l’offre signée.",
-      "See EasyPly in 24 seconds": "Découvrez EasyPly en 24 secondes",
+      "See EasyPly in 38 seconds": "Découvrez EasyPly en 38 secondes",
+      "A4 CV Maker": "Créateur CV A4",
       "Sound optional": "Son optionnel",
       "Workspace": "Espace",
       "Tools": "Outils",
@@ -5398,7 +5514,15 @@
       "Initial HR or recruiter intro": "Premier échange RH ou recruteur",
       "Technical or team rounds": "Entretiens techniques ou équipe",
       "Final offer received": "Offre finale reçue",
-      "Closed (rejected/withdrawn)": "Clôturées (refus/retrait)"
+      "Closed (rejected/withdrawn)": "Clôturées (refus/retrait)",
+      "Tailored CV": "CV adapté",
+      "Adapted CV for this role": "CV adapté pour ce poste",
+      "Tailor CV with AI": "Adapter le CV avec l’IA",
+      "Edit in full CV Maker": "Ouvrir dans le créateur de CV",
+      "Show sidebar": "Afficher le menu",
+      "Collapse sidebar": "Masquer le menu",
+      "Fits on 1 A4 page": "Tient sur 1 page A4",
+      "Overflows 1 A4 page": "Dépasse 1 page A4"
     };
 
     const state = {
@@ -5417,6 +5541,7 @@
       selectedToolJobId: null,
       cvMakerJobId: "",
       cvTemplate: localStorage.getItem("easyply_cv_template") || "classic",
+      sidebarCollapsed: localStorage.getItem("easyply_sidebar_collapsed") === "1",
       aiConsentTarget: "drawer",
       drawerDirty: false,
       offerEditMode: false,
@@ -5996,7 +6121,13 @@
       cvMakerSaveBtn: { key: "cv_maker_save_draft", category: "profile" },
       cvMakerPrintBtn: { key: "cv_maker_export_pdf", category: "export" },
       cvMakerCopyTextBtn: { key: "cv_maker_copy_text", category: "export" },
-      copyFollowUpEmailBtn: { key: "copy_followup_email", category: "pipeline" }
+      copyFollowUpEmailBtn: { key: "copy_followup_email", category: "pipeline" },
+      drawerTailorCvAiBtn: { key: "drawer_tailor_cv_ai", category: "ai" },
+      drawerTailorCvLocalBtn: { key: "drawer_tailor_cv_local", category: "profile" },
+      drawerPrintCvBtn: { key: "drawer_print_cv", category: "export" },
+      drawerOpenFullCvMakerBtn: { key: "drawer_open_full_cv_maker", category: "navigation" },
+      sidebarCollapseBtn: { key: "sidebar_collapse", category: "navigation" },
+      sidebarReopenBtn: { key: "sidebar_reopen", category: "navigation" }
     };
 
     function describeTrackedButton(btn) {
@@ -6111,10 +6242,12 @@
         headers.set("X-Tracking-Session", getTrackingSessionKey());
       }
       const response = await fetch(path, { ...options, headers, credentials: "same-origin" });
-      if (response.status === 204) return null;
+      if (response.status === 204 || response.status === 205) return null;
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const detail = typeof data.detail === "string" ? data.detail : "Something went wrong. Please try again.";
+        const detail = typeof data.detail === "string"
+          ? data.detail
+          : `Something went wrong (HTTP ${response.status}). Please try again.`;
         throw new Error(detail);
       }
       return data;
@@ -6256,6 +6389,21 @@
         cvMakerAi.disabled = !available;
         cvMakerAi.title = available ? "" : translateText("AI writing isn't available right now");
       }
+      const drawerCvAi = $("#drawerTailorCvAiBtn");
+      if (drawerCvAi) {
+        drawerCvAi.disabled = !available;
+        drawerCvAi.title = available ? "" : translateText("AI writing isn't available right now");
+      }
+    }
+
+    function applySidebarCollapsed(collapsed) {
+      state.sidebarCollapsed = Boolean(collapsed);
+      localStorage.setItem("easyply_sidebar_collapsed", state.sidebarCollapsed ? "1" : "0");
+      $("#appView").classList.toggle("sidebar-collapsed", state.sidebarCollapsed);
+      setTimeout(() => {
+        fitA4Box("cvSheetPreview", "cvA4ScaleBox", "cvA4FitBadge");
+        fitA4Box("drawerCvSheetPreview", "drawerCvA4ScaleBox", "drawerCvFitBadge");
+      }, 220);
     }
 
     function setTab(tabName) {
@@ -6298,6 +6446,7 @@
       $("#authView").classList.add("hidden");
       $("#appView").classList.remove("hidden");
       setViewMode(state.viewMode);
+      applySidebarCollapsed(state.sidebarCollapsed);
       setTab("overview");
       try {
         await loadJobs();
@@ -7011,6 +7160,197 @@
         btn.classList.toggle("active", btn.dataset.cvTemplate === valid);
       });
       renderCvSheetPreview();
+      if (state.drawerJobId) {
+        const activeJob = state.jobs.find((j) => j.id === state.drawerJobId);
+        if (activeJob) renderDrawerTailoredCv(activeJob);
+      }
+    }
+
+    function fitA4Box(sheetId, boxId, badgeId) {
+      const sheet = $(`#${sheetId}`);
+      const box = $(`#${boxId}`);
+      if (!sheet || !box) return;
+      const availableW = box.clientWidth;
+      if (!availableW || availableW < 80) return;
+      const scale = Math.min(1, availableW / 794);
+      sheet.style.transform = `scale(${scale})`;
+      box.style.height = `${Math.round(1123 * scale)}px`;
+      const badge = badgeId ? $(`#${badgeId}`) : null;
+      if (badge) {
+        const overflows = sheet.scrollHeight > 1134;
+        badge.classList.toggle("overflow", overflows);
+        badge.textContent = translateText(overflows ? "Overflows 1 A4 page" : "Fits on 1 A4 page");
+      }
+    }
+
+    function renderCvIntoSheet(sheet, d, langChoice = "auto") {
+      if (!sheet) return;
+      const isFr = langChoice === "fr" || (langChoice === "auto" && currentLanguage === "fr");
+      const labels = isFr
+        ? { summary: "Profil", education: "Formation", skills: "Compétences", projects: "Projets", experience: "Expériences", languages: "Langues" }
+        : { summary: "Summary", education: "Education", skills: "Skills", projects: "Projects", experience: "Experience", languages: "Languages" };
+
+      sheet.className = `cv-sheet tpl-${state.cvTemplate}`;
+      sheet.replaceChildren();
+
+      const buildListSection = (heading, lines) => {
+        if (!lines.length) return null;
+        const wrap = document.createElement("div");
+        wrap.append(makeEl("h2", "", heading, true));
+        const ul = document.createElement("ul");
+        lines.forEach((line) => ul.append(makeEl("li", "", line, true)));
+        wrap.append(ul);
+        return wrap;
+      };
+
+      const eduLines = parseLinesForCv(d.education);
+      const projLines = parseLinesForCv(d.projects);
+      const expLines = parseLinesForCv(d.experience);
+      const skillList = String(d.skills || "").split(",").map((s) => s.trim()).filter(Boolean);
+
+      if (state.cvTemplate === "modern") {
+        const aside = makeEl("div", "cv-mod-aside");
+        aside.append(makeEl("h1", "", d.name || "Your Name", true));
+        if (d.headline) aside.append(makeEl("div", "cv-headline", d.headline, true));
+        if (d.contact) aside.append(makeEl("div", "cv-contact", d.contact, true));
+
+        if (eduLines.length) {
+          aside.append(makeEl("h2", "", labels.education, true));
+          eduLines.forEach((l) => aside.append(makeEl("p", "", l, true)));
+        }
+        if (skillList.length) {
+          aside.append(makeEl("h2", "", labels.skills, true));
+          const tagWrap = makeEl("div", "cv-skill-tags");
+          skillList.forEach((s) => tagWrap.append(makeEl("span", "cv-skill-tag", s, true)));
+          aside.append(tagWrap);
+        }
+        if (d.languages) {
+          aside.append(makeEl("h2", "", labels.languages, true));
+          aside.append(makeEl("p", "", d.languages, true));
+        }
+
+        const main = makeEl("div", "cv-mod-main");
+        if (d.summary) {
+          main.append(makeEl("h2", "", labels.summary, true));
+          main.append(makeEl("p", "", d.summary, true));
+        }
+        const expSec = buildListSection(labels.experience, expLines);
+        if (expSec) main.append(expSec);
+        const projSec = buildListSection(labels.projects, projLines);
+        if (projSec) main.append(projSec);
+
+        sheet.append(aside, main);
+        return;
+      }
+
+      const head = makeEl("div", "cv-head");
+      const headLeft = document.createElement("div");
+      headLeft.append(makeEl("h1", "", d.name || "Your Name", true));
+      if (d.headline) headLeft.append(makeEl("div", "cv-headline", d.headline, true));
+      head.append(headLeft);
+      if (d.contact) head.append(makeEl("div", "cv-contact", d.contact, true));
+      sheet.append(head);
+
+      if (d.summary) {
+        sheet.append(makeEl("h2", "", labels.summary, true));
+        sheet.append(makeEl("p", "", d.summary, true));
+      }
+      if (eduLines.length) {
+        sheet.append(makeEl("h2", "", labels.education, true));
+        eduLines.forEach((l) => sheet.append(makeEl("p", "", l, true)));
+      }
+      if (skillList.length) {
+        sheet.append(makeEl("h2", "", labels.skills, true));
+        sheet.append(makeEl("p", "", skillList.join(", "), true));
+      }
+      const projSec = buildListSection(labels.projects, projLines);
+      if (projSec) sheet.append(projSec);
+      const expSec = buildListSection(labels.experience, expLines);
+      if (expSec) sheet.append(expSec);
+      if (d.languages) {
+        sheet.append(makeEl("h2", "", labels.languages, true));
+        sheet.append(makeEl("p", "", d.languages, true));
+      }
+    }
+
+    function getJobCvPreviewData(job) {
+      const u = state.user || {};
+      if (job && job.tailored_cv_json) {
+        try {
+          const saved = JSON.parse(job.tailored_cv_json);
+          return {
+            name: saved.name || u.name || "",
+            contact: saved.contact || u.email || "",
+            headline: saved.headline || `${job.title}${u.degree ? ` | ${u.degree}` : ""}`,
+            summary: saved.summary || "",
+            education: saved.education || [u.university, u.degree].filter(Boolean).join("\n"),
+            skills: saved.skills || u.skills || "",
+            projects: saved.projects || u.projects || "",
+            experience: saved.experience || u.achievements || "",
+            languages: saved.languages || (currentLanguage === "fr" ? "Français, English" : "English, French")
+          };
+        } catch {}
+      }
+      return {
+        name: u.name || "",
+        contact: u.email || "",
+        headline: job ? `${job.title}${u.degree ? ` | ${u.degree}` : ""}` : (u.degree || ""),
+        summary: "",
+        education: [u.university, u.degree].filter(Boolean).join("\n"),
+        skills: u.skills || "",
+        projects: u.projects || "",
+        experience: u.achievements || "",
+        languages: currentLanguage === "fr" ? "Français, English" : "English, French"
+      };
+    }
+
+    function renderDrawerTailoredCv(job) {
+      const sheet = $("#drawerCvSheetPreview");
+      if (!sheet || !job) return;
+      renderCvIntoSheet(sheet, getJobCvPreviewData(job), $("#drawerCvLangSelect")?.value || "auto");
+      requestAnimationFrame(() => fitA4Box("drawerCvSheetPreview", "drawerCvA4ScaleBox", "drawerCvFitBadge"));
+    }
+
+    async function runDrawerTailorCv(consentToAI) {
+      if (!state.drawerJobId) return;
+      const jobId = state.drawerJobId;
+      const btns = [$("#drawerTailorCvAiBtn"), $("#drawerTailorCvLocalBtn")];
+      btns.forEach((b) => { b.disabled = true; });
+      const notice = $("#drawerCvNotice");
+      notice.className = "letter-notice-banner";
+      notice.textContent = translateText(consentToAI ? "Tailoring your CV with AI…" : "Building CV from your profile…");
+      notice.classList.remove("hidden");
+      const loaderId = showLoading("cv_tailor");
+      try {
+        const data = await api("/api/cv/tailor", {
+          method: "POST",
+          body: JSON.stringify({
+            job_id: jobId,
+            consent_to_ai: consentToAI,
+            language: $("#drawerCvLangSelect")?.value || "auto"
+          })
+        });
+        const merged = { ...getJobCvPreviewData(state.jobs.find((j) => j.id === jobId)), ...data, template: state.cvTemplate };
+        const serialized = JSON.stringify(merged);
+        state.jobs = state.jobs.map((j) => (j.id === jobId ? { ...j, tailored_cv_json: serialized } : j));
+        renderApplications();
+        if (state.drawerJobId === jobId) {
+          const updatedJob = state.jobs.find((j) => j.id === jobId);
+          $("#drawerCvTabDot").classList.remove("hidden");
+          renderDrawerTailoredCv(updatedJob);
+        }
+        notice.textContent = translateText(data.notice || "Tailored CV ready.");
+        notice.classList.toggle("warning", data.source !== "ai");
+        showToast(data.notice || "Tailored CV ready.");
+      } catch (err) {
+        notice.textContent = translateText(err.message);
+        notice.classList.add("warning");
+        showToast(err.message, true);
+      } finally {
+        hideLoading(loaderId);
+        btns[0].disabled = !state.aiAvailable;
+        btns[1].disabled = false;
+      }
     }
 
     function populateCvEditorFromData(data) {
@@ -7100,95 +7440,8 @@
     function renderCvSheetPreview() {
       const sheet = $("#cvSheetPreview");
       if (!sheet) return;
-      const d = readCvEditorData();
-      const langChoice = $("#cvMakerLangSelect")?.value || "auto";
-      const isFr = langChoice === "fr" || (langChoice === "auto" && currentLanguage === "fr");
-      const labels = isFr
-        ? { summary: "Profil", education: "Formation", skills: "Compétences", projects: "Projets", experience: "Expériences", languages: "Langues" }
-        : { summary: "Summary", education: "Education", skills: "Skills", projects: "Projects", experience: "Experience", languages: "Languages" };
-
-      sheet.className = `cv-sheet tpl-${state.cvTemplate}`;
-      sheet.replaceChildren();
-
-      const buildListSection = (heading, lines) => {
-        if (!lines.length) return null;
-        const wrap = document.createElement("div");
-        wrap.append(makeEl("h2", "", heading, true));
-        const ul = document.createElement("ul");
-        lines.forEach((line) => ul.append(makeEl("li", "", line, true)));
-        wrap.append(ul);
-        return wrap;
-      };
-
-      const eduLines = parseLinesForCv(d.education);
-      const projLines = parseLinesForCv(d.projects);
-      const expLines = parseLinesForCv(d.experience);
-      const skillList = d.skills.split(",").map((s) => s.trim()).filter(Boolean);
-
-      if (state.cvTemplate === "modern") {
-        const aside = makeEl("div", "cv-mod-aside");
-        aside.append(makeEl("h1", "", d.name || "Your Name", true));
-        if (d.headline) aside.append(makeEl("div", "cv-headline", d.headline, true));
-        if (d.contact) aside.append(makeEl("div", "cv-contact", d.contact, true));
-
-        if (eduLines.length) {
-          aside.append(makeEl("h2", "", labels.education, true));
-          eduLines.forEach((l) => aside.append(makeEl("p", "", l, true)));
-        }
-        if (skillList.length) {
-          aside.append(makeEl("h2", "", labels.skills, true));
-          const tagWrap = makeEl("div", "cv-skill-tags");
-          skillList.forEach((s) => tagWrap.append(makeEl("span", "cv-skill-tag", s, true)));
-          aside.append(tagWrap);
-        }
-        if (d.languages) {
-          aside.append(makeEl("h2", "", labels.languages, true));
-          aside.append(makeEl("p", "", d.languages, true));
-        }
-
-        const main = makeEl("div", "cv-mod-main");
-        if (d.summary) {
-          main.append(makeEl("h2", "", labels.summary, true));
-          main.append(makeEl("p", "", d.summary, true));
-        }
-        const expSec = buildListSection(labels.experience, expLines);
-        if (expSec) main.append(expSec);
-        const projSec = buildListSection(labels.projects, projLines);
-        if (projSec) main.append(projSec);
-
-        sheet.append(aside, main);
-        return;
-      }
-
-      // Classic Academic & Editorial Executive single-column A4
-      const head = makeEl("div", "cv-head");
-      const headLeft = document.createElement("div");
-      headLeft.append(makeEl("h1", "", d.name || "Your Name", true));
-      if (d.headline) headLeft.append(makeEl("div", "cv-headline", d.headline, true));
-      head.append(headLeft);
-      if (d.contact) head.append(makeEl("div", "cv-contact", d.contact, true));
-      sheet.append(head);
-
-      if (d.summary) {
-        sheet.append(makeEl("h2", "", labels.summary, true));
-        sheet.append(makeEl("p", "", d.summary, true));
-      }
-      if (eduLines.length) {
-        sheet.append(makeEl("h2", "", labels.education, true));
-        eduLines.forEach((l) => sheet.append(makeEl("p", "", l, true)));
-      }
-      if (skillList.length) {
-        sheet.append(makeEl("h2", "", labels.skills, true));
-        sheet.append(makeEl("p", "", skillList.join(", "), true));
-      }
-      const projSec = buildListSection(labels.projects, projLines);
-      if (projSec) sheet.append(projSec);
-      const expSec = buildListSection(labels.experience, expLines);
-      if (expSec) sheet.append(expSec);
-      if (d.languages) {
-        sheet.append(makeEl("h2", "", labels.languages, true));
-        sheet.append(makeEl("p", "", d.languages, true));
-      }
+      renderCvIntoSheet(sheet, readCvEditorData(), $("#cvMakerLangSelect")?.value || "auto");
+      requestAnimationFrame(() => fitA4Box("cvSheetPreview", "cvA4ScaleBox", "cvA4FitBadge"));
     }
 
     async function runCvMakerBuild(consentToAI) {
@@ -7691,8 +7944,10 @@
           loadDrawerPrep(jobId);
         }
       } catch (err) {
+        const stillExists = state.jobs.some((j) => j.id === jobId);
         const rollback = queue.rollback;
         queue.queued = null;
+        if (!stillExists) return;
         if (rollback) {
           state.jobs = state.jobs.map((job) => (job.id === jobId ? rollback : job));
           renderOverview();
@@ -7731,6 +7986,10 @@
       $$(".drawer-panel").forEach((panel) => {
         panel.classList.toggle("hidden", panel.id !== `drawerPanel-${tabName}`);
       });
+      if (tabName === "tailorcv" && state.drawerJobId) {
+        const job = state.jobs.find((j) => j.id === state.drawerJobId);
+        if (job) renderDrawerTailoredCv(job);
+      }
     }
 
     function syncDrawerHeader(job) {
@@ -7782,6 +8041,7 @@
 
       $("#letterTabDot").classList.toggle("hidden", !(job.cover_letter || "").trim());
       $("#cvScoreTabDot").classList.toggle("hidden", !(job.cv_score_json || "").trim());
+      $("#drawerCvTabDot").classList.toggle("hidden", !(job.tailored_cv_json || "").trim());
 
       // Update 5-step active stage stepper in place when possible for smooth transitions
       const stepper = $("#drawerStepper");
@@ -7881,6 +8141,8 @@
       updateOfferReader(job.description);
       updateWordCount();
       renderJobCvScore(job);
+      $("#drawerCvNotice").classList.add("hidden");
+      renderDrawerTailoredCv(job);
       setDrawerDirty(false);
       setDrawerTab(initialTab);
 
@@ -8777,7 +9039,43 @@
     $("#cvMakerBuildLocalBtn").addEventListener("click", () => runCvMakerBuild(false));
     $("#cvMakerTailorAiBtn").addEventListener("click", () => runCvMakerBuild(true));
     $("#cvMakerSaveBtn").addEventListener("click", saveCvMakerDraft);
-    $("#cvMakerPrintBtn").addEventListener("click", () => window.print());
+    $("#cvMakerPrintBtn").addEventListener("click", () => {
+      document.body.classList.remove("print-drawer-cv");
+      window.print();
+    });
+    $("#drawerPrintCvBtn").addEventListener("click", () => {
+      document.body.classList.add("print-drawer-cv");
+      window.print();
+      setTimeout(() => document.body.classList.remove("print-drawer-cv"), 400);
+    });
+    $("#drawerTailorCvAiBtn").addEventListener("click", () => runDrawerTailorCv(true));
+    $("#drawerTailorCvLocalBtn").addEventListener("click", () => runDrawerTailorCv(false));
+    $("#drawerCvLangSelect").addEventListener("change", () => {
+      const job = state.jobs.find((j) => j.id === state.drawerJobId);
+      if (job) renderDrawerTailoredCv(job);
+    });
+    $("#drawerOpenFullCvMakerBtn").addEventListener("click", () => {
+      const jobId = state.drawerJobId;
+      closeOverlay("jobDrawerOverlay");
+      state.cvMakerJobId = jobId ? String(jobId) : "";
+      setTab("cv_maker");
+    });
+
+    // Collapsible Sidebar + Live A4 ResizeObserver
+    $("#sidebarCollapseBtn").addEventListener("click", () => applySidebarCollapsed(true));
+    $("#sidebarReopenBtn").addEventListener("click", () => applySidebarCollapsed(false));
+    if (typeof ResizeObserver !== "undefined") {
+      const a4Observer = new ResizeObserver(() => {
+        fitA4Box("cvSheetPreview", "cvA4ScaleBox", "cvA4FitBadge");
+        fitA4Box("drawerCvSheetPreview", "drawerCvA4ScaleBox", "drawerCvFitBadge");
+      });
+      if ($("#cvA4ScaleBox")) a4Observer.observe($("#cvA4ScaleBox"));
+      if ($("#drawerCvA4ScaleBox")) a4Observer.observe($("#drawerCvA4ScaleBox"));
+    }
+    window.addEventListener("resize", () => {
+      fitA4Box("cvSheetPreview", "cvA4ScaleBox", "cvA4FitBadge");
+      fitA4Box("drawerCvSheetPreview", "drawerCvA4ScaleBox", "drawerCvFitBadge");
+    });
     $("#cvMakerCopyTextBtn").addEventListener("click", async () => {
       const d = readCvEditorData();
       const plain = [
@@ -8951,14 +9249,22 @@
     });
 
     $("#confirmDeleteJobBtn").addEventListener("click", async () => {
-      if (!state.drawerJobId) return;
+      const jobId = state.drawerJobId;
+      if (!jobId) return;
       const btn = $("#confirmDeleteJobBtn");
       btn.disabled = true;
+      state.patchQueues.delete(jobId);
       try {
-        await api(`/api/jobs/${state.drawerJobId}`, { method: "DELETE" });
+        await api(`/api/jobs/${jobId}`, { method: "DELETE" });
+        state.jobs = state.jobs.filter((j) => j.id !== jobId);
+        if (state.selectedToolJobId === jobId) state.selectedToolJobId = null;
+        if (String(state.cvMakerJobId) === String(jobId)) state.cvMakerJobId = "";
         closeOverlay("deleteJobOverlay");
         closeOverlay("jobDrawerOverlay");
-        await loadJobs();
+        renderOverview();
+        renderApplications();
+        syncToolWorkspaces();
+        if (state.activeTab === "cv_maker") syncCvMakerWorkspace();
         showToast("Application deleted.");
       } catch (err) {
         showToast(err.message, true);
@@ -9071,6 +9377,11 @@
         e.preventDefault();
         if ($("#commandOverlay").classList.contains("hidden")) openCommandPalette();
         else closeOverlay("commandOverlay");
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "b" && state.user) {
+        e.preventDefault();
+        applySidebarCollapsed(!state.sidebarCollapsed);
         return;
       }
       if (e.key === "Escape") {

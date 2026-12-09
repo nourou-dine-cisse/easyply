@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>EasyPly SaaS Launch Film</title>
+  <title>EasyPly SaaS Product Presentation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -60,14 +60,13 @@
       overflow: hidden;
     }
 
-    /* Typography helpers */
     .serif { font-family: var(--font-display); }
     .tabular { font-variant-numeric: tabular-nums; }
 
     /* Shared Top Editorial Headline on Light Scenes */
     .scene-title-bar {
       position: absolute;
-      top: 76px;
+      top: 66px;
       left: 110px;
       right: 110px;
       display: flex;
@@ -77,51 +76,120 @@
     }
     .scene-headline {
       font-family: var(--font-display);
-      font-size: 62px;
+      font-size: 58px;
       font-weight: 500;
       letter-spacing: -0.028em;
       line-height: 1.08;
       color: var(--ink);
       white-space: nowrap;
     }
-    .example-tag {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink-3);
-      padding: 6px 14px;
+    .scene-step-tag {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--spruce);
+      padding: 7px 15px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--spruce-line);
+      background: var(--spruce-tint);
+      letter-spacing: 0.02em;
     }
 
-    /* Brand mark */
+    /* Brand lockup */
     .brand-lockup {
       display: inline-flex;
       align-items: center;
       gap: 16px;
     }
     .brand-mark {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       border-radius: 15px 15px 15px 4px;
       background: #2A856B;
       color: #FFFFFF;
       display: grid;
       place-items: center;
       font-family: var(--font-display);
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 600;
       line-height: 1;
     }
     .brand-word {
-      font-size: 40px;
+      font-size: 42px;
       font-weight: 700;
       letter-spacing: -0.035em;
       color: #FFFFFF;
     }
 
+    /* Shared UI primitives */
+    .card-surface {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 22px 54px rgba(19, 35, 29, 0.08);
+      padding: 30px 32px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-kicker {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--spruce);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .action-btn-lg {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 54px;
+      padding: 0 26px;
+      border-radius: 12px;
+      background: var(--spruce);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 700;
+      width: fit-content;
+      box-shadow: 0 10px 24px rgba(27, 94, 75, 0.24);
+    }
+    .action-btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 54px;
+      padding: 0 22px;
+      border-radius: 12px;
+      background: var(--bg-inset);
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 17px;
+      font-weight: 700;
+      width: fit-content;
+    }
+    .pill-ochre { padding: 4px 12px; border-radius: 999px; background: var(--ochre-tint); color: var(--ochre); font-size: 14.5px; font-weight: 700; }
+    .pill-spruce { padding: 4px 12px; border-radius: 999px; background: var(--spruce-tint); color: var(--spruce); font-size: 14.5px; font-weight: 700; }
+    .pill-cobalt { padding: 4px 12px; border-radius: 999px; background: var(--cobalt-tint); color: var(--cobalt); font-size: 14.5px; font-weight: 700; }
+    .pill-crimson { padding: 4px 12px; border-radius: 999px; background: var(--crimson-tint); color: var(--crimson); font-size: 14.5px; font-weight: 700; }
+    .pill-neutral { padding: 4px 12px; border-radius: 999px; background: var(--bg-subtle); color: var(--ink-2); font-size: 14.5px; font-weight: 700; }
+
+    .mono {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex: none;
+    }
+
     /* ========================================
-       SCENE 1: PROBLEM HOOK (0.0s - 3.5s)
+       SCENE 1: PROBLEM HOOK (0.0s -> 3.5s)
        ======================================== */
     #s1 {
       background: var(--bg-studio);
@@ -137,7 +205,7 @@
     }
     .s1-chaos-card {
       position: absolute;
-      width: 440px;
+      width: 450px;
       padding: 22px 26px;
       border-radius: 16px;
       background: rgba(27, 49, 41, 0.92);
@@ -162,13 +230,13 @@
       font-weight: 600;
     }
     .s1-chaos-title {
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 600;
       color: #F2F5F3;
       margin-bottom: 6px;
     }
     .s1-chaos-sub {
-      font-size: 16px;
+      font-size: 15.5px;
       color: #8CA298;
     }
     .s1-center {
@@ -178,20 +246,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 26px;
       z-index: 5;
       padding: 0 120px;
       text-align: center;
     }
     .s1-lines {
       display: flex;
-      gap: 26px;
+      gap: 28px;
       align-items: baseline;
       flex-wrap: nowrap;
     }
     .s1-phrase {
       font-family: var(--font-display);
-      font-size: 88px;
+      font-size: 86px;
       font-weight: 500;
       letter-spacing: -0.03em;
       line-height: 1.05;
@@ -214,52 +282,30 @@
     }
 
     /* ========================================
-       SCENE 2: AI OFFER CAPTURE & SUMMARY (3.5s - 8.0s)
+       SCENE 2: OFFER CAPTURE & AI SUMMARY (3.5s -> 8.5s)
        ======================================== */
-    #s2 {
-      background: var(--bg-canvas);
-    }
-    .s2-workspace {
+    #s2 { background: var(--bg-canvas); }
+    .two-col-workspace {
       position: absolute;
-      top: 196px;
+      top: 168px;
       left: 110px;
       right: 110px;
-      bottom: 84px;
+      bottom: 62px;
       display: grid;
       grid-template-columns: 740px 1fr;
-      gap: 34px;
+      gap: 32px;
       align-items: stretch;
     }
-    .card-surface {
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border);
-      border-radius: 22px;
-      box-shadow: 0 22px 54px rgba(19, 35, 29, 0.08);
-      padding: 34px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
-    }
-    .card-kicker {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--spruce);
-      margin-bottom: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
     .url-box {
-      padding: 18px 20px;
+      padding: 16px 20px;
       border-radius: 12px;
       border: 1.5px solid var(--border-strong);
       background: var(--bg-inset);
-      font-size: 21px;
-      font-weight: 500;
+      font-size: 20px;
+      font-weight: 600;
       color: var(--ink);
-      margin-bottom: 18px;
-      min-height: 64px;
+      margin-bottom: 16px;
+      min-height: 60px;
       display: flex;
       align-items: center;
       overflow: hidden;
@@ -271,88 +317,104 @@
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg-inset);
-      font-size: 17px;
-      line-height: 1.6;
-      color: var(--ink-3);
-      margin-bottom: 22px;
+      font-size: 16.5px;
+      line-height: 1.58;
+      color: var(--ink-2);
+      margin-bottom: 20px;
       overflow: hidden;
     }
-    .action-btn-lg {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      height: 58px;
-      padding: 0 28px;
-      border-radius: 12px;
-      background: var(--spruce);
-      color: #FFFFFF;
-      font-size: 20px;
-      font-weight: 700;
-      width: fit-content;
-      box-shadow: 0 10px 24px rgba(27, 94, 75, 0.24);
-    }
-    .s2-dots-pill {
+    .loading-dots-pill {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       padding: 10px 20px;
       border-radius: 999px;
       background: var(--spruce-tint);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       width: fit-content;
     }
-    .s2-dot {
+    .load-dot {
       width: 11px;
       height: 11px;
       border-radius: 50%;
       background: var(--spruce);
     }
-    .extracted-grid {
+    .skel-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+    .skel-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-bottom: 20px;
+    }
+    .skel-box { height: 74px; border-radius: 12px; background: #EEF2EE; }
+    .skel-summary {
+      flex: 1;
+      border-radius: 14px;
+      background: #EFF5F2;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .skel-line { height: 18px; border-radius: 8px; background: #DCE8E2; }
+    .res-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 16px;
+    }
+    .extracted-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
     .ex-field {
-      padding: 14px 18px;
+      padding: 14px 16px;
       border-radius: 12px;
       border: 1.5px solid var(--border);
       background: var(--bg-inset);
     }
     .ex-label {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--ink-3);
       margin-bottom: 4px;
     }
     .ex-val {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       color: var(--ink);
     }
     .summary-box {
       flex: 1;
-      padding: 20px 24px;
+      padding: 20px 22px;
       border-radius: 14px;
       border: 1.5px solid var(--spruce-line);
       background: #F4FAF7;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
     .summary-heading {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--spruce);
     }
     .summary-bullet {
-      font-size: 18.5px;
-      line-height: 1.48;
+      font-size: 17.5px;
+      line-height: 1.46;
       color: var(--ink);
       display: flex;
       align-items: flex-start;
-      gap: 12px;
+      gap: 11px;
     }
     .summary-bullet::before {
       content: "";
@@ -360,50 +422,14 @@
       height: 7px;
       border-radius: 50%;
       background: var(--spruce);
-      margin-top: 10px;
+      margin-top: 9px;
       flex: none;
     }
-    .s2-skel-wrap {
-      display: none;
-      flex-direction: column;
-      gap: 16px;
-      flex: 1;
-    }
-    .s2-skel-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-    .s2-skel-box {
-      height: 76px;
-      border-radius: 12px;
-      background: #EEF2EE;
-    }
-    .s2-skel-summary {
-      flex: 1;
-      border-radius: 14px;
-      background: #EFF5F2;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .s2-skel-line {
-      height: 18px;
-      border-radius: 8px;
-      background: #DCE8E2;
-    }
-    .s2-res-wrap {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      gap: 18px;
-    }
-    .s2-kw-bar {
+    .kw-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 18px;
+      padding: 13px 16px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-inset);
@@ -411,37 +437,574 @@
       font-weight: 600;
       color: var(--ink-2);
     }
-    .s2-kw-chips {
+    .kw-chips {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* ========================================
-       SCENE 3: PIPELINE BOARD & LEDGER (8.0s - 13.0s)
+       SCENE 3: CV UPLOAD & AUTO-FILL PROFILE (8.5s -> 13.5s)
        ======================================== */
-    #s3 {
-      background: var(--bg-canvas);
+    #s3 { background: var(--bg-canvas); }
+    .cv-drop-card {
+      padding: 24px;
+      border-radius: 16px;
+      border: 2px dashed var(--spruce-line);
+      background: #F4FAF7;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
     }
-    .s3-wrap {
-      position: absolute;
-      top: 186px;
-      left: 110px;
-      right: 110px;
-      bottom: 72px;
+    .cv-file-icon {
+      width: 60px;
+      height: 72px;
+      border-radius: 12px;
+      background: var(--spruce);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      flex: none;
+    }
+    .profile-sec-card {
+      padding: 15px 18px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-inset);
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 7px;
+    }
+    .profile-sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--spruce);
+    }
+    .profile-sec-text {
+      font-size: 16.5px;
+      line-height: 1.44;
+      color: var(--ink);
+    }
+
+    /* ========================================
+       SCENE 4: CREATE & ADAPT A4 CVS (13.5s -> 19.5s)
+       ======================================== */
+    #s4 { background: var(--bg-canvas); }
+    .s4-cv-workspace {
+      position: absolute;
+      top: 168px;
+      left: 110px;
+      right: 110px;
+      bottom: 58px;
+      display: grid;
+      grid-template-columns: 760px 1fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 6px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .mode-opt {
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .mode-opt.active {
+      background: var(--bg-surface);
+      color: var(--spruce);
+      box-shadow: 0 4px 12px rgba(19, 35, 29, 0.08);
+    }
+    .target-job-box {
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--spruce-line);
+      background: #F4FAF7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .tpl-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tpl-pill {
+      padding: 12px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--ink-2);
+      font-size: 14.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .tpl-pill.active {
+      background: var(--spruce);
+      border-color: var(--spruce);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px rgba(27, 94, 75, 0.22);
+    }
+    .adapt-diff-box {
+      flex: 1;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-inset);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 18px;
+    }
+    .adapt-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15.5px;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .adapt-check {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--spruce-tint);
+      color: var(--spruce);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex: none;
+      margin-top: 1px;
+    }
+    .a4-desk {
+      flex: 1;
+      background: #E8ECE7;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Exact 1 : 1.414 A4 paper ratio (514 x 727 px) */
+    .a4-paper {
+      width: 514px;
+      height: 727px;
+      background: #FFFFFF;
+      border: 1px solid #C8D3CD;
+      border-radius: 4px;
+      box-shadow: 0 22px 48px rgba(19, 35, 29, 0.16);
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      position: relative;
+      overflow: hidden;
+    }
+    .a4-paper.tpl-classic {
+      border-top: 4px solid #131B18;
+    }
+    .a4-paper.tpl-editorial {
+      border-top: 7px solid var(--spruce);
+    }
+    .a4-paper.tpl-modern {
+      padding: 0;
+      border-top: none;
+    }
+    .a4-single-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+    .a4-two-col {
+      display: none;
+      grid-template-columns: 166px 1fr;
+      height: 100%;
+    }
+    .a4-paper.tpl-modern .a4-single-col { display: none; }
+    .a4-paper.tpl-modern .a4-two-col { display: grid; }
+    .a4-modern-rail {
+      background: #13231D;
+      color: #E7EEEA;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .a4-modern-main {
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .a4-head {
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid #DCE2DD;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .a4-paper.tpl-classic .a4-head {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 3px;
+      border-bottom: 2px solid #131B18;
+    }
+    .a4-name {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 600;
+      color: #131B18;
+      line-height: 1.1;
+    }
+    .a4-role {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--spruce);
+      margin-top: 2px;
+    }
+    .a4-contact {
+      font-size: 10.5px;
+      color: #55655E;
+      text-align: right;
+      line-height: 1.35;
+      flex: none;
+    }
+    .a4-paper.tpl-classic .a4-contact {
+      text-align: center;
+    }
+    .a4-sec-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--spruce);
+      padding-bottom: 3px;
+      border-bottom: 1px solid #E2E8E4;
+      margin-bottom: 5px;
+    }
+    .a4-paper.tpl-classic .a4-sec-title {
+      color: #131B18;
+      border-bottom-color: #131B18;
+    }
+    .a4-body-text {
+      font-size: 11.5px;
+      line-height: 1.46;
+      color: #202C27;
+    }
+    .a4-item-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #131B18;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .a4-item-sub {
+      font-size: 10.8px;
+      color: #5B6B64;
+      font-weight: 600;
+    }
+    .a4-bullet {
+      font-size: 11.2px;
+      line-height: 1.42;
+      color: #25322D;
+      padding-left: 11px;
+      position: relative;
+      margin-top: 3px;
+    }
+    .a4-bullet::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--spruce);
+    }
+    .a4-skill-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .a4-skill-tag {
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #EDF3F0;
+      color: #1A3A2F;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .a4-highlight-ring {
+      position: absolute;
+      inset: 0;
+      border: 3px solid var(--spruce);
+      border-radius: 4px;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .a4-rail-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #75C7A7;
+      margin-bottom: 4px;
+    }
+    .a4-rail-text {
+      font-size: 10.8px;
+      line-height: 1.45;
+      color: #D2DFD9;
+    }
+    .a4-rail-tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(117, 199, 167, 0.16);
+      color: #A7E3CA;
+      font-size: 10px;
+      font-weight: 700;
+      margin: 2px 3px 2px 0;
+    }
+
+    /* ========================================
+       SCENE 5: ATS CV MATCH + COVER LETTER STUDIO (19.5s -> 25.0s)
+       ======================================== */
+    #s5 { background: var(--bg-canvas); }
+    .s5-backdrop-ui {
+      position: absolute;
+      top: 162px;
+      left: 110px;
+      bottom: 56px;
+      width: 620px;
+      display: flex;
+      flex-direction: column;
+      z-index: 12;
+    }
+    .s5-cv-card {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(19, 35, 29, 0.08);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .s5-score-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+    }
+    .s5-score-ring {
+      width: 98px;
+      height: 98px;
+      border-radius: 50%;
+      border: 6px solid var(--spruce);
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 38px;
+      font-weight: 600;
+      color: var(--ink);
+      flex: none;
+    }
+    .s5-kw-block {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .s5-kw-label { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+    .s5-kw-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .s5-tip-list { display: flex; flex-direction: column; gap: 9px; margin-top: auto; }
+    .s5-tip-item {
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #F4FAF7;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--ink);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .s5-tip-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--spruce);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin-top: 1px;
+    }
+    .s5-drawer {
+      position: absolute;
+      top: 162px;
+      right: 110px;
+      width: 1046px;
+      bottom: 56px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      box-shadow: -20px 20px 70px rgba(19, 35, 29, 0.14);
+      padding: 22px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      z-index: 15;
+      overflow: hidden;
+    }
+    .drawer-tab-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .drawer-tab-pill {
+      flex: 1;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .drawer-tab-pill.done {
+      background: var(--spruce-tint);
+      color: var(--spruce);
+    }
+    .drawer-tab-pill.active {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(19, 35, 29, 0.08);
+    }
+    .s5-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border);
+      flex: none;
+    }
+    .s5-skills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .s5-extra-bar {
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--ink-2);
+    }
+    .s5-letter-paper {
+      flex: 1;
+      min-height: 0;
+      padding: 20px 26px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border-strong);
+      background: #FCFDFB;
+      font-family: var(--font-display);
+      font-size: 20.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      white-space: pre-wrap;
+      position: relative;
+      overflow: hidden;
+    }
+    .s5-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      flex: none;
+    }
+
+    /* ========================================
+       SCENE 6: 5-STAGE VISUAL PIPELINE & BOARD (25.0s -> 30.5s)
+       ======================================== */
+    #s6 { background: var(--bg-canvas); }
+    .s6-wrap {
+      position: absolute;
+      top: 168px;
+      left: 110px;
+      right: 110px;
+      bottom: 62px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
     }
     .ledger-strip {
       background: var(--bg-surface);
       border: 1.5px solid var(--border);
       border-radius: 20px;
-      padding: 22px 28px;
+      padding: 18px 24px;
       box-shadow: 0 14px 36px rgba(19, 35, 29, 0.06);
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
     .ledger-top {
       display: flex;
@@ -459,91 +1022,6 @@
       overflow: hidden;
     }
     .ledger-seg { height: 100%; }
-    .ledger-nums {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 16px;
-    }
-    .ledger-cell {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      font-size: 18px;
-      color: var(--ink-2);
-      font-weight: 600;
-    }
-    .ledger-cell strong {
-      font-family: var(--font-display);
-      font-size: 34px;
-      font-weight: 500;
-      color: var(--ink);
-    }
-    .dot-sm {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .board-lanes {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-      position: relative;
-    }
-    .s2-tpl-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .s2-tpl-pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--bg-inset);
-      color: var(--ink-2);
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .s2-tpl-pill.active {
-      background: var(--spruce);
-      border-color: var(--spruce);
-      color: #FFFFFF;
-    }
-    .s2-a4-sheet {
-      flex: 1;
-      border-radius: 12px;
-      border: 1.5px solid #C8D4CE;
-      border-top: 6px solid var(--spruce);
-      background: #FFFFFF;
-      padding: 20px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 10px 28px rgba(19, 35, 29, 0.08);
-    }
-    .s2-a4-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-    .s2-a4-sec {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--spruce);
-      margin-bottom: 3px;
-    }
-    .s2-a4-line {
-      font-size: 15.5px;
-      line-height: 1.42;
-      color: var(--ink);
-    }
-
     .funnel-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -561,7 +1039,7 @@
       gap: 3px;
     }
     .funnel-step-box:not(:last-child)::after {
-      content: "→";
+      content: "\2192";
       position: absolute;
       right: -15px;
       top: 50%;
@@ -589,14 +1067,15 @@
       color: var(--ink);
       line-height: 1;
     }
-    .funnel-step-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .funnel-step-sub {
-      font-size: 13px;
-      color: var(--ink-3);
+    .funnel-step-title { font-size: 16px; font-weight: 700; color: var(--ink); }
+    .funnel-step-sub { font-size: 13px; color: var(--ink-3); }
+    .dot-sm { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .board-lanes {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      position: relative;
     }
     .lane {
       background: var(--bg-subtle);
@@ -640,21 +1119,7 @@
       gap: 12px;
       box-shadow: 0 6px 18px rgba(19, 35, 29, 0.05);
     }
-    .k-card-top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .mono {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      font-weight: 700;
-      flex: none;
-    }
+    .k-card-top { display: flex; align-items: center; gap: 12px; }
     .k-card-title { font-size: 19px; font-weight: 700; color: var(--ink); }
     .k-card-sub { font-size: 15.5px; color: var(--ink-2); margin-top: 2px; }
     .k-card-foot {
@@ -666,11 +1131,6 @@
       font-size: 14.5px;
       font-weight: 600;
     }
-    .pill-ochre { padding: 4px 11px; border-radius: 999px; background: var(--ochre-tint); color: var(--ochre); }
-    .pill-spruce { padding: 4px 11px; border-radius: 999px; background: var(--spruce-tint); color: var(--spruce); }
-    .pill-cobalt { padding: 4px 11px; border-radius: 999px; background: var(--cobalt-tint); color: var(--cobalt); }
-    .pill-crimson { padding: 4px 11px; border-radius: 999px; background: var(--crimson-tint); color: var(--crimson); }
-
     #dragCard {
       position: absolute;
       width: 374px;
@@ -678,10 +1138,10 @@
       box-shadow: 0 26px 56px rgba(19, 35, 29, 0.22);
       border-color: var(--spruce);
     }
-    #s3Toast {
+    #s6Toast {
       position: absolute;
       right: 110px;
-      bottom: 46px;
+      bottom: 42px;
       padding: 15px 26px;
       border-radius: 12px;
       background: var(--bg-studio);
@@ -693,269 +1153,70 @@
     }
 
     /* ========================================
-       SCENE 4: COVER LETTER STUDIO DRAWER (13.0s - 18.0s)
+       SCENE 7: COLLAPSIBLE SIDEBAR, FOLLOW-UPS, INTERVIEW PREP & DARK MODE (30.5s -> 34.5s)
        ======================================== */
-    #s4 {
-      background: var(--bg-canvas);
-    }
-    .s4-backdrop-ui {
-      position: absolute;
-      top: 160px;
-      left: 110px;
-      bottom: 56px;
-      width: 630px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      z-index: 12;
-    }
-    .s4-cv-card {
-      flex: 1;
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border);
-      border-radius: 24px;
-      box-shadow: 0 20px 50px rgba(19, 35, 29, 0.08);
-      padding: 26px 28px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .s4-score-hero {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 18px;
-      border-radius: 16px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border);
-    }
-    .s4-score-ring {
-      width: 102px;
-      height: 102px;
-      border-radius: 50%;
-      border: 6px solid var(--spruce);
-      background: #FFFFFF;
-      display: grid;
-      place-items: center;
-      font-family: var(--font-display);
-      font-size: 38px;
-      font-weight: 600;
-      color: var(--ink);
-      flex: none;
-    }
-    .s4-kw-block {
-      padding: 15px 18px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--bg-inset);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .s4-kw-label {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink-2);
-    }
-    .s4-kw-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .s4-tip-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: auto;
-    }
-    .s4-tip-item {
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #F4FAF7;
-      font-size: 15.5px;
-      line-height: 1.42;
-      color: var(--ink);
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-    }
-    .s4-tip-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--spruce);
-      color: #FFFFFF;
-      font-size: 13px;
-      font-weight: 700;
-      display: grid;
-      place-items: center;
-      flex: none;
-      margin-top: 1px;
-    }
-    .s4-drawer {
-      position: absolute;
-      top: 160px;
-      right: 110px;
-      width: 1040px;
-      bottom: 56px;
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border);
-      border-radius: 24px;
-      box-shadow: -20px 20px 70px rgba(19, 35, 29, 0.14);
-      padding: 24px 32px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      z-index: 15;
-      overflow: hidden;
-    }
-    .s4-extra-bar {
-      padding: 11px 16px;
-      border-radius: 12px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-size: 15px;
-      color: var(--ink-2);
-    }
-    .s4-drawer-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      border-bottom: 1.5px solid var(--border);
-      flex: none;
-    }
-    .s4-stepper {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
-    .s4-step {
-      padding: 10px 8px;
-      border-radius: 9px;
-      text-align: center;
-      font-size: 15px;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: var(--bg-inset);
-      color: var(--ink-3);
-    }
-    .s4-step.passed { background: var(--spruce-tint); border-color: var(--spruce-line); color: var(--spruce); }
-    .s4-step.current { background: var(--spruce); border-color: var(--spruce); color: #FFFFFF; }
-    .s4-skills {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 18px;
-      border-radius: 12px;
-      background: var(--bg-inset);
-      border: 1px solid var(--border);
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
-    .s4-chip {
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: var(--spruce-tint);
-      color: var(--spruce);
-      font-size: 15.5px;
-      font-weight: 700;
-    }
-    .s4-letter-paper {
-      flex: 1;
-      min-height: 0;
-      padding: 22px 28px;
-      border-radius: 16px;
-      border: 1.5px solid var(--border-strong);
-      background: #FCFDFB;
-      font-family: var(--font-display);
-      font-size: 21px;
-      line-height: 1.52;
-      color: var(--ink);
-      white-space: pre-wrap;
-      position: relative;
-      overflow: hidden;
-    }
-    .s4-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink-3);
-      flex: none;
-    }
-
-    /* ========================================
-       SCENE 5: FOLLOW-UPS + LIGHT/DARK SWEEP (18.0s - 21.0s)
-       ======================================== */
-    #s5 {
-      background: var(--bg-canvas);
-    }
-    .s5-layer {
+    #s7 { background: var(--bg-canvas); }
+    .s7-layer {
       position: absolute;
       inset: 0;
       z-index: 1;
       isolation: isolate;
     }
-    .s5-dark {
+    .s7-dark {
       background: #101714;
       color: #E7EEEA;
       z-index: 10;
     }
-    .s5-dark .scene-headline { color: #E7EEEA; }
-    .s5-dark .example-tag { background: #17201C; border-color: #2E3C34; color: #91A198; }
-    .s5-panel-foot {
-      margin-top: auto;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink-3);
-    }
-    .s5-dark .s5-panel-foot {
-      border-top-color: #2E3C34;
-      color: #91A198;
-    }
-    .s5-progress-track {
-      height: 10px;
-      border-radius: 999px;
-      background: var(--bg-subtle);
-      overflow: hidden;
-    }
-    .s5-dark .s5-progress-track {
-      background: #23302A;
-    }
-    .s5-progress-fill {
-      height: 100%;
-      width: 75%;
-      border-radius: 999px;
-      background: var(--spruce);
-    }
-    .s5-dark .s5-progress-fill {
-      background: #75C7A7;
-    }
-    .s5-grid {
+    .s7-dark .scene-headline { color: #E7EEEA; }
+    .s7-dark .scene-step-tag { background: #1D382E; border-color: #2E4E42; color: #75C7A7; }
+    .s7-grid {
       position: absolute;
-      top: 196px;
+      top: 168px;
       left: 110px;
       right: 110px;
-      bottom: 84px;
+      bottom: 62px;
       display: grid;
-      grid-template-columns: 310px 1.15fr 1fr;
+      grid-template-columns: 320px 1.15fr 1fr;
       gap: 24px;
     }
-    .s5-nav-item {
-      padding: 13px 16px;
+    .s7-panel {
+      border-radius: 22px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(19, 35, 29, 0.08);
+    }
+    .s7-dark .s7-panel {
+      background: #17201C;
+      border-color: #2E3C34;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .s7-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .s7-panel h3 { font-size: 25px; font-weight: 700; color: var(--ink); }
+    .s7-dark .s7-panel h3 { color: #E7EEEA; }
+    .s7-collapse-chip {
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-inset);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .s7-dark .s7-collapse-chip {
+      background: #1B2520;
+      border-color: #2E3C34;
+      color: #9EB0A7;
+    }
+    .s7-nav-item {
+      padding: 12px 16px;
       border-radius: 12px;
       font-size: 17px;
       font-weight: 600;
@@ -964,54 +1225,48 @@
       align-items: center;
       justify-content: space-between;
     }
-    .s5-nav-item.active {
-      background: var(--spruce-tint);
-      color: var(--spruce);
-    }
-    .s5-dark .s5-nav-item { color: #A6B8B0; }
-    .s5-dark .s5-nav-item.active { background: #1D382E; color: #75C7A7; }
-    .s5-panel {
-      border-radius: 22px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-surface);
-      padding: 30px;
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-      box-shadow: 0 20px 50px rgba(19, 35, 29, 0.08);
-    }
-    .s5-dark .s5-panel {
-      background: #17201C;
-      border-color: #2E3C34;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-    .s5-panel h3 {
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .s5-dark .s5-panel h3 { color: #E7EEEA; }
-    .s5-row {
+    .s7-nav-item.active { background: var(--spruce-tint); color: var(--spruce); }
+    .s7-dark .s7-nav-item { color: #A6B8B0; }
+    .s7-dark .s7-nav-item.active { background: #1D382E; color: #75C7A7; }
+    .s7-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 20px;
+      padding: 17px 19px;
       border-radius: 14px;
       border: 1.5px solid var(--border);
       background: var(--bg-inset);
     }
-    .s5-dark .s5-row {
-      background: #1B2520;
-      border-color: #2E3C34;
+    .s7-dark .s7-row { background: #1B2520; border-color: #2E3C34; }
+    .s7-row strong { display: block; font-size: 19px; color: var(--ink); }
+    .s7-row span { display: block; font-size: 15.5px; color: var(--ink-3); margin-top: 3px; }
+    .s7-dark .s7-row strong { color: #E7EEEA; }
+    .s7-dark .s7-row span { color: #91A198; }
+    .s7-dark .pill-crimson { background: #3A2222; color: #F08B8B; }
+    .s7-dark .pill-ochre { background: #3A2D1B; color: #E6B86F; }
+    .s7-dark .pill-spruce { background: #1D382E; color: #75C7A7; }
+    .s7-panel-foot {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink-3);
     }
-    .s5-row strong { display: block; font-size: 20px; color: var(--ink); }
-    .s5-row span { display: block; font-size: 16px; color: var(--ink-3); margin-top: 3px; }
-    .s5-dark .s5-row strong { color: #E7EEEA; }
-    .s5-dark .s5-row span { color: #91A198; }
-    .s5-dark .pill-crimson { background: #3A2222; color: #F08B8B; }
-    .s5-dark .pill-ochre { background: #3A2D1B; color: #E6B86F; }
-    .s5-dark .pill-spruce { background: #1D382E; color: #75C7A7; }
-    .s5-divider-line {
+    .s7-dark .s7-panel-foot { border-top-color: #2E3C34; color: #91A198; }
+    .s7-progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .s7-dark .s7-progress-track { background: #23302A; }
+    .s7-progress-fill { height: 100%; width: 75%; border-radius: 999px; background: var(--spruce); }
+    .s7-dark .s7-progress-fill { background: #75C7A7; }
+    .s7-divider-line {
       position: absolute;
       top: 0;
       bottom: 0;
@@ -1022,51 +1277,69 @@
     }
 
     /* ========================================
-       SCENE 6: BRAND CLOSE & CTA (21.0s - 24.0s)
+       SCENE 8: BRAND CLOSE & CTA (34.5s -> 38.0s)
        ======================================== */
-    #s6 {
+    #s8 {
       background: var(--bg-studio);
       color: #FFFFFF;
     }
-    .s6-center {
+    .s8-center {
       position: absolute;
       inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 26px;
       text-align: center;
-      padding: 0 140px;
+      padding: 0 130px;
     }
-    .s6-tagline {
+    .s8-tagline {
       font-family: var(--font-display);
-      font-size: 64px;
+      font-size: 66px;
       font-weight: 500;
       line-height: 1.12;
       letter-spacing: -0.028em;
       color: #FFFFFF;
-      max-width: 1120px;
+      max-width: 1220px;
     }
-    .s6-cta {
+    .s8-pillars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      max-width: 1260px;
+    }
+    .s8-pillar-pill {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(117, 199, 167, 0.12);
+      border: 1px solid rgba(117, 199, 167, 0.32);
+      color: #CFECE0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .s8-cta {
       display: inline-flex;
       align-items: center;
       gap: 12px;
-      padding: 18px 38px;
+      padding: 18px 40px;
       border-radius: 999px;
       background: #2A856B;
       color: #FFFFFF;
       font-size: 24px;
       font-weight: 700;
       box-shadow: 0 18px 44px rgba(42, 133, 107, 0.36);
+      margin-top: 4px;
     }
-    .s6-foot {
-      font-size: 22px;
+    .s8-foot {
+      font-size: 21px;
       color: #B9C9C2;
       font-weight: 500;
     }
 
-    /* Shared crisp macOS-style vector cursor */
+    /* Crisp macOS-style vector cursor */
     #cursor {
       position: absolute;
       width: 34px;
@@ -1081,134 +1354,452 @@
 <body>
   <div id="stage">
 
-    <!-- SCENE 1: PROBLEM HOOK -->
+    <!-- SCENE 1: PROBLEM HOOK (0.0s -> 3.5s) -->
     <section id="s1" class="scene">
       <div class="s1-grid-bg" id="s1Grid"></div>
-      <div class="s1-chaos-card" id="chaos1" style="left:110px; top:120px;">
+      <div class="s1-chaos-card" id="chaos1" style="left:110px; top:118px;">
         <div class="s1-chaos-top"><span>Tab 27</span><span class="s1-err-pill">404 Listing Closed</span></div>
         <div class="s1-chaos-title">ML Research Intern</div>
-        <div class="s1-chaos-sub">Original job requirements disappeared before the interview.</div>
+        <div class="s1-chaos-sub">Original job requirements vanished before the interview.</div>
       </div>
-      <div class="s1-chaos-card" id="chaos2" style="right:110px; top:140px;">
-        <div class="s1-chaos-top"><span>Spreadsheet_final_v4.xlsx</span><span class="s1-err-pill">Overdue 9 days</span></div>
+      <div class="s1-chaos-card" id="chaos2" style="right:110px; top:136px;">
+        <div class="s1-chaos-top"><span>CV_final_v9.docx</span><span class="s1-err-pill">Generic CV</span></div>
+        <div class="s1-chaos-title">Same resume sent to 24 roles</div>
+        <div class="s1-chaos-sub">Hours wasted reformatting layouts and guessing keywords.</div>
+      </div>
+      <div class="s1-chaos-card" id="chaos3" style="left:655px; bottom:100px;">
+        <div class="s1-chaos-top"><span>Applications_final.xlsx</span><span class="s1-err-pill">Overdue 9 days</span></div>
         <div class="s1-chaos-title">Follow-up missed</div>
-        <div class="s1-chaos-sub">No reminder set after sending your application.</div>
-      </div>
-      <div class="s1-chaos-card" id="chaos3" style="left:660px; bottom:105px;">
-        <div class="s1-chaos-top"><span>Cover_letter_generic.docx</span><span class="s1-err-pill">Generic copy</span></div>
-        <div class="s1-chaos-title">Same letter sent to 18 roles</div>
-        <div class="s1-chaos-sub">Hours spent rewriting from scratch every evening.</div>
+        <div class="s1-chaos-sub">No reminder set and no tailored letter linked to the role.</div>
       </div>
 
       <div class="s1-center" id="s1Center">
         <div class="s1-lines">
           <span class="s1-phrase" id="p1">40 tabs.</span>
-          <span class="s1-phrase" id="p2">Dead links.</span>
-          <span class="s1-phrase accent" id="p3">Generic letters.</span>
+          <span class="s1-phrase" id="p2">Generic CVs.</span>
+          <span class="s1-phrase accent" id="p3">Lost follow-ups.</span>
         </div>
-        <p class="s1-sub" id="s1Sub">Internships and jobs deserve a real workspace.</p>
+        <p class="s1-sub" id="s1Sub">Your internship and job search deserves one focused workspace.</p>
       </div>
       <div id="s1Wipe"></div>
     </section>
 
-    <!-- SCENE 2: CV UPLOAD & CV MAKER CLASSIC TEMPLATES -->
+    <!-- SCENE 2: QUICK OFFER CAPTURE & AI SUMMARY (3.5s -> 8.5s) -->
     <section id="s2" class="scene">
       <div class="scene-title-bar" id="s2Head">
-        <h1 class="scene-headline">Upload your CV once. Build tailored A4 resumes.</h1>
-        <span class="example-tag">Example data</span>
+        <h1 class="scene-headline">Save any job offer before it disappears.</h1>
+        <span class="scene-step-tag">01 / Quick Capture &amp; AI Summary</span>
       </div>
-      <div class="s2-workspace" id="s2Workspace">
+      <div class="two-col-workspace" id="s2Workspace">
         <div class="card-surface" id="s2Left">
-          <div class="card-kicker"><span>CV import studio</span><span style="color:var(--ink-3);font-weight:600;">PDF or text</span></div>
+          <div class="card-kicker"><span>Paste link or job text</span><span style="color:var(--ink-3);font-weight:600;">Copy-paste fallback built in</span></div>
           <div class="url-box" id="s2UrlText"></div>
           <div class="raw-posting">
-            Education: ENSIIE Engineering School, M2 Data Science (2026)<br><br>
-            Skills: Python, SQL, FastAPI, Docker, Machine Learning, React<br><br>
+            Nova Labs (Paris, Hybrid) is hiring a Data Science Intern for 6 months.<br><br>
+            You will build automated LLM evaluation pipelines in Python and SQL, monitor latency regressions across FastAPI services, and partner with ML engineers on benchmark datasets.<br><br>
+            Requirements: M2 Data Science or Engineering student, strong Python and SQL, experience with Machine Learning evaluation or analytics dashboards. French or English working environment.
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="action-btn-lg" id="s2ExtractBtn">Extract with AI</div>
+            <span class="pill-neutral">Keeps original FR / EN language</span>
+          </div>
+        </div>
+
+        <div class="card-surface" id="s2Right">
+          <div class="card-kicker"><span>Structured offer &amp; AI Summary</span><span id="s2SourcePill" class="pill-spruce">Saved permanently</span></div>
+          <div class="loading-dots-pill" id="s2LoadingPill">
+            <span class="load-dot" id="ld1"></span>
+            <span class="load-dot" id="ld2"></span>
+            <span class="load-dot" id="ld3"></span>
+            <span style="font-size:15px;font-weight:700;color:var(--spruce);margin-left:6px;">Extracting fields &amp; summarizing offer</span>
+          </div>
+          <div class="skel-wrap" id="s2Skeleton">
+            <div class="skel-grid">
+              <div class="skel-box"></div>
+              <div class="skel-box"></div>
+              <div class="skel-box"></div>
+              <div class="skel-box"></div>
+            </div>
+            <div class="skel-summary">
+              <div class="skel-line" style="width:36%;"></div>
+              <div class="skel-line" style="width:92%;"></div>
+              <div class="skel-line" style="width:84%;"></div>
+              <div class="skel-line" style="width:76%;"></div>
+            </div>
+          </div>
+          <div id="s2ResultContent" class="res-wrap">
+            <div class="extracted-grid">
+              <div class="ex-field" id="ex1"><div class="ex-label">Role</div><div class="ex-val">Data Science Intern</div></div>
+              <div class="ex-field" id="ex2"><div class="ex-label">Company</div><div class="ex-val">Nova Labs</div></div>
+              <div class="ex-field" id="ex3"><div class="ex-label">Location &amp; Mode</div><div class="ex-val">Paris, Hybrid</div></div>
+              <div class="ex-field" id="ex4"><div class="ex-label">Contract</div><div class="ex-val">6-month Internship</div></div>
+            </div>
+            <div class="summary-box">
+              <div class="summary-heading">AI Offer Summary</div>
+              <div class="summary-bullet" id="sb1">Build automated LLM evaluation pipelines using Python and SQL.</div>
+              <div class="summary-bullet" id="sb2">Monitor production latency regressions across FastAPI services.</div>
+              <div class="summary-bullet" id="sb3">Collaborate with ML engineers on benchmark metrics and dashboards.</div>
+            </div>
+            <div class="kw-bar" id="s2KwBar">
+              <div class="kw-chips">
+                <span>Detected skills:</span>
+                <span class="pill-spruce">Python</span>
+                <span class="pill-spruce">SQL</span>
+                <span class="pill-spruce">FastAPI</span>
+                <span class="pill-spruce">LLM Eval</span>
+              </div>
+              <span style="color:var(--spruce);font-weight:700;">Ready in 1 click</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: CV UPLOAD & AUTO-FILL PROFILE (8.5s -> 13.5s) -->
+    <section id="s3" class="scene">
+      <div class="scene-title-bar" id="s3Head">
+        <h1 class="scene-headline">Upload your CV once. Auto-fill your profile.</h1>
+        <span class="scene-step-tag">02 / Profile &amp; CV Auto-Fill</span>
+      </div>
+      <div class="two-col-workspace" id="s3Workspace">
+        <div class="card-surface" id="s3Left">
+          <div class="card-kicker"><span>Guided CV import</span><span style="color:var(--ink-3);font-weight:600;">PDF or text</span></div>
+          <div class="cv-drop-card" id="s3DropCard">
+            <div class="cv-file-icon">PDF</div>
+            <div>
+              <div style="font-size:21px;font-weight:700;color:var(--ink);" id="s3FileName">camille_laurent_cv.pdf</div>
+              <div style="font-size:15.5px;color:var(--ink-2);margin-top:4px;">148 KB | Parsed into education, skills, projects, and experience</div>
+            </div>
+          </div>
+          <div class="raw-posting">
+            Education: ENSIIE Engineering School, M2 Data Science (2024 to 2026)<br><br>
+            Technical Skills: Python, SQL, FastAPI, Docker, Machine Learning, React<br><br>
             Projects:<br>
             - Built a real-time LLM evaluation benchmark pipeline in Python and SQL<br>
             - Created an analytics dashboard tracking latency across production models<br><br>
             Experience: Data Analytics Intern at Kestrel Health, automated weekly KPIs
           </div>
-          <div class="action-btn-lg" id="s2ExtractBtn">Extract &amp; build CV</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div class="action-btn-lg" id="s3ImportBtn">Extract profile with AI</div>
+            <span class="pill-spruce">Name anonymized before AI</span>
+          </div>
         </div>
 
-        <div class="card-surface" id="s2Right">
-          <div class="card-kicker"><span>CV Maker &amp; Classic Templates</span><span id="s2SourcePill" class="pill-spruce">Export PDF / Print</span></div>
-          <div class="s2-dots-pill" id="s2LoadingPill">
-            <span class="s2-dot" id="ld1"></span>
-            <span class="s2-dot" id="ld2"></span>
-            <span class="s2-dot" id="ld3"></span>
-            <span style="font-size:15px;font-weight:700;color:var(--spruce);margin-left:6px;">Extracting profile &amp; building CV</span>
+        <div class="card-surface" id="s3Right">
+          <div class="card-kicker"><span>Your structured career profile</span><span id="s3ReadyPill" class="pill-spruce">Synced across all tools</span></div>
+          <div class="loading-dots-pill" id="s3LoadingPill">
+            <span class="load-dot" id="s3d1"></span>
+            <span class="load-dot" id="s3d2"></span>
+            <span class="load-dot" id="s3d3"></span>
+            <span style="font-size:15px;font-weight:700;color:var(--spruce);margin-left:6px;">Parsing education, skills, projects &amp; experience</span>
           </div>
-          <div class="s2-skel-wrap" id="s2Skeleton">
-            <div class="s2-skel-grid">
-              <div class="s2-skel-box"></div>
-              <div class="s2-skel-box"></div>
-              <div class="s2-skel-box"></div>
-              <div class="s2-skel-box"></div>
-            </div>
-            <div class="s2-skel-summary">
-              <div class="s2-skel-line" style="width:38%;"></div>
-              <div class="s2-skel-line" style="width:92%;"></div>
-              <div class="s2-skel-line" style="width:84%;"></div>
-              <div class="s2-skel-line" style="width:78%;"></div>
-              <div class="s2-skel-line" style="width:66%;"></div>
-            </div>
+          <div class="skel-wrap" id="s3Skeleton">
+            <div class="skel-box" style="height:82px;"></div>
+            <div class="skel-box" style="height:88px;"></div>
+            <div class="skel-box" style="height:140px;"></div>
+            <div class="skel-box" style="height:110px;"></div>
           </div>
-          <div id="s2ResultContent" class="s2-res-wrap">
-            <div class="s2-tpl-row" id="ex1">
-              <span class="s2-tpl-pill">Classic Academic</span>
-              <span class="s2-tpl-pill active">Editorial Executive</span>
-              <span class="s2-tpl-pill">Modern Two-Column</span>
+          <div id="s3ResultContent" class="res-wrap" style="gap:13px;">
+            <div class="profile-sec-card" id="pf1">
+              <div class="profile-sec-head"><span>Education</span><span style="color:var(--ink-3);">Verified</span></div>
+              <div class="profile-sec-text"><strong>ENSIIE Engineering School</strong>, M2 Data Science (2024 to 2026)</div>
             </div>
-            <div class="s2-a4-sheet" id="s2SummaryBox">
-              <div class="s2-a4-head" id="ex2">
-                <div>
-                  <div class="serif" style="font-size:28px;font-weight:500;color:var(--ink);">Camille Laurent</div>
-                  <div style="font-size:15px;font-weight:700;color:var(--spruce);">Data Science Intern | M2 Data Science (ENSIIE)</div>
-                </div>
-                <div style="font-size:14px;color:var(--ink-3);text-align:right;">camille@ensiie.fr | Paris</div>
-              </div>
-              <div id="ex3">
-                <div class="s2-a4-sec">Summary</div>
-                <div class="s2-a4-line" id="sb1">M2 Data Science candidate targeting Data Science Intern at Nova Labs. Core strengths: Python, SQL, FastAPI, Machine Learning.</div>
-              </div>
-              <div id="ex4">
-                <div class="s2-a4-sec">Projects</div>
-                <div class="summary-bullet" id="sb2" style="font-size:16px;">Built real-time LLM evaluation benchmark pipeline in Python and SQL.</div>
-                <div class="summary-bullet" id="sb3" style="font-size:16px;margin-top:4px;">Created analytics dashboard tracking model latency in production.</div>
-              </div>
-              <div>
-                <div class="s2-a4-sec">Experience</div>
-                <div class="summary-bullet" id="sb4" style="font-size:16px;">Data Analytics Intern at Kestrel Health, automated weekly KPI reporting.</div>
-              </div>
-            </div>
-            <div class="s2-kw-bar" id="s2KwBar">
-              <div class="s2-kw-chips">
-                <span>Tailored skills:</span>
+            <div class="profile-sec-card" id="pf2">
+              <div class="profile-sec-head"><span>Core Skills</span><span style="color:var(--ink-3);">6 extracted</span></div>
+              <div class="kw-chips">
                 <span class="pill-spruce">Python</span>
                 <span class="pill-spruce">SQL</span>
                 <span class="pill-spruce">FastAPI</span>
+                <span class="pill-spruce">Docker</span>
                 <span class="pill-spruce">Machine Learning</span>
+                <span class="pill-spruce">React</span>
               </div>
-              <span style="color:var(--spruce);font-weight:700;">Name anonymized for AI</span>
+            </div>
+            <div class="profile-sec-card" id="pf3">
+              <div class="profile-sec-head"><span>Projects</span><span style="color:var(--ink-3);">Used in CVs &amp; letters</span></div>
+              <div class="profile-sec-text">Built real-time LLM evaluation benchmark pipeline in Python and SQL. Created production model latency dashboard.</div>
+            </div>
+            <div class="profile-sec-card" id="pf4">
+              <div class="profile-sec-head"><span>Experience</span><span style="color:var(--ink-3);">Auto-filled</span></div>
+              <div class="profile-sec-text"><strong>Data Analytics Intern, Kestrel Health</strong>: automated weekly KPI reporting pipelines and reduced manual work by 6h/week.</div>
+            </div>
+            <div class="kw-bar" id="s3FootBar">
+              <span>Powers CV Maker, ATS CV Match, and Cover Letter Studio automatically.</span>
+              <span style="color:var(--spruce);font-weight:700;">GDPR compliant</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 3: 5-STAGE VISUAL PIPELINE FUNNEL & TACTILE BOARD -->
-    <section id="s3" class="scene">
-      <div class="scene-title-bar" id="s3Head">
-        <h1 class="scene-headline">Track every stage at a glance.</h1>
-        <span class="example-tag">Example data</span>
+    <!-- SCENE 4: CREATE & ADAPT A4 CVS FOR EVERY ROLE (13.5s -> 19.5s) -->
+    <section id="s4" class="scene">
+      <div class="scene-title-bar" id="s4Head">
+        <h1 class="scene-headline">Create or adapt an A4 CV for every role.</h1>
+        <span class="scene-step-tag">03 / CV Maker &amp; Job-Tailored A4</span>
       </div>
-      <div class="s3-wrap" id="s3Wrap">
-        <div class="ledger-strip" style="padding:18px 24px;gap:12px;">
+      <div class="s4-cv-workspace" id="s4Workspace">
+        <div class="card-surface" id="s4Left">
+          <div class="card-kicker"><span>Build from scratch or adapt per job</span><span class="pill-spruce">EN / FR</span></div>
+
+          <div class="mode-switch">
+            <div class="mode-opt" id="modeBase">Create base CV</div>
+            <div class="mode-opt active" id="modeTailor">Adapt for Nova Labs</div>
+          </div>
+
+          <div class="target-job-box">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="mono" style="background:#E3F0EB;color:#195644;">N</span>
+              <div>
+                <div style="font-size:18px;font-weight:700;color:var(--ink);">Data Science Intern, Nova Labs</div>
+                <div style="font-size:14px;color:var(--ink-2);">Available in CV Maker &amp; inside every application before Cover Letter</div>
+              </div>
+            </div>
+            <span class="pill-spruce" id="s4TailorBadge">Tailored</span>
+          </div>
+
+          <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:8px;">Classic ready-to-use templates</div>
+          <div class="tpl-row">
+            <div class="tpl-pill active" id="tplClassic">Classic Academic</div>
+            <div class="tpl-pill" id="tplEditorial">Editorial Executive</div>
+            <div class="tpl-pill" id="tplModern">Modern Two-Column</div>
+          </div>
+
+          <div class="adapt-diff-box">
+            <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--spruce);">AI job adaptation highlights</div>
+            <div class="adapt-row" id="ad1"><span class="adapt-check">&#10003;</span><span>Rewrote profile headline and summary to target <strong>Nova Labs LLM Evaluation</strong>.</span></div>
+            <div class="adapt-row" id="ad2"><span class="adapt-check">&#10003;</span><span>Moved <strong>Python &amp; SQL Benchmark Pipeline</strong> to the top project slot.</span></div>
+            <div class="adapt-row" id="ad3"><span class="adapt-check">&#10003;</span><span>Prioritized matching ATS skills: <strong>Python, SQL, FastAPI, Machine Learning</strong>.</span></div>
+            <div class="adapt-row" id="ad4"><span class="adapt-check">&#10003;</span><span>Auto-sized spacing to stay cleanly on <strong>1 authentic A4 page</strong>.</span></div>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="action-btn-lg" id="s4TailorCvBtn">Tailor CV with AI</div>
+            <div class="action-btn-ghost" id="s4ExportBtn">Export A4 PDF / Print</div>
+          </div>
+        </div>
+
+        <div class="card-surface" id="s4Right" style="padding:22px 24px;">
+          <div class="card-kicker" style="margin-bottom:12px;">
+            <span>Authentic A4 Preview (210 x 297 mm)</span>
+            <span class="pill-spruce">Fits on 1 A4 page</span>
+          </div>
+          <div class="a4-desk">
+            <div class="a4-paper tpl-classic" id="a4Paper">
+              <div class="a4-highlight-ring" id="a4Ring"></div>
+
+              <!-- Single-column layout for Classic Academic & Editorial Executive -->
+              <div class="a4-single-col">
+                <div class="a4-head">
+                  <div>
+                    <div class="a4-name">Camille Laurent</div>
+                    <div class="a4-role" id="a4RoleText">M2 Data Science Student | ENSIIE Engineering School</div>
+                  </div>
+                  <div class="a4-contact">camille@ensiie.fr | Paris, France | github.com/camillel</div>
+                </div>
+
+                <div>
+                  <div class="a4-sec-title">Profile Summary</div>
+                  <div class="a4-body-text" id="a4SummaryText">Engineering student specializing in Data Science and software systems. Experienced in Python, SQL, and building analytics tooling.</div>
+                </div>
+
+                <div>
+                  <div class="a4-sec-title">Key Projects</div>
+                  <div class="a4-item-title">
+                    <span id="a4Proj1Title">LLM Evaluation Benchmark Pipeline</span>
+                    <span class="a4-item-sub">Python, SQL, FastAPI</span>
+                  </div>
+                  <div class="a4-bullet" id="a4Proj1B1">Built a real-time evaluation pipeline tracking latency and accuracy regressions across models.</div>
+                  <div class="a4-bullet">Automated benchmark reporting with SQL queries and visual regression alerts.</div>
+                  <div class="a4-item-title" style="margin-top:8px;">
+                    <span>Production Latency Dashboard</span>
+                    <span class="a4-item-sub">React, FastAPI, Docker</span>
+                  </div>
+                  <div class="a4-bullet">Designed live monitoring views surfacing p95 response times for ML endpoints.</div>
+                </div>
+
+                <div>
+                  <div class="a4-sec-title">Experience</div>
+                  <div class="a4-item-title">
+                    <span>Data Analytics Intern, Kestrel Health</span>
+                    <span class="a4-item-sub">Summer 2025 | Paris</span>
+                  </div>
+                  <div class="a4-bullet">Automated weekly KPI reporting pipelines in Python and SQL, saving 6 hours per week.</div>
+                  <div class="a4-bullet">Partnered with product managers to define data quality checks across 12 tables.</div>
+                </div>
+
+                <div>
+                  <div class="a4-sec-title">Education</div>
+                  <div class="a4-item-title">
+                    <span>ENSIIE Engineering School, M2 Data Science</span>
+                    <span class="a4-item-sub">2024 to 2026</span>
+                  </div>
+                  <div class="a4-body-text">Coursework: Machine Learning, Statistical Inference, Distributed Systems, Databases.</div>
+                </div>
+
+                <div>
+                  <div class="a4-sec-title">Core Skills</div>
+                  <div class="a4-skill-pills">
+                    <span class="a4-skill-tag">Python</span>
+                    <span class="a4-skill-tag">SQL</span>
+                    <span class="a4-skill-tag">FastAPI</span>
+                    <span class="a4-skill-tag">Machine Learning</span>
+                    <span class="a4-skill-tag">Docker</span>
+                    <span class="a4-skill-tag">React</span>
+                    <span class="a4-skill-tag">French / English</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Two-column layout for Modern Two-Column -->
+              <div class="a4-two-col">
+                <div class="a4-modern-rail">
+                  <div>
+                    <div class="serif" style="font-size:22px;font-weight:600;color:#FFFFFF;line-height:1.12;">Camille<br>Laurent</div>
+                    <div style="font-size:11px;font-weight:700;color:#75C7A7;margin-top:5px;">Data Science Intern<br>Nova Labs Target</div>
+                  </div>
+                  <div>
+                    <div class="a4-rail-title">Contact</div>
+                    <div class="a4-rail-text">camille@ensiie.fr<br>Paris, France<br>github.com/camillel</div>
+                  </div>
+                  <div>
+                    <div class="a4-rail-title">Matched Skills</div>
+                    <div>
+                      <span class="a4-rail-tag">Python</span>
+                      <span class="a4-rail-tag">SQL</span>
+                      <span class="a4-rail-tag">FastAPI</span>
+                      <span class="a4-rail-tag">LLM Eval</span>
+                      <span class="a4-rail-tag">Docker</span>
+                      <span class="a4-rail-tag">React</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="a4-rail-title">Education</div>
+                    <div class="a4-rail-text"><strong>ENSIIE</strong><br>M2 Data Science<br>2024 to 2026</div>
+                  </div>
+                  <div>
+                    <div class="a4-rail-title">Languages</div>
+                    <div class="a4-rail-text">French (Native)<br>English (Fluent)</div>
+                  </div>
+                </div>
+                <div class="a4-modern-main">
+                  <div>
+                    <div class="a4-sec-title">Tailored Summary</div>
+                    <div class="a4-body-text">M2 Data Science candidate targeting Data Science Intern at Nova Labs. Proven work in Python, SQL, FastAPI, and automated LLM evaluation benchmarks.</div>
+                  </div>
+                  <div>
+                    <div class="a4-sec-title">Featured Projects</div>
+                    <div class="a4-item-title"><span>LLM Evaluation Benchmark Pipeline</span><span class="a4-item-sub">Python, SQL</span></div>
+                    <div class="a4-bullet">Built real-time LLM evaluation pipeline tracking latency and accuracy regressions.</div>
+                    <div class="a4-bullet">Automated nightly benchmark scoring across FastAPI inference services.</div>
+                    <div class="a4-item-title" style="margin-top:8px;"><span>Model Latency Dashboard</span><span class="a4-item-sub">React, Docker</span></div>
+                    <div class="a4-bullet">Surfaced p95 endpoint latency metrics for engineering teams in production.</div>
+                  </div>
+                  <div>
+                    <div class="a4-sec-title">Experience</div>
+                    <div class="a4-item-title"><span>Data Analytics Intern</span><span class="a4-item-sub">Kestrel Health</span></div>
+                    <div class="a4-bullet">Automated weekly KPI reporting pipelines in Python and SQL, saving 6h/week.</div>
+                    <div class="a4-bullet">Built automated data quality checks across 12 analytics tables.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: ATS CV MATCH SCORE + COVER LETTER STUDIO (19.5s -> 25.0s) -->
+    <section id="s5" class="scene">
+      <div class="scene-title-bar" id="s5Head">
+        <h1 class="scene-headline">Score your CV. Tailor every cover letter.</h1>
+        <span class="scene-step-tag">04 / ATS Match &amp; Cover Letters</span>
+      </div>
+      <div class="s5-backdrop-ui" id="s5CvCard">
+        <div class="s5-cv-card">
+          <div class="card-kicker" style="margin-bottom:0;"><span>ATS CV Match Scorer</span><span class="pill-spruce">Nova Labs</span></div>
+          <div class="s5-score-hero">
+            <div class="s5-score-ring tabular" id="s5ScoreRing">88</div>
+            <div>
+              <div style="font-size:21px;font-weight:700;color:var(--ink);">CV Match Score: 88 / 100</div>
+              <div style="font-size:15px;color:var(--ink-2);margin-top:4px;">Strong fit across Python, SQL, FastAPI, and LLM benchmarks.</div>
+            </div>
+          </div>
+          <div class="s5-kw-block">
+            <div class="s5-kw-label">Matched keywords in your CV</div>
+            <div class="s5-kw-row">
+              <span class="pill-spruce">Python</span>
+              <span class="pill-spruce">SQL</span>
+              <span class="pill-spruce">FastAPI</span>
+              <span class="pill-spruce">Benchmarks</span>
+            </div>
+          </div>
+          <div class="s5-kw-block">
+            <div class="s5-kw-label">Missing keywords to consider</div>
+            <div class="s5-kw-row">
+              <span class="pill-ochre">PyTorch</span>
+              <span class="pill-ochre">Kubernetes</span>
+            </div>
+          </div>
+          <div class="s5-tip-list">
+            <div class="s5-tip-item"><span class="s5-tip-num">1</span><span>Keep your LLM benchmark project first with concrete latency numbers.</span></div>
+            <div class="s5-tip-item"><span class="s5-tip-num">2</span><span>Mention PyTorch lab experience explicitly if relevant to your M2 track.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s5-drawer" id="s5Drawer">
+        <div class="drawer-tab-strip">
+          <div class="drawer-tab-pill">Overview</div>
+          <div class="drawer-tab-pill done">Tailored CV &#10003;</div>
+          <div class="drawer-tab-pill active">Cover letter</div>
+          <div class="drawer-tab-pill">Interview</div>
+        </div>
+
+        <div class="s5-drawer-head">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <span class="mono" style="background:#E3F0EB;color:#195644;width:48px;height:48px;font-size:20px;">N</span>
+            <div>
+              <div class="serif" style="font-size:28px;font-weight:500;color:var(--ink);">Cover Letter Studio</div>
+              <div style="font-size:15px;color:var(--ink-2);">Data Science Intern | Grounded in your tailored A4 CV</div>
+            </div>
+          </div>
+          <div class="action-btn-lg" id="s5TailorBtn" style="height:46px;font-size:16.5px;padding:0 20px;">Draft with AI</div>
+        </div>
+
+        <div class="s5-skills">
+          <span>Backed by CV skills:</span>
+          <span class="pill-spruce" id="sc1">Python</span>
+          <span class="pill-spruce" id="sc2">SQL</span>
+          <span class="pill-spruce" id="sc3">FastAPI</span>
+          <span class="pill-spruce" id="sc4">LLM Eval</span>
+        </div>
+
+        <div class="s5-extra-bar">
+          <span><strong>Extra instruction:</strong> Emphasize my real-time LLM benchmark pipeline concisely.</span>
+          <span class="pill-spruce">EN / FR</span>
+        </div>
+
+        <div class="s5-letter-paper" id="s5LetterPaper"></div>
+
+        <div class="s5-foot">
+          <span id="s5WordCount" class="tabular">Ready to draft</span>
+          <span>Real name anonymized before AI. Private notes never shared.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 6: 5-STAGE VISUAL PIPELINE & TACTILE BOARD (25.0s -> 30.5s) -->
+    <section id="s6" class="scene">
+      <div class="scene-title-bar" id="s6Head">
+        <h1 class="scene-headline">Track every stage at a glance.</h1>
+        <span class="scene-step-tag">05 / Visual Pipeline &amp; Board</span>
+      </div>
+      <div class="s6-wrap" id="s6Wrap">
+        <div class="ledger-strip">
           <div class="ledger-top">
             <strong>Your application pipeline (4 active)</strong>
-            <span id="s3Conversion" class="tabular">Response rate 67%   |   4 active applications</span>
+            <span id="s6Conversion" class="tabular">Response rate 67%   |   4 active applications</span>
           </div>
           <div class="ledger-track">
             <div class="ledger-seg" id="segToApply" style="background:#8E9E97;width:25%;"></div>
@@ -1264,7 +1855,7 @@
                 <span class="mono" style="background:#FAF0DF;color:#8F520B;">K</span>
                 <div><div class="k-card-title">Analytics Intern</div><div class="k-card-sub">Kestrel Health, Remote</div></div>
               </div>
-              <div class="k-card-foot"><span class="pill-ochre">In 2d</span><span class="pill-spruce">Letter</span></div>
+              <div class="k-card-foot"><span class="pill-ochre">In 2d</span><span class="pill-spruce">CV + Letter</span></div>
             </div>
           </div>
 
@@ -1275,13 +1866,13 @@
                 <span class="mono" style="background:#EEEAF6;color:#533E82;">V</span>
                 <div><div class="k-card-title">ML Engineer Intern</div><div class="k-card-sub">Veridian AI, Paris</div></div>
               </div>
-              <div class="k-card-foot"><span class="pill-crimson">Overdue 1d</span><span class="pill-spruce">CV 88/100</span></div>
+              <div class="k-card-foot"><span class="pill-crimson">Overdue 1d</span><span class="pill-spruce">CV 91/100</span></div>
             </div>
           </div>
 
           <div class="lane" style="--lane-c:#C27414;">
             <div class="lane-head"><span><span class="dot-sm" style="background:#C27414;margin-right:8px;"></span>Offer</span><span class="lane-badge">0</span></div>
-            <div style="border:2px dashed var(--border-strong);border-radius:14px;padding:30px 16px;text-align:center;color:var(--ink-3);font-size:16px;font-weight:600;">Drop or tap to advance</div>
+            <div style="border:2px dashed var(--border-strong);border-radius:14px;padding:30px 16px;text-align:center;color:var(--ink-3);font-size:16px;font-weight:600;">Drop or tap arrows to advance</div>
           </div>
 
           <!-- Floating animated card dragged from Applied to Interview -->
@@ -1290,182 +1881,124 @@
               <span class="mono" style="background:#E3F0EB;color:#195644;">N</span>
               <div><div class="k-card-title">Data Science Intern</div><div class="k-card-sub">Nova Labs, Paris</div></div>
             </div>
-            <div class="k-card-foot"><span class="pill-cobalt" id="dragStatusPill">Applied</span><span class="pill-spruce">CV 84/100</span></div>
+            <div class="k-card-foot"><span class="pill-cobalt" id="dragStatusPill">Applied</span><span class="pill-spruce">CV 88/100</span></div>
           </div>
         </div>
       </div>
-      <div id="s3Toast">Stage updated to Interview.</div>
+      <div id="s6Toast">Stage updated to Interview.</div>
     </section>
 
-    <!-- SCENE 4: PER-JOB CV MATCH SCORE + COVER LETTER STUDIO -->
-    <section id="s4" class="scene">
-      <div class="scene-title-bar" id="s4Head">
-        <h1 class="scene-headline">Score your CV. Tailor every letter.</h1>
-        <span class="example-tag">Example data</span>
-      </div>
-      <div class="s4-backdrop-ui" id="s4CvCard">
-        <div class="s4-cv-card">
-          <div class="card-kicker" style="margin-bottom:0;"><span>CV Match &amp; ATS Scorer</span><span class="pill-spruce">Nova Labs</span></div>
-          <div class="s4-score-hero">
-            <div class="s4-score-ring tabular" id="s4ScoreRing">84</div>
-            <div>
-              <div style="font-size:21px;font-weight:700;color:var(--ink);">CV Match Score: 84 / 100</div>
-              <div style="font-size:15.5px;color:var(--ink-2);margin-top:4px;">Strong fit across Python, SQL, and LLM benchmark evaluation.</div>
-            </div>
-          </div>
-          <div class="s4-kw-block">
-            <div class="s4-kw-label">Matched keywords in your CV</div>
-            <div class="s4-kw-row">
-              <span class="pill-spruce">Python</span>
-              <span class="pill-spruce">SQL</span>
-              <span class="pill-spruce">Machine Learning</span>
-              <span class="pill-spruce">Benchmarks</span>
-            </div>
-          </div>
-          <div class="s4-kw-block">
-            <div class="s4-kw-label">Missing from your CV</div>
-            <div class="s4-kw-row">
-              <span class="pill-ochre">PyTorch</span>
-              <span class="pill-ochre">Kubernetes</span>
-            </div>
-          </div>
-          <div class="s4-tip-list">
-            <div class="s4-tip-item"><span class="s4-tip-num">1</span><span>Move your LLM benchmark pipeline to the top of your CV with measurable latency results.</span></div>
-            <div class="s4-tip-item"><span class="s4-tip-num">2</span><span>Surface PyTorch coursework explicitly if you used it in M2 labs.</span></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="s4-drawer" id="s4Drawer">
-        <div class="s4-drawer-head">
-          <div style="display:flex;align-items:center;gap:14px;">
-            <span class="mono" style="background:#E3F0EB;color:#195644;width:50px;height:50px;font-size:20px;">N</span>
-            <div>
-              <div class="serif" style="font-size:30px;font-weight:500;color:var(--ink);">Cover Letter Studio</div>
-              <div style="font-size:15.5px;color:var(--ink-2);">Data Science Intern | Backed by camille_cv.pdf</div>
-            </div>
-          </div>
-          <div class="action-btn-lg" id="s4TailorBtn" style="height:48px;font-size:17px;padding:0 22px;">Tailor with AI</div>
-        </div>
-
-        <div class="s4-skills">
-          <span>Matched CV skills:</span>
-          <span class="s4-chip" id="sc1">Python</span>
-          <span class="s4-chip" id="sc2">SQL</span>
-          <span class="s4-chip" id="sc3">Machine Learning</span>
-        </div>
-
-        <div class="s4-extra-bar">
-          <span><strong>Focus note:</strong> Emphasize my LLM benchmark project concisely.</span>
-          <span class="pill-spruce">EN / FR</span>
-        </div>
-
-        <div class="s4-letter-paper" id="s4LetterPaper"></div>
-
-        <div class="s4-foot">
-          <span id="s4WordCount" class="tabular">0 words</span>
-          <span>Real name anonymized before Cloudflare AI. Private notes never shared.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- SCENE 5: SIDEBAR TOOLS + FOLLOW-UPS + LIGHT/DARK MODE SWEEP -->
-    <section id="s5" class="scene">
+    <!-- SCENE 7: COLLAPSIBLE SIDEBAR, FOLLOW-UPS, INTERVIEW PREP & LIGHT/DARK (30.5s -> 34.5s) -->
+    <section id="s7" class="scene">
       <!-- Light base -->
-      <div class="s5-layer">
+      <div class="s7-layer">
         <div class="scene-title-bar">
-          <h1 class="scene-headline">Every tool in one sidebar. Light or dark.</h1>
-          <span class="example-tag">Example data</span>
+          <h1 class="scene-headline">Every tool in one workspace. Light or dark.</h1>
+          <span class="scene-step-tag">06 / Follow-Ups &amp; Interview Prep</span>
         </div>
-        <div class="s5-grid">
-          <div class="s5-panel" style="gap:8px;">
-            <h3>Workspace</h3>
-            <div class="s5-nav-item"><span>Overview</span></div>
-            <div class="s5-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
-            <div class="s5-nav-item active"><span>CV Maker</span></div>
-            <div class="s5-nav-item"><span>CV Match</span></div>
-            <div class="s5-nav-item"><span>Cover Letters</span></div>
-            <div class="s5-nav-item"><span>Interview Prep</span></div>
-            <div class="s5-nav-item"><span>Profile &amp; CV</span></div>
+        <div class="s7-grid">
+          <div class="s7-panel" style="gap:8px;">
+            <div class="s7-panel-head">
+              <h3>Workspace</h3>
+              <span class="s7-collapse-chip">Hide &#8984;B</span>
+            </div>
+            <div class="s7-nav-item"><span>Overview</span></div>
+            <div class="s7-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
+            <div class="s7-nav-item active"><span>CV Maker</span></div>
+            <div class="s7-nav-item"><span>CV Match</span></div>
+            <div class="s7-nav-item"><span>Cover Letters</span></div>
+            <div class="s7-nav-item"><span>Interview Prep</span></div>
+            <div class="s7-nav-item"><span>Profile &amp; CV</span></div>
           </div>
-          <div class="s5-panel">
+          <div class="s7-panel">
             <h3>Needs attention</h3>
-            <div class="s5-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
-            <div class="s5-row"><div><strong>Data Science Intern</strong><span>Nova Labs, Interview</span></div><span class="pill-ochre">Due today</span></div>
-            <div class="s5-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
-            <div class="s5-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
-            <div class="s5-panel-foot">
+            <div class="s7-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
+            <div class="s7-row"><div><strong>Data Science Intern</strong><span>Nova Labs, Interview</span></div><span class="pill-ochre">Due today</span></div>
+            <div class="s7-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
+            <div class="s7-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
+            <div class="s7-panel-foot">
               <div style="display:flex;justify-content:space-between;align-items:center;"><span>1-click follow-up email</span><span class="pill-spruce">Copy email</span></div>
             </div>
           </div>
-          <div class="s5-panel">
+          <div class="s7-panel">
             <h3>Interview prep checklist</h3>
-            <div class="s5-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Highlight Python pipeline</strong><span>Matched CV skill</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
-            <div class="s5-panel-foot">
+            <div class="s7-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Highlight LLM benchmark</strong><span>Tailored A4 CV item</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
+            <div class="s7-panel-foot">
               <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4</span></div>
-              <div class="s5-progress-track"><div class="s5-progress-fill"></div></div>
+              <div class="s7-progress-track"><div class="s7-progress-fill"></div></div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Dark clipped overlay swept across -->
-      <div class="s5-layer s5-dark" id="s5DarkLayer">
+      <div class="s7-layer s7-dark" id="s7DarkLayer">
         <div class="scene-title-bar">
-          <h1 class="scene-headline">Every tool in one sidebar. Light or dark.</h1>
-          <span class="example-tag">Example data</span>
+          <h1 class="scene-headline">Every tool in one workspace. Light or dark.</h1>
+          <span class="scene-step-tag">06 / Follow-Ups &amp; Interview Prep</span>
         </div>
-        <div class="s5-grid">
-          <div class="s5-panel" style="gap:8px;">
-            <h3>Workspace</h3>
-            <div class="s5-nav-item"><span>Overview</span></div>
-            <div class="s5-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
-            <div class="s5-nav-item active"><span>CV Maker</span></div>
-            <div class="s5-nav-item"><span>CV Match</span></div>
-            <div class="s5-nav-item"><span>Cover Letters</span></div>
-            <div class="s5-nav-item"><span>Interview Prep</span></div>
-            <div class="s5-nav-item"><span>Profile &amp; CV</span></div>
+        <div class="s7-grid">
+          <div class="s7-panel" style="gap:8px;">
+            <div class="s7-panel-head">
+              <h3>Workspace</h3>
+              <span class="s7-collapse-chip">Hide &#8984;B</span>
+            </div>
+            <div class="s7-nav-item"><span>Overview</span></div>
+            <div class="s7-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
+            <div class="s7-nav-item active"><span>CV Maker</span></div>
+            <div class="s7-nav-item"><span>CV Match</span></div>
+            <div class="s7-nav-item"><span>Cover Letters</span></div>
+            <div class="s7-nav-item"><span>Interview Prep</span></div>
+            <div class="s7-nav-item"><span>Profile &amp; CV</span></div>
           </div>
-          <div class="s5-panel">
+          <div class="s7-panel">
             <h3>Needs attention</h3>
-            <div class="s5-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
-            <div class="s5-row"><div><strong>Data Science Intern</strong><span>Nova Labs, Interview</span></div><span class="pill-ochre">Due today</span></div>
-            <div class="s5-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
-            <div class="s5-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
-            <div class="s5-panel-foot">
+            <div class="s7-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
+            <div class="s7-row"><div><strong>Data Science Intern</strong><span>Nova Labs, Interview</span></div><span class="pill-ochre">Due today</span></div>
+            <div class="s7-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
+            <div class="s7-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
+            <div class="s7-panel-foot">
               <div style="display:flex;justify-content:space-between;align-items:center;"><span>1-click follow-up email</span><span class="pill-spruce">Copy email</span></div>
             </div>
           </div>
-          <div class="s5-panel">
+          <div class="s7-panel">
             <h3>Interview prep checklist</h3>
-            <div class="s5-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Highlight Python pipeline</strong><span>Matched CV skill</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s5-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
-            <div class="s5-panel-foot">
+            <div class="s7-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Highlight LLM benchmark</strong><span>Tailored A4 CV item</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
+            <div class="s7-panel-foot">
               <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4</span></div>
-              <div class="s5-progress-track"><div class="s5-progress-fill"></div></div>
+              <div class="s7-progress-track"><div class="s7-progress-fill"></div></div>
             </div>
           </div>
         </div>
       </div>
-      <div class="s5-divider-line" id="s5Divider"></div>
+      <div class="s7-divider-line" id="s7Divider"></div>
     </section>
 
-    <!-- SCENE 6: BRAND CLOSE & CTA -->
-    <section id="s6" class="scene">
-      <div class="s1-grid-bg" id="s6Grid"></div>
-      <div class="s6-center" id="s6Center">
-        <div class="brand-lockup" id="s6Brand">
-          <span class="brand-mark" id="s6Mark">e</span>
+    <!-- SCENE 8: BRAND CLOSE & CTA (34.5s -> 38.0s) -->
+    <section id="s8" class="scene">
+      <div class="s1-grid-bg" id="s8Grid"></div>
+      <div class="s8-center" id="s8Center">
+        <div class="brand-lockup" id="s8Brand">
+          <span class="brand-mark" id="s8Mark">e</span>
           <span class="brand-word">easyply</span>
         </div>
-        <h2 class="s6-tagline" id="s6Tagline">Build tailored CVs. Score every role. Track every stage.</h2>
-        <div class="s6-cta" id="s6Cta">Start organizing your search</div>
-        <p class="s6-foot" id="s6Foot">English and French  |  Light and dark mode  |  Private by default</p>
+        <h2 class="s8-tagline" id="s8Tagline">Save offers. Adapt A4 CVs. Land more interviews.</h2>
+        <div class="s8-pillars" id="s8Pillars">
+          <span class="s8-pillar-pill">AI Offer Capture</span>
+          <span class="s8-pillar-pill">CV Auto-Fill</span>
+          <span class="s8-pillar-pill">A4 CV Maker &amp; Adaptation</span>
+          <span class="s8-pillar-pill">ATS Score /100</span>
+          <span class="s8-pillar-pill">Cover Letters</span>
+          <span class="s8-pillar-pill">5-Stage Pipeline</span>
+        </div>
+        <div class="s8-cta" id="s8Cta">Start organizing your search</div>
+        <p class="s8-foot" id="s8Foot">English and French   |   Light and dark mode   |   Private by default</p>
       </div>
     </section>
 
@@ -1478,14 +2011,13 @@
   <script>
     "use strict";
 
-    window.DURATION = 24.0;
+    window.DURATION = 38.0;
     window.FPS = 30;
     window.__ready = false;
 
     const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
     const prog = (t, t0, dur) => clamp((t - t0) / dur, 0, 1);
 
-    // Exact damped spring returning 0 at p<=0 and 1 at p>=1 (damping ratio >= 0.78, no cartoon bounce)
     function spring(p, k = 170, d = 24) {
       if (p <= 0) return 0;
       if (p >= 1) return 1;
@@ -1517,11 +2049,11 @@
     const LETTER_TEXT =
 `Dear Hiring Team,
 
-As an M2 Data Science student, I am applying for the Data Science Intern role at Nova Labs in Paris.
+As an M2 Data Science student at ENSIIE, I am applying for the Data Science Intern role at Nova Labs in Paris.
 
-In my recent project, I built a real-time analytics pipeline in Python and SQL to track streaming benchmarks and surface model regressions automatically. Combining Python, SQL, and Machine Learning in production-style evaluation fits your team's workflow directly.
+In my latest project, I built a real-time LLM evaluation benchmark pipeline in Python and SQL to detect latency and accuracy regressions across FastAPI services. This aligns directly with your team's production evaluation workflow.
 
-I would welcome the chance to contribute to Nova Labs this spring.
+I would welcome the opportunity to contribute to Nova Labs this spring.
 
 Kind regards,
 Camille Laurent`;
@@ -1536,9 +2068,18 @@ Camille Laurent`;
       c.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
     }
 
+    function animateDots(ids, elapsed) {
+      ids.forEach((id, i) => {
+        const phase = (elapsed * 4.8 - i * 0.55);
+        const wave = Math.max(0, Math.sin(phase));
+        $(id).style.transform = `translateY(${-wave * 7}px) scale(${0.82 + wave * 0.26})`;
+        $(id).style.opacity = 0.35 + wave * 0.65;
+      });
+    }
+
     window.seek = function seek(t) {
       t = clamp(t, 0, window.DURATION);
-      const scenes = ["s1", "s2", "s3", "s4", "s5", "s6"];
+      const scenes = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
       scenes.forEach((id) => { $(id).style.display = "none"; });
       setCursor(false, 0, 0);
 
@@ -1549,12 +2090,7 @@ Camille Laurent`;
         $("s1").style.display = "block";
         $("s1Grid").style.transform = `translate3d(0, ${-t * 14}px, 0)`;
 
-        // Phrases land on beats 0.0, 0.85, 1.70
-        [
-          ["p1", 0.05],
-          ["p2", 0.85],
-          ["p3", 1.65]
-        ].forEach(([id, start]) => {
+        [["p1", 0.05], ["p2", 0.85], ["p3", 1.65]].forEach(([id, start]) => {
           const p = spring(prog(t, start, 0.55), 180, 24);
           const el = $(id);
           el.style.opacity = clamp(prog(t, start, 0.22));
@@ -1565,7 +2101,6 @@ Camille Laurent`;
         $("s1Sub").style.opacity = subP;
         $("s1Sub").style.transform = `translate3d(0, ${(1 - subP) * 18}px, 0)`;
 
-        // Drifting problem cards (continuous subtle motion, never frozen)
         const c1p = easeOutCubic(prog(t, 0.15, 0.7));
         $("chaos1").style.opacity = c1p * 0.88;
         $("chaos1").style.transform = `translate3d(${(1 - c1p) * -40}px, ${-t * 8}px, 0) rotate(${-2.5 + t * 0.4}deg)`;
@@ -1578,42 +2113,40 @@ Camille Laurent`;
         $("chaos3").style.opacity = c3p * 0.88;
         $("chaos3").style.transform = `translate3d(0, ${(1 - c3p) * 36 - t * 6}px, 0) rotate(${-1.2 + t * 0.25}deg)`;
 
-        // Daylight reveal wipe on beat 6.2 -> 7.0 (3.08s -> 3.50s)
         const wipe = easeInOutQuart(prog(t, 3.08, 0.42));
         $("s1Wipe").style.transform = `scaleY(${wipe})`;
         return;
       }
 
       // =====================================================
-      // SCENE 2: 3.5s -> 8.0s (Quick Capture + AI Summary)
+      // SCENE 2: 3.5s -> 8.5s (Quick Offer Capture & AI Summary)
       // =====================================================
-      if (t < 8.0) {
-        const lt = t - 3.5; // 0 -> 4.5
+      if (t < 8.5) {
+        const lt = t - 3.5; // 0 -> 5.0
         $("s2").style.display = "block";
 
         const headP = spring(prog(lt, 0.0, 0.55), 180, 25);
         $("s2Head").style.opacity = clamp(prog(lt, 0.0, 0.25));
-        $("s2Head").style.transform = `translate3d(0, ${(1 - headP) * 26}px, 0)`;
+        $("s2Head").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
 
-        const cardL = spring(prog(lt, 0.12, 0.65), 170, 26);
-        const cardR = spring(prog(lt, 0.24, 0.65), 170, 26);
-        // Gentle continuous camera float
-        const drift = lt * 3.5;
-        $("s2Left").style.opacity = clamp(prog(lt, 0.12, 0.3));
-        $("s2Left").style.transform = `translate3d(0, ${(1 - cardL) * 42 - drift * 0.4}px, 0)`;
-        $("s2Right").style.opacity = clamp(prog(lt, 0.24, 0.3));
-        $("s2Right").style.transform = `translate3d(0, ${(1 - cardR) * 42 - drift * 0.4}px, 0)`;
+        const cardL = spring(prog(lt, 0.1, 0.62), 170, 26);
+        const cardR = spring(prog(lt, 0.22, 0.62), 170, 26);
+        const drift = lt * 3.0;
+        $("s2Left").style.opacity = clamp(prog(lt, 0.1, 0.28));
+        $("s2Left").style.transform = `translate3d(0, ${(1 - cardL) * 40 - drift * 0.35}px, 0)`;
+        $("s2Right").style.opacity = clamp(prog(lt, 0.22, 0.28));
+        $("s2Right").style.transform = `translate3d(0, ${(1 - cardR) * 40 - drift * 0.35}px, 0)`;
 
-        // CV filename typing (0.3s -> 1.15s)
-        const fullUrl = "Uploaded: camille_cv.pdf (148 KB)";
-        const chars = Math.floor(easeOutCubic(prog(lt, 0.3, 0.85)) * fullUrl.length);
+        // URL typing (0.25s -> 1.15s)
+        const fullUrl = "https://jobs.novalabs.ai/data-science-intern";
+        const chars = Math.floor(easeOutCubic(prog(lt, 0.25, 0.9)) * fullUrl.length);
         $("s2UrlText").textContent = fullUrl.slice(0, chars) + (lt < 1.25 ? "|" : "");
 
-        // Cursor moves to Extract with AI button (1.1s -> 1.6s) and clicks at 1.6s
-        if (lt >= 0.9 && lt <= 2.3) {
+        // Cursor clicks Extract with AI at lt = 1.6s
+        if (lt >= 0.9 && lt <= 2.25) {
           const mp = easeInOutQuart(prog(lt, 0.95, 0.6));
-          const cx = 620 - mp * 380;
-          const cy = 620 + mp * 310;
+          const cx = 620 - mp * 390;
+          const cy = 620 + mp * 320;
           const clickScale = (lt >= 1.56 && lt <= 1.72) ? 0.86 : 1.0;
           setCursor(true, cx, cy, clickScale);
           $("s2ExtractBtn").style.transform = clickScale < 1 ? "scale(0.96)" : "scale(1)";
@@ -1621,22 +2154,14 @@ Camille Laurent`;
           $("s2ExtractBtn").style.transform = "scale(1)";
         }
 
-        // Loading dots + skeleton visible 1.65s -> 2.45s
         const loadingActive = lt >= 1.65 && lt < 2.45;
         $("s2LoadingPill").style.display = loadingActive ? "inline-flex" : "none";
         $("s2Skeleton").style.display = loadingActive ? "flex" : "none";
         if (loadingActive) {
-          const pulse = 0.65 + 0.35 * Math.sin((lt - 1.65) * 6.5);
-          $("s2Skeleton").style.opacity = pulse;
-          ["ld1", "ld2", "ld3"].forEach((id, i) => {
-            const phase = ((lt - 1.65) * 4.8 - i * 0.55);
-            const wave = Math.max(0, Math.sin(phase));
-            $(id).style.transform = `translateY(${-wave * 7}px) scale(${0.82 + wave * 0.26})`;
-            $(id).style.opacity = 0.35 + wave * 0.65;
-          });
+          $("s2Skeleton").style.opacity = 0.65 + 0.35 * Math.sin((lt - 1.65) * 6.5);
+          animateDots(["ld1", "ld2", "ld3"], lt - 1.65);
         }
 
-        // Extracted fields + AI Summary reveal at 2.45s
         const showRes = lt >= 2.45;
         $("s2ResultContent").style.display = showRes ? "flex" : "none";
         $("s2ResultContent").style.opacity = showRes ? 1 : 0;
@@ -1647,8 +2172,8 @@ Camille Laurent`;
             $(id).style.opacity = clamp(prog(lt, 2.45 + i * 0.08, 0.2));
             $(id).style.transform = `translate3d(0, ${(1 - p) * 18}px, 0)`;
           });
-          ["sb1", "sb2", "sb3", "sb4"].forEach((id, i) => {
-            const p = easeOutCubic(prog(lt, 2.75 + i * 0.14, 0.35));
+          ["sb1", "sb2", "sb3"].forEach((id, i) => {
+            const p = easeOutCubic(prog(lt, 2.75 + i * 0.15, 0.36));
             $(id).style.opacity = p;
             $(id).style.transform = `translate3d(${(1 - p) * 16}px, 0, 0)`;
           });
@@ -1660,26 +2185,235 @@ Camille Laurent`;
       }
 
       // =====================================================
-      // SCENE 3: 8.0s -> 13.0s (Pipeline Board + Drag Drop)
+      // SCENE 3: 8.5s -> 13.5s (CV Upload & Auto-Fill Profile)
       // =====================================================
-      if (t < 13.0) {
-        const lt = t - 8.0; // 0 -> 5.0
+      if (t < 13.5) {
+        const lt = t - 8.5; // 0 -> 5.0
         $("s3").style.display = "block";
 
-        const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
-        $("s3Head").style.opacity = clamp(prog(lt, 0.0, 0.22));
+        const headP = spring(prog(lt, 0.0, 0.55), 180, 25);
+        $("s3Head").style.opacity = clamp(prog(lt, 0.0, 0.25));
         $("s3Head").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
 
-        const wrapP = spring(prog(lt, 0.08, 0.6), 170, 26);
-        $("s3Wrap").style.opacity = clamp(prog(lt, 0.08, 0.25));
-        $("s3Wrap").style.transform = `translate3d(0, ${(1 - wrapP) * 32}px, 0) scale(${0.992 + lt * 0.0025})`;
+        const cardL = spring(prog(lt, 0.08, 0.6), 170, 26);
+        const cardR = spring(prog(lt, 0.2, 0.6), 170, 26);
+        const drift = lt * 3.0;
+        $("s3Left").style.opacity = clamp(prog(lt, 0.08, 0.26));
+        $("s3Left").style.transform = `translate3d(0, ${(1 - cardL) * 40 - drift * 0.35}px, 0)`;
+        $("s3Right").style.opacity = clamp(prog(lt, 0.2, 0.26));
+        $("s3Right").style.transform = `translate3d(0, ${(1 - cardR) * 40 - drift * 0.35}px, 0)`;
 
-        // Card starts in Applied lane (col 2, slot 2): x=448, y=224 -> drags to Interview lane (col 3, slot 2): x=878, y=224
+        // Drop card subtle settle
+        const dropP = spring(prog(lt, 0.25, 0.55), 220, 25);
+        $("s3DropCard").style.transform = `scale(${0.95 + 0.05 * dropP})`;
+
+        // Cursor clicks Extract profile with AI at lt = 1.45s
+        if (lt >= 0.75 && lt <= 2.1) {
+          const mp = easeInOutQuart(prog(lt, 0.8, 0.6));
+          const cx = 610 - mp * 360;
+          const cy = 540 + mp * 400;
+          const clickScale = (lt >= 1.4 && lt <= 1.56) ? 0.86 : 1.0;
+          setCursor(true, cx, cy, clickScale);
+          $("s3ImportBtn").style.transform = clickScale < 1 ? "scale(0.96)" : "scale(1)";
+        } else {
+          $("s3ImportBtn").style.transform = "scale(1)";
+        }
+
+        const loadingActive = lt >= 1.5 && lt < 2.25;
+        $("s3LoadingPill").style.display = loadingActive ? "inline-flex" : "none";
+        $("s3Skeleton").style.display = loadingActive ? "flex" : "none";
+        if (loadingActive) {
+          $("s3Skeleton").style.opacity = 0.65 + 0.35 * Math.sin((lt - 1.5) * 6.5);
+          animateDots(["s3d1", "s3d2", "s3d3"], lt - 1.5);
+        }
+
+        const showRes = lt >= 2.25;
+        $("s3ResultContent").style.display = showRes ? "flex" : "none";
+        $("s3ResultContent").style.opacity = showRes ? 1 : 0;
+        $("s3ReadyPill").style.opacity = showRes ? easeOutCubic(prog(lt, 2.25, 0.25)) : 0;
+        if (showRes) {
+          ["pf1", "pf2", "pf3", "pf4"].forEach((id, i) => {
+            const p = spring(prog(lt, 2.25 + i * 0.14, 0.46), 230, 26);
+            $(id).style.opacity = clamp(prog(lt, 2.25 + i * 0.14, 0.2));
+            $(id).style.transform = `translate3d(0, ${(1 - p) * 20}px, 0)`;
+          });
+          const fP = easeOutCubic(prog(lt, 2.95, 0.35));
+          $("s3FootBar").style.opacity = fP;
+          $("s3FootBar").style.transform = `translate3d(0, ${(1 - fP) * 12}px, 0)`;
+        }
+        return;
+      }
+
+      // =====================================================
+      // SCENE 4: 13.5s -> 19.5s (Create & Adapt A4 CVs - 6.0s Hero!)
+      // =====================================================
+      if (t < 19.5) {
+        const lt = t - 13.5; // 0 -> 6.0
+        $("s4").style.display = "block";
+
+        const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
+        $("s4Head").style.opacity = clamp(prog(lt, 0.0, 0.22));
+        $("s4Head").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
+
+        const cardL = spring(prog(lt, 0.08, 0.6), 170, 26);
+        const cardR = spring(prog(lt, 0.16, 0.6), 170, 26);
+        $("s4Left").style.opacity = clamp(prog(lt, 0.08, 0.25));
+        $("s4Left").style.transform = `translate3d(0, ${(1 - cardL) * 34}px, 0)`;
+        $("s4Right").style.opacity = clamp(prog(lt, 0.16, 0.25));
+        $("s4Right").style.transform = `translate3d(0, ${(1 - cardR) * 34}px, 0)`;
+
+        // Beat sequence inside Scene 4:
+        // 0.0s - 1.5s: Base CV in Classic Academic -> cursor moves to "Tailor CV with AI" and clicks at 1.45s
+        // 1.5s - 3.0s: AI adapts CV for Nova Labs (headline, summary, project order update + green pulse + checklist items pop)
+        // 3.0s - 4.3s: Cursor clicks "Editorial Executive" template at 3.15s -> A4 paper switches smoothly
+        // 4.3s - 6.0s: Cursor clicks "Modern Two-Column" template at 4.45s -> A4 paper switches to crisp two-column A4!
+
+        const isTailored = lt >= 1.55;
+        $("modeBase").classList.toggle("active", !isTailored);
+        $("modeTailor").classList.toggle("active", isTailored);
+        $("s4TailorBadge").textContent = isTailored ? "Tailored for role" : "Base profile CV";
+
+        $("a4RoleText").textContent = isTailored
+          ? "Data Science Intern, Nova Labs"
+          : "M2 Data Science, ENSIIE";
+        $("a4SummaryText").textContent = isTailored
+          ? "M2 Data Science candidate targeting Data Science Intern at Nova Labs. Proven experience building automated LLM evaluation pipelines in Python, SQL, and FastAPI."
+          : "Engineering student specializing in Data Science and software systems. Experienced in Python, SQL, and building analytics tooling.";
+
+        // Adaptation highlights pop in sequentially after Tailor click
+        ["ad1", "ad2", "ad3", "ad4"].forEach((id, i) => {
+          if (!isTailored) {
+            $(id).style.opacity = 0.34;
+            $(id).style.transform = "translate3d(0, 0, 0)";
+          } else {
+            const p = spring(prog(lt, 1.55 + i * 0.14, 0.42), 240, 26);
+            $(id).style.opacity = 0.34 + 0.66 * clamp(prog(lt, 1.55 + i * 0.14, 0.18));
+            $(id).style.transform = `translate3d(${(1 - p) * 14}px, 0, 0)`;
+          }
+        });
+
+        // Template switching across 3 classic templates
+        let tpl = "tpl-classic";
+        if (lt >= 4.5) tpl = "tpl-modern";
+        else if (lt >= 3.2) tpl = "tpl-editorial";
+
+        $("a4Paper").className = `a4-paper ${tpl}`;
+        $("tplClassic").classList.toggle("active", tpl === "tpl-classic");
+        $("tplEditorial").classList.toggle("active", tpl === "tpl-editorial");
+        $("tplModern").classList.toggle("active", tpl === "tpl-modern");
+
+        // Green pulse ring on A4 paper when tailored or template switches
+        let ringOp = 0;
+        if (lt >= 1.55 && lt < 2.35) ringOp = Math.sin(prog(lt, 1.55, 0.8) * Math.PI);
+        else if (lt >= 3.2 && lt < 3.85) ringOp = Math.sin(prog(lt, 3.2, 0.65) * Math.PI) * 0.8;
+        else if (lt >= 4.5 && lt < 5.15) ringOp = Math.sin(prog(lt, 4.5, 0.65) * Math.PI) * 0.8;
+        $("a4Ring").style.opacity = ringOp;
+
+        // Subtle continuous paper zoom + micro-tilt so A4 sheet feels tactile and alive
+        const a4Scale = 0.992 + lt * 0.003;
+        $("a4Paper").style.transform = `scale(${a4Scale})`;
+
+        // Cursor choreography across 3 clicks: Tailor CV (1.45s) -> Editorial Executive (3.15s) -> Modern Two-Column (4.45s)
+        $("s4TailorCvBtn").style.transform = "scale(1)";
+        $("tplEditorial").style.transform = "scale(1)";
+        $("tplModern").style.transform = "scale(1)";
+
+        if (lt >= 0.7 && lt <= 5.25) {
+          let cx = 270, cy = 945, sc = 1;
+          if (lt < 1.8) {
+            const p = easeInOutQuart(prog(lt, 0.7, 0.7));
+            cx = 580 - p * 315;
+            cy = 720 + p * 222;
+            const clicking = lt >= 1.4 && lt <= 1.56;
+            sc = clicking ? 0.86 : 1;
+            if (clicking) $("s4TailorCvBtn").style.transform = "scale(0.95)";
+          } else if (lt < 3.5) {
+            const p = easeInOutQuart(prog(lt, 2.35, 0.75));
+            cx = 265 + p * 220;
+            cy = 942 - p * 490;
+            const clicking = lt >= 3.1 && lt <= 3.26;
+            sc = clicking ? 0.86 : 1;
+            if (clicking) $("tplEditorial").style.transform = "scale(0.95)";
+          } else {
+            const p = easeInOutQuart(prog(lt, 3.65, 0.75));
+            cx = 485 + p * 235;
+            cy = 452;
+            const clicking = lt >= 4.4 && lt <= 4.56;
+            sc = clicking ? 0.86 : 1;
+            if (clicking) $("tplModern").style.transform = "scale(0.95)";
+          }
+          setCursor(true, cx, cy, sc);
+        }
+        return;
+      }
+
+      // =====================================================
+      // SCENE 5: 19.5s -> 25.0s (ATS CV Match + Cover Letter Studio)
+      // =====================================================
+      if (t < 25.0) {
+        const lt = t - 19.5; // 0 -> 5.5
+        $("s5").style.display = "block";
+
+        const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
+        $("s5Head").style.opacity = clamp(prog(lt, 0.0, 0.22));
+        $("s5Head").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
+
+        const cvCardP = spring(prog(lt, 0.04, 0.6), 170, 25);
+        $("s5CvCard").style.opacity = clamp(prog(lt, 0.04, 0.22));
+        $("s5CvCard").style.transform = `translate3d(${(1 - cvCardP) * -70}px, ${-lt * 2.2}px, 0)`;
+        const scoreVal = Math.round(easeOutCubic(prog(lt, 0.15, 0.9)) * 88);
+        $("s5ScoreRing").textContent = `${scoreVal}`;
+
+        const drawerP = spring(prog(lt, 0.08, 0.65), 170, 25);
+        $("s5Drawer").style.opacity = clamp(prog(lt, 0.08, 0.22));
+        $("s5Drawer").style.transform = `translate3d(${(1 - drawerP) * 120}px, ${-lt * 2.2}px, 0)`;
+
+        ["sc1", "sc2", "sc3", "sc4"].forEach((id, i) => {
+          const sp = spring(prog(lt, 0.38 + i * 0.1, 0.4), 300, 26);
+          $(id).style.opacity = clamp(prog(lt, 0.38 + i * 0.1, 0.15));
+          $(id).style.transform = `scale(${0.8 + 0.2 * sp})`;
+        });
+
+        // Cursor clicks Draft with AI at lt = 1.15s
+        if (lt >= 0.55 && lt <= 1.65) {
+          const cp = easeInOutQuart(prog(lt, 0.55, 0.55));
+          const cx = 1320 + cp * 360;
+          const cy = 460 - cp * 172;
+          const clicking = lt >= 1.1 && lt <= 1.26;
+          setCursor(true, cx, cy, clicking ? 0.85 : 1);
+          $("s5TailorBtn").style.transform = clicking ? "scale(0.95)" : "scale(1)";
+        } else {
+          $("s5TailorBtn").style.transform = "scale(1)";
+        }
+
+        const streamP = easeOutCubic(prog(lt, 1.3, 3.2));
+        const charCount = Math.floor(streamP * LETTER_TEXT.length);
+        const visibleText = LETTER_TEXT.slice(0, charCount);
+        $("s5LetterPaper").textContent = visibleText + (lt >= 1.3 && lt < 4.6 ? "|" : "");
+        const words = visibleText.trim() ? visibleText.trim().split(/\s+/).length : 0;
+        $("s5WordCount").textContent = words ? `${words} words drafted` : "Ready to draft";
+        return;
+      }
+
+      // =====================================================
+      // SCENE 6: 25.0s -> 30.5s (5-Stage Pipeline & Drag Drop)
+      // =====================================================
+      if (t < 30.5) {
+        const lt = t - 25.0; // 0 -> 5.5
+        $("s6").style.display = "block";
+
+        const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
+        $("s6Head").style.opacity = clamp(prog(lt, 0.0, 0.22));
+        $("s6Head").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
+
+        const wrapP = spring(prog(lt, 0.08, 0.6), 170, 26);
+        $("s6Wrap").style.opacity = clamp(prog(lt, 0.08, 0.25));
+        $("s6Wrap").style.transform = `translate3d(0, ${(1 - wrapP) * 32}px, 0) scale(${0.992 + lt * 0.0022})`;
+
         const startX = 448, startY = 228;
         const endX = 878, endY = 228;
 
-        // Cursor arrives at card (0.7s -> 1.4s), drags (1.6s -> 2.7s), drops at 2.7s
-        const dragP = easeInOutQuart(prog(lt, 1.6, 1.1));
+        const dragP = easeInOutQuart(prog(lt, 1.65, 1.15));
         const lift = Math.sin(dragP * Math.PI);
         const cardX = startX + (endX - startX) * dragP;
         const cardY = startY - lift * 28;
@@ -1690,145 +2424,93 @@ Camille Laurent`;
         dc.style.top = `${cardY}px`;
         dc.style.transform = `rotate(${cardRot}deg) scale(${1 + lift * 0.035})`;
 
-        // Highlight drop lane while dragging over it
         $("laneInterview").classList.toggle("highlight", dragP > 0.35 && dragP < 0.98);
 
-        // Cursor path
-        if (lt >= 0.6 && lt <= 3.5) {
+        if (lt >= 0.65 && lt <= 3.65) {
           let cx, cy, sc = 1;
-          if (lt < 1.55) {
-            const ap = easeInOutQuart(prog(lt, 0.6, 0.85));
+          if (lt < 1.6) {
+            const ap = easeInOutQuart(prog(lt, 0.65, 0.85));
             cx = 400 + ap * 330;
-            cy = 760 - ap * 120;
-          } else if (lt <= 2.75) {
+            cy = 760 - ap * 130;
+          } else if (lt <= 2.85) {
             cx = 110 + cardX + 180;
-            cy = 402 + cardY + 55;
+            cy = 384 + cardY + 55;
             sc = 0.88;
           } else {
-            const ep = easeOutCubic(prog(lt, 2.75, 0.5));
+            const ep = easeOutCubic(prog(lt, 2.85, 0.5));
             cx = 110 + endX + 180 + ep * 70;
-            cy = 402 + endY + 55 + ep * 40;
+            cy = 384 + endY + 55 + ep * 40;
           }
           setCursor(true, cx, cy, sc);
         }
 
-        // On drop (lt >= 2.7s): smoothly animate ledger bar + counts + toast
-        const dropP = spring(prog(lt, 2.7, 0.55), 220, 26);
+        const dropP = spring(prog(lt, 2.8, 0.55), 220, 26);
         $("segApplied").style.width = `${50 - 25 * dropP}%`;
         $("segInterview").style.width = `${25 + 25 * dropP}%`;
-        const dropped = lt >= 2.7;
+        const dropped = lt >= 2.8;
         $("cntApplied").textContent = dropped ? "1" : "2";
         $("cntInterview").textContent = dropped ? "2" : "1";
         $("badgeApplied").textContent = dropped ? "1" : "2";
         $("badgeInterview").textContent = dropped ? "2" : "1";
         $("dragStatusPill").textContent = dropped ? "Interview" : "Applied";
         $("dragStatusPill").className = dropped ? "pill-spruce" : "pill-cobalt";
-        $("s3Conversion").textContent = dropped
+        $("s6Conversion").textContent = dropped
           ? "Response rate 75%   |   4 active applications"
           : "Response rate 67%   |   4 active applications";
 
-        const toastP = spring(prog(lt, 2.8, 0.45), 240, 26);
-        $("s3Toast").style.opacity = clamp(prog(lt, 2.8, 0.18));
-        $("s3Toast").style.transform = `translate3d(0, ${(1 - toastP) * 24}px, 0)`;
+        const toastP = spring(prog(lt, 2.9, 0.45), 240, 26);
+        $("s6Toast").style.opacity = clamp(prog(lt, 2.9, 0.18));
+        $("s6Toast").style.transform = `translate3d(0, ${(1 - toastP) * 24}px, 0)`;
         return;
       }
 
       // =====================================================
-      // SCENE 4: 13.0s -> 18.0s (Cover Letter Studio Drawer)
+      // SCENE 7: 30.5s -> 34.5s (Sidebar, Follow-Ups, Prep & Dark Mode)
       // =====================================================
-      if (t < 18.0) {
-        const lt = t - 13.0; // 0 -> 5.0
-        $("s4").style.display = "block";
+      if (t < 34.5) {
+        const lt = t - 30.5; // 0 -> 4.0
+        $("s7").style.display = "block";
 
-        const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
-        $("s4Head").style.opacity = clamp(prog(lt, 0.0, 0.22));
-        $("s4Head").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
-
-        const cvCardP = spring(prog(lt, 0.04, 0.6), 170, 25);
-        $("s4CvCard").style.opacity = clamp(prog(lt, 0.04, 0.22));
-        $("s4CvCard").style.transform = `translate3d(${(1 - cvCardP) * -70}px, ${-lt * 2.5}px, 0)`;
-        const scoreVal = Math.round(easeOutCubic(prog(lt, 0.15, 0.9)) * 84);
-        $("s4ScoreRing").textContent = `${scoreVal}`;
-
-        const drawerP = spring(prog(lt, 0.08, 0.65), 170, 25);
-        $("s4Drawer").style.opacity = clamp(prog(lt, 0.08, 0.22));
-        $("s4Drawer").style.transform = `translate3d(${(1 - drawerP) * 120}px, ${-lt * 2.5}px, 0)`;
-
-        // Matched skills pop in sequentially
-        ["sc1", "sc2", "sc3"].forEach((id, i) => {
-          const sp = spring(prog(lt, 0.4 + i * 0.12, 0.4), 300, 26);
-          $(id).style.opacity = clamp(prog(lt, 0.4 + i * 0.12, 0.15));
-          $(id).style.transform = `scale(${0.8 + 0.2 * sp})`;
-        });
-
-        // Cursor clicks Tailor with AI at lt = 1.15s
-        if (lt >= 0.55 && lt <= 1.65) {
-          const cp = easeInOutQuart(prog(lt, 0.55, 0.55));
-          const cx = 1320 + cp * 365;
-          const cy = 420 - cp * 202;
-          const clicking = lt >= 1.1 && lt <= 1.26;
-          setCursor(true, cx, cy, clicking ? 0.85 : 1);
-          $("s4TailorBtn").style.transform = clicking ? "scale(0.95)" : "scale(1)";
-        } else {
-          $("s4TailorBtn").style.transform = "scale(1)";
-        }
-
-        // Stream cover letter text smoothly (1.3s -> 4.3s)
-        const streamP = easeOutCubic(prog(lt, 1.3, 3.0));
-        const charCount = Math.floor(streamP * LETTER_TEXT.length);
-        const visibleText = LETTER_TEXT.slice(0, charCount);
-        $("s4LetterPaper").textContent = visibleText + (lt >= 1.3 && lt < 4.4 ? "|" : "");
-        const words = visibleText.trim() ? visibleText.trim().split(/\s+/).length : 0;
-        $("s4WordCount").textContent = words ? `${words} words drafted` : "Ready to tailor";
-        return;
-      }
-
-      // =====================================================
-      // SCENE 5: 18.0s -> 21.0s (Follow-ups + Light/Dark Sweep)
-      // =====================================================
-      if (t < 21.0) {
-        const lt = t - 18.0; // 0 -> 3.0
-        $("s5").style.display = "block";
-
-        // Smooth diagonal/vertical daylight-to-dark wipe across the screen (0.75s -> 2.15s)
-        const sweepP = easeInOutQuart(prog(lt, 0.75, 1.4));
+        const sweepP = easeInOutQuart(prog(lt, 1.0, 1.6));
         const splitX = Math.round(1920 * (1 - sweepP));
-        $("s5DarkLayer").style.clipPath = `inset(0 0 0 ${splitX}px)`;
-        const div = $("s5Divider");
+        $("s7DarkLayer").style.clipPath = `inset(0 0 0 ${splitX}px)`;
+        const div = $("s7Divider");
         div.style.left = `${splitX}px`;
         div.style.opacity = sweepP > 0.01 && sweepP < 0.99 ? 1 : 0;
 
-        // Subtle continuous vertical micro-drift so nothing is frozen
-        const drift = lt * 6;
-        $("s5").style.transform = `scale(${1 + lt * 0.004}) translate3d(0, ${-drift * 0.3}px, 0)`;
+        const drift = lt * 5;
+        $("s7").style.transform = `scale(${1 + lt * 0.0035}) translate3d(0, ${-drift * 0.25}px, 0)`;
         return;
       }
 
       // =====================================================
-      // SCENE 6: 21.0s -> 24.0s (Brand Close & CTA)
+      // SCENE 8: 34.5s -> 38.0s (Brand Close & CTA)
       // =====================================================
-      const lt = t - 21.0; // 0 -> 3.0
-      $("s6").style.display = "block";
-      $("s6Grid").style.transform = `translate3d(0, ${-lt * 12}px, 0)`;
+      const lt = t - 34.5; // 0 -> 3.5
+      $("s8").style.display = "block";
+      $("s8Grid").style.transform = `translate3d(0, ${-lt * 12}px, 0)`;
 
       const brandP = spring(prog(lt, 0.05, 0.6), 160, 24);
-      $("s6Brand").style.opacity = clamp(prog(lt, 0.05, 0.25));
-      $("s6Brand").style.transform = `translate3d(0, ${(1 - brandP) * 28}px, 0)`;
-      $("s6Mark").style.transform = `scaleY(${0.08 + 0.92 * brandP})`;
+      $("s8Brand").style.opacity = clamp(prog(lt, 0.05, 0.25));
+      $("s8Brand").style.transform = `translate3d(0, ${(1 - brandP) * 28}px, 0)`;
+      $("s8Mark").style.transform = `scaleY(${0.08 + 0.92 * brandP})`;
 
-      const tagP = spring(prog(lt, 0.35, 0.65), 160, 24);
-      $("s6Tagline").style.opacity = clamp(prog(lt, 0.35, 0.28));
-      $("s6Tagline").style.transform = `translate3d(0, ${(1 - tagP) * 26}px, 0)`;
+      const tagP = spring(prog(lt, 0.32, 0.62), 160, 24);
+      $("s8Tagline").style.opacity = clamp(prog(lt, 0.32, 0.28));
+      $("s8Tagline").style.transform = `translate3d(0, ${(1 - tagP) * 24}px, 0)`;
 
-      const ctaP = spring(prog(lt, 0.8, 0.55), 220, 25);
-      $("s6Cta").style.opacity = clamp(prog(lt, 0.8, 0.22));
-      $("s6Cta").style.transform = `scale(${0.92 + 0.08 * ctaP}) translate3d(0, ${(1 - ctaP) * 18}px, 0)`;
+      const pilP = easeOutCubic(prog(lt, 0.65, 0.5));
+      $("s8Pillars").style.opacity = pilP;
+      $("s8Pillars").style.transform = `translate3d(0, ${(1 - pilP) * 16}px, 0)`;
 
-      const footP = easeOutCubic(prog(lt, 1.15, 0.45));
-      $("s6Foot").style.opacity = footP;
+      const ctaP = spring(prog(lt, 0.95, 0.55), 220, 25);
+      $("s8Cta").style.opacity = clamp(prog(lt, 0.95, 0.22));
+      $("s8Cta").style.transform = `scale(${0.92 + 0.08 * ctaP}) translate3d(0, ${(1 - ctaP) * 18}px, 0)`;
 
-      // Subtle breathing drift on final hold
-      $("s6Center").style.transform = `scale(${1 + lt * 0.004})`;
+      const footP = easeOutCubic(prog(lt, 1.25, 0.45));
+      $("s8Foot").style.opacity = footP;
+
+      $("s8Center").style.transform = `scale(${1 + lt * 0.0035})`;
     };
 
     document.fonts.ready.then(() => {
