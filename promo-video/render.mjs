@@ -79,26 +79,28 @@ try {
   if (mode === 'probe') {
     const { context, page } = await openReadyPage(browser, url);
     const probes = [
-      ['01_hook.png', 2.4],
-      ['02_offer_capture.png', 7.4],
-      ['03_cv_autofill.png', 12.2],
-      ['04_cv_a4_editorial.png', 17.2],
-      ['05_cv_a4_modern.png', 18.8],
-      ['06_ats_cover_letter.png', 23.8],
-      ['07_pipeline_drag.png', 27.2],
-      ['08_pipeline_dropped.png', 29.3],
-      ['09_light_dark_wipe.png', 32.3],
-      ['10_brand_end.png', 36.8],
+      ['01_hook.png', 2.8],
+      ['02_discover_all_fields.png', 7.2],
+      ['03_discover_saved.png', 9.8],
+      ['04_offer_capture.png', 15.2],
+      ['05_cv_autofill.png', 21.2],
+      ['06_cv_a4_editorial.png', 26.2],
+      ['07_cv_a4_modern.png', 27.4],
+      ['08_cv_a4_dense_latex.png', 28.9],
+      ['09_ats_cover_pitch.png', 34.8],
+      ['10_pipeline_dropped.png', 40.5],
+      ['11_light_dark_obsidian.png', 44.3],
+      ['12_brand_end.png', 50.2],
     ];
     for (const [name, t] of probes) {
       await renderFrameAt(page, t, path.join(PROBE_DIR, name));
       console.log(`Probed ${name} @ t=${t}s`);
     }
-    await renderFrameAt(page, 36.8, path.join(OUT_DIR, 'poster.png'));
+    await renderFrameAt(page, 50.2, path.join(OUT_DIR, 'poster.png'));
     await context.close();
   } else {
     const workers = Number(process.argv[3] || 6);
-    const totalFrames = 38 * 30; // 1140 frames
+    const totalFrames = 52 * 30; // 1560 frames (52.0s @ 30fps)
     const chunkSize = Math.ceil(totalFrames / workers);
     const t0 = Date.now();
     await Promise.all(

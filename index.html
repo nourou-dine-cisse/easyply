@@ -2898,6 +2898,30 @@
       background: rgba(255, 255, 255, 0.25);
     }
     .studio-demo-dots span:first-child { background: #75C7A7; }
+    .studio-demo-mode-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .studio-demo-mode-btn {
+      border: 0;
+      background: transparent;
+      color: #B4CBC2;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .studio-demo-mode-btn.active {
+      background: #20A07B;
+      color: #FFFFFF;
+    }
     .studio-demo-video {
       display: block;
       width: 100%;
@@ -4356,30 +4380,36 @@
 
       <div class="studio-demo-card" aria-label="EasyPly product walkthrough video">
         <div class="studio-demo-head">
-          <span class="studio-demo-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span>See EasyPly in 38 seconds</span>
+          <div style="display:inline-flex;align-items:center;gap:10px;">
+            <span class="studio-demo-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>See EasyPly in 52 seconds</span>
+          </div>
+          <div class="studio-demo-mode-group" role="group" aria-label="Demo audio track">
+            <button type="button" class="studio-demo-mode-btn active" data-demo-track="voiced">Voiceover</button>
+            <button type="button" class="studio-demo-mode-btn" data-demo-track="music">Music only</button>
+          </div>
         </div>
         <video
           id="authDemoVideo"
           class="studio-demo-video"
           controls
           playsinline
-          muted
           loop
           preload="metadata"
           poster="/demo-poster.png"
         >
-          <source src="/demo-video.mp4" type="video/mp4">
+          <source id="authDemoSource" src="/demo-video.mp4" type="video/mp4">
         </video>
         <div class="studio-demo-foot">
           <div class="studio-demo-tags">
-            <span class="studio-demo-tag">CV Auto-Fill</span>
-            <span class="studio-demo-tag">A4 CV Maker</span>
-            <span class="studio-demo-tag">ATS Score /100</span>
-            <span class="studio-demo-tag">AI Letters</span>
+            <span class="studio-demo-tag">Discover 12 Sources</span>
+            <span class="studio-demo-tag">All 10 Majors</span>
+            <span class="studio-demo-tag">4 A4 CV Templates</span>
+            <span class="studio-demo-tag">ATS &amp; Letters</span>
+            <span class="studio-demo-tag">Direct Pitch</span>
             <span class="studio-demo-tag">Pipeline</span>
           </div>
-          <span>Sound optional</span>
+          <span id="authDemoAudioHint">Soft EN voice</span>
         </div>
       </div>
 
@@ -10696,6 +10726,34 @@
     }
 
     $("#discoverSearchBtn")?.addEventListener("click", () => loadDiscoverOffers(false, false));
+
+    // Switch login walkthrough video between Soft English Voiceover and Music-Only tracks
+    $$("[data-demo-track]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.demoTrack === "music" ? "music" : "voiced";
+        $$("[data-demo-track]").forEach((b) => b.classList.toggle("active", b === btn));
+        const vid = $("#authDemoVideo");
+        const srcEl = $("#authDemoSource");
+        const hint = $("#authDemoAudioHint");
+        if (!vid || !srcEl) return;
+        const wasPlaying = !vid.paused;
+        const resumeAt = vid.currentTime || 0;
+        const nextUrl = mode === "music" ? "/demo-video-music.mp4" : "/demo-video.mp4";
+        if (srcEl.getAttribute("src") !== nextUrl) {
+          srcEl.setAttribute("src", nextUrl);
+          vid.load();
+          vid.addEventListener("loadedmetadata", () => {
+            try { vid.currentTime = Math.min(resumeAt, Math.max(0, (vid.duration || 52) - 0.5)); } catch (_) {}
+            if (wasPlaying) vid.play().catch(() => {});
+          }, { once: true });
+        }
+        if (hint) {
+          hint.textContent = mode === "music"
+            ? (currentLanguage === "fr" ? "Musique seule" : "Music only")
+            : (currentLanguage === "fr" ? "Voix douce EN" : "Soft EN voice");
+        }
+      });
+    });
     $("#discoverRefreshBtn")?.addEventListener("click", () => loadDiscoverOffers(true, false));
     $("#discoverLoadMoreBtn")?.addEventListener("click", () => loadDiscoverOffers(false, true));
     ["discoverQuery", "discoverLocation", "discoverCustomBoard"].forEach((id) => {

@@ -2467,6 +2467,18 @@ async def demo_video() -> FileResponse:
     )
 
 
+@app.get("/demo-video-music.mp4", include_in_schema=False)
+async def demo_video_music() -> FileResponse:
+    video_path = Path(__file__).resolve().parent / "public" / "demo-video-music.mp4"
+    if not video_path.exists():
+        raise HTTPException(status_code=404, detail="Music-only demo video not found.")
+    return FileResponse(
+        video_path,
+        media_type="video/mp4",
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
+
+
 @app.get("/demo-poster.png", include_in_schema=False)
 async def demo_poster() -> FileResponse:
     poster_path = Path(__file__).resolve().parent / "public" / "demo-poster.png"

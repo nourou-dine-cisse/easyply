@@ -8,28 +8,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #F5F6F3;
+      --bg-canvas: #F2F4F7;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #ECEFE9;
-      --bg-inset: #F8F9F6;
-      --bg-studio: #13231D;
-      --bg-studio-card: #1B3129;
+      --bg-subtle: #EAECEF;
+      --bg-inset: #F6F7F9;
+      --bg-studio: #0D1814;
+      --bg-studio-card: #162822;
 
-      --ink: #131B18;
-      --ink-2: #42504A;
-      --ink-3: #61706A;
-      --border: #DCE2DD;
-      --border-strong: #BFC9C2;
+      --ink: #0F1419;
+      --ink-2: #4A5562;
+      --ink-3: #717C89;
+      --border: #E4E7EC;
+      --border-strong: #CDD3DC;
 
-      --spruce: #1B5E4B;
-      --spruce-tint: #E4F0EC;
-      --spruce-line: #B8D5CA;
-      --cobalt: #245399;
-      --cobalt-tint: #EAF0FA;
-      --ochre: #9A5708;
-      --ochre-tint: #FDF2E1;
-      --crimson: #A83232;
-      --crimson-tint: #FCECEC;
+      --spruce: #115E49;
+      --spruce-tint: #E5F4EE;
+      --spruce-line: #B5DFCF;
+      --cobalt: #1D5BD6;
+      --cobalt-tint: #EBF2FF;
+      --ochre: #B45309;
+      --ochre-tint: #FEF3C7;
+      --crimson: #C82829;
+      --crimson-tint: #FEECEC;
 
       --font-display: "Newsreader", Georgia, "Iowan Old Style", serif;
       --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -94,30 +94,229 @@
       letter-spacing: 0.02em;
     }
 
-    /* Brand lockup */
+    /* Brand lockup & Vector EasyPly Logo */
     .brand-lockup {
       display: inline-flex;
       align-items: center;
       gap: 16px;
     }
     .brand-mark {
-      width: 58px;
-      height: 58px;
-      border-radius: 15px 15px 15px 4px;
-      background: #2A856B;
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0D4B3B 0%, #167C5F 58%, #20A07B 100%);
+      border: 1.5px solid rgba(110, 231, 183, 0.34);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), 0 10px 26px rgba(0, 0, 0, 0.35);
       color: #FFFFFF;
       display: grid;
       place-items: center;
-      font-family: var(--font-display);
-      font-size: 38px;
-      font-weight: 600;
-      line-height: 1;
+      flex: none;
+    }
+    .brand-mark svg {
+      width: 40px;
+      height: 40px;
+      display: block;
+    }
+    .brand-mark-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0D4B3B 0%, #167C5F 58%, #20A07B 100%);
+      border: 1px solid rgba(110, 231, 183, 0.3);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .brand-mark-sm svg {
+      width: 22px;
+      height: 22px;
+      display: block;
     }
     .brand-word {
-      font-size: 42px;
-      font-weight: 700;
-      letter-spacing: -0.035em;
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
       color: #FFFFFF;
+      line-height: 1;
+    }
+    .brand-word .accent { color: #6EE7B7; }
+    .brand-word-sm {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      line-height: 1;
+    }
+    .brand-word-sm .accent { color: var(--spruce); }
+    .s7-dark .brand-word-sm { color: #F4F6F8; }
+    .s7-dark .brand-word-sm .accent { color: #34D399; }
+
+    /* ========================================
+       SCENE 2 (NEW): MULTI-INDUSTRY DISCOVER LIVE OFFERS
+       ======================================== */
+    #sDiscover { background: var(--bg-canvas); }
+    .sd-wrap {
+      position: absolute;
+      top: 164px;
+      left: 110px;
+      right: 110px;
+      bottom: 58px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .sd-filter-bar {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 14px 36px rgba(15, 20, 25, 0.06);
+    }
+    .sd-filter-top {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr 1.15fr 0.85fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .sd-input {
+      height: 44px;
+      padding: 0 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-inset);
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .sd-input.active {
+      border-color: var(--spruce);
+      background: var(--spruce-tint);
+      color: var(--spruce);
+    }
+    .sd-filter-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .sd-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--spruce-line);
+      background: var(--spruce-tint);
+      color: var(--spruce);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .sd-toggle-pill.off {
+      border-color: var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--ink-2);
+    }
+    .sd-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+    .sd-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(15, 20, 25, 0.06);
+    }
+    .sd-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sd-card-id {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .sd-card-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.22;
+    }
+    .sd-card-sub {
+      font-size: 15px;
+      color: var(--ink-2);
+      margin-top: 3px;
+    }
+    .sd-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sd-desc {
+      font-size: 15px;
+      line-height: 1.44;
+      color: var(--ink-2);
+    }
+    .sd-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .sd-add-btn {
+      padding: 9px 18px;
+      border-radius: 999px;
+      background: #0F1419;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .sd-add-btn.saved {
+      background: var(--spruce-tint);
+      color: var(--spruce);
+      border: 1.5px solid var(--spruce-line);
+    }
+    .sd-load-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .sd-load-pill {
+      padding: 8px 20px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-inset);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 700;
     }
 
     /* Shared UI primitives */
@@ -546,9 +745,9 @@
     }
     .tpl-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 18px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
     }
     .tpl-pill {
       padding: 12px 10px;
@@ -635,6 +834,35 @@
       padding: 0;
       border-top: none;
     }
+    .a4-paper.tpl-dense {
+      padding: 18px 22px;
+      border-top: none;
+      font-family: "Times New Roman", Georgia, serif;
+      gap: 8px;
+    }
+    .a4-paper.tpl-dense .a4-head {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 2px;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid #0F1419;
+    }
+    .a4-paper.tpl-dense .a4-name {
+      font-size: 21px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .a4-paper.tpl-dense .a4-contact { text-align: center; font-size: 9.8px; }
+    .a4-paper.tpl-dense .a4-sec-title {
+      font-size: 9.8px;
+      color: #0F1419;
+      border-bottom: 1px solid #0F1419;
+      margin-bottom: 3px;
+    }
+    .a4-paper.tpl-dense .a4-body-text,
+    .a4-paper.tpl-dense .a4-bullet { font-size: 10.3px; line-height: 1.32; }
+    .a4-paper.tpl-dense .a4-single-col { gap: 8px; }
     .a4-single-col {
       display: flex;
       flex-direction: column;
@@ -1163,12 +1391,12 @@
       isolation: isolate;
     }
     .s7-dark {
-      background: #101714;
-      color: #E7EEEA;
+      background: #090B0E;
+      color: #F4F6F8;
       z-index: 10;
     }
-    .s7-dark .scene-headline { color: #E7EEEA; }
-    .s7-dark .scene-step-tag { background: #1D382E; border-color: #2E4E42; color: #75C7A7; }
+    .s7-dark .scene-headline { color: #F4F6F8; }
+    .s7-dark .scene-step-tag { background: #122922; border-color: #1F4A3D; color: #34D399; }
     .s7-grid {
       position: absolute;
       top: 168px;
@@ -1176,23 +1404,23 @@
       right: 110px;
       bottom: 62px;
       display: grid;
-      grid-template-columns: 320px 1.15fr 1fr;
+      grid-template-columns: 330px 1.15fr 1fr;
       gap: 24px;
     }
     .s7-panel {
       border-radius: 22px;
       border: 1.5px solid var(--border);
       background: var(--bg-surface);
-      padding: 28px;
+      padding: 26px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 20px 50px rgba(19, 35, 29, 0.08);
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(15, 20, 25, 0.08);
     }
     .s7-dark .s7-panel {
-      background: #17201C;
-      border-color: #2E3C34;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      background: #13161B;
+      border-color: #242A33;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52);
     }
     .s7-panel-head {
       display: flex;
@@ -1237,7 +1465,7 @@
       border: 1.5px solid var(--border);
       background: var(--bg-inset);
     }
-    .s7-dark .s7-row { background: #1B2520; border-color: #2E3C34; }
+    .s7-dark .s7-row { background: #1A1E25; border-color: #262D37; }
     .s7-row strong { display: block; font-size: 19px; color: var(--ink); }
     .s7-row span { display: block; font-size: 15.5px; color: var(--ink-3); margin-top: 3px; }
     .s7-dark .s7-row strong { color: #E7EEEA; }
@@ -1384,11 +1612,147 @@
       <div id="s1Wipe"></div>
     </section>
 
-    <!-- SCENE 2: QUICK OFFER CAPTURE & AI SUMMARY (3.5s -> 8.5s) -->
+    <!-- SCENE 2 (NEW): MULTI-INDUSTRY DISCOVER LIVE OFFERS (4.5s -> 11.5s) -->
+    <section id="sDiscover" class="scene">
+      <div class="scene-title-bar" id="sdHead">
+        <h1 class="scene-headline">Discover live offers across every major.</h1>
+        <span class="scene-step-tag">01 / Multi-Industry Discovery (12 Sources)</span>
+      </div>
+      <div class="sd-wrap" id="sdWrap">
+        <div class="sd-filter-bar" id="sdFilterBar">
+          <div class="sd-filter-top">
+            <div class="sd-input" id="sdQueryBox"><span>Keywords (Mechanical, Biotech, Finance, Hotel, AI)</span></div>
+            <div class="sd-input"><span>Europe &amp; Remote</span></div>
+            <div class="sd-input active" id="sdFieldBox"><span>All 10 fields &amp; majors</span><span>&#9662;</span></div>
+            <div class="sd-input"><span>All 12 sources</span><span>&#9662;</span></div>
+            <div class="action-btn-lg" style="height:44px;font-size:15.5px;padding:0 20px;border-radius:999px;">Search live</div>
+          </div>
+          <div class="sd-filter-bottom">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="sd-toggle-pill" id="sdScoreToggle">&#10003; Rank by profile score (optional)</span>
+              <span>4,096 live offers scanned across Bosch, Eurofins, Accor, SpaceX, Dataiku, Stripe &amp; more</span>
+            </div>
+            <span class="pill-spruce" id="sdModeBadge">10 disciplines</span>
+          </div>
+        </div>
+
+        <div class="sd-grid">
+          <div class="sd-card" id="sdCard1">
+            <div>
+              <div class="sd-card-top">
+                <div class="sd-card-id">
+                  <span class="mono" style="background:#E5F4EE;color:#115E49;width:46px;height:46px;font-size:19px;">B</span>
+                  <div>
+                    <div class="sd-card-title">Mechanical Design Engineer</div>
+                    <div class="sd-card-sub">Bosch | Lyon, France</div>
+                  </div>
+                </div>
+                <span class="pill-spruce tabular" id="sdScore1">Match 94/100</span>
+              </div>
+              <div class="sd-badges" style="margin-top:12px;">
+                <span class="pill-neutral">SmartRecruiters</span>
+                <span class="pill-cobalt">Mechanical &amp; Manufacturing</span>
+                <span class="pill-spruce">SolidWorks</span>
+                <span class="pill-spruce">CATIA</span>
+              </div>
+              <p class="sd-desc" style="margin-top:10px;">Design thermal and mechanical assemblies using SolidWorks, CATIA, and ANSYS FEA.</p>
+            </div>
+            <div class="sd-foot">
+              <span style="font-size:14.5px;color:var(--ink-2);font-weight:600;">View original posting</span>
+              <span class="sd-add-btn" id="sdSaveBtn1">+ Add to pipeline</span>
+            </div>
+          </div>
+
+          <div class="sd-card" id="sdCard2">
+            <div>
+              <div class="sd-card-top">
+                <div class="sd-card-id">
+                  <span class="mono" style="background:#EBF2FF;color:#1D5BD6;width:46px;height:46px;font-size:19px;">E</span>
+                  <div>
+                    <div class="sd-card-title">Clinical Research Associate</div>
+                    <div class="sd-card-sub">Eurofins | Geneva, Switzerland</div>
+                  </div>
+                </div>
+                <span class="pill-spruce tabular" id="sdScore2">Match 91/100</span>
+              </div>
+              <div class="sd-badges" style="margin-top:12px;">
+                <span class="pill-neutral">SmartRecruiters</span>
+                <span class="pill-cobalt">Biotech &amp; Healthcare</span>
+                <span class="pill-spruce">Clinical Trials</span>
+                <span class="pill-spruce">GMP</span>
+              </div>
+              <p class="sd-desc" style="margin-top:10px;">Coordinate analytical chemistry assays, GMP quality protocols, and clinical documentation.</p>
+            </div>
+            <div class="sd-foot">
+              <span style="font-size:14.5px;color:var(--ink-2);font-weight:600;">View original posting</span>
+              <span class="sd-add-btn">+ Add to pipeline</span>
+            </div>
+          </div>
+
+          <div class="sd-card" id="sdCard3">
+            <div>
+              <div class="sd-card-top">
+                <div class="sd-card-id">
+                  <span class="mono" style="background:#FEF3C7;color:#B45309;width:46px;height:46px;font-size:19px;">D</span>
+                  <div>
+                    <div class="sd-card-title">Data Science &amp; AI Intern</div>
+                    <div class="sd-card-sub">Dataiku | Paris, France</div>
+                  </div>
+                </div>
+                <span class="pill-spruce tabular" id="sdScore3">Match 98/100</span>
+              </div>
+              <div class="sd-badges" style="margin-top:12px;">
+                <span class="pill-neutral">Greenhouse</span>
+                <span class="pill-cobalt">Software, Data &amp; AI</span>
+                <span class="pill-spruce">Python</span>
+                <span class="pill-spruce">SQL</span>
+              </div>
+              <p class="sd-desc" style="margin-top:10px;">Build scalable AI workflows, LLM evaluation benchmarks, and enterprise analytics pipelines.</p>
+            </div>
+            <div class="sd-foot">
+              <span style="font-size:14.5px;color:var(--ink-2);font-weight:600;">View original posting</span>
+              <span class="sd-add-btn">+ Add to pipeline</span>
+            </div>
+          </div>
+
+          <div class="sd-card" id="sdCard4">
+            <div>
+              <div class="sd-card-top">
+                <div class="sd-card-id">
+                  <span class="mono" style="background:#EEEAF6;color:#533E82;width:46px;height:46px;font-size:19px;">A</span>
+                  <div>
+                    <div class="sd-card-title">Hotel Operations Manager</div>
+                    <div class="sd-card-sub">Accor | Paris, France</div>
+                  </div>
+                </div>
+                <span class="pill-cobalt tabular" id="sdScore4">Match 86/100</span>
+              </div>
+              <div class="sd-badges" style="margin-top:12px;">
+                <span class="pill-neutral">SmartRecruiters</span>
+                <span class="pill-cobalt">Hospitality &amp; Retail</span>
+                <span class="pill-spruce">Operations</span>
+              </div>
+              <p class="sd-desc" style="margin-top:10px;">Lead daily guest experience, revenue planning, and hospitality operations across flagship properties.</p>
+            </div>
+            <div class="sd-foot">
+              <span style="font-size:14.5px;color:var(--ink-2);font-weight:600;">View original posting</span>
+              <span class="sd-add-btn">+ Add to pipeline</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sd-load-bar" id="sdLoadBar">
+          <span>Showing 36 of 4,096 matching live offers (disable score anytime for unbiased search)</span>
+          <span class="sd-load-pill">Load 36 more jobs</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3: QUICK OFFER CAPTURE & AI SUMMARY (11.5s -> 16.5s) -->
     <section id="s2" class="scene">
       <div class="scene-title-bar" id="s2Head">
         <h1 class="scene-headline">Save any job offer before it disappears.</h1>
-        <span class="scene-step-tag">01 / Quick Capture &amp; AI Summary</span>
+        <span class="scene-step-tag">02 / Quick Capture &amp; AI Summary</span>
       </div>
       <div class="two-col-workspace" id="s2Workspace">
         <div class="card-surface" id="s2Left">
@@ -1455,11 +1819,11 @@
       </div>
     </section>
 
-    <!-- SCENE 3: CV UPLOAD & AUTO-FILL PROFILE (8.5s -> 13.5s) -->
+    <!-- SCENE 4: CV UPLOAD & MULTI-UNI PROFILE AUTO-FILL (16.5s -> 23.0s) -->
     <section id="s3" class="scene">
       <div class="scene-title-bar" id="s3Head">
         <h1 class="scene-headline">Upload your CV once. Auto-fill your profile.</h1>
-        <span class="scene-step-tag">02 / Profile &amp; CV Auto-Fill</span>
+        <span class="scene-step-tag">03 / Multi-Uni Profile &amp; CV Auto-Fill</span>
       </div>
       <div class="two-col-workspace" id="s3Workspace">
         <div class="card-surface" id="s3Left">
@@ -1467,17 +1831,17 @@
           <div class="cv-drop-card" id="s3DropCard">
             <div class="cv-file-icon">PDF</div>
             <div>
-              <div style="font-size:21px;font-weight:700;color:var(--ink);" id="s3FileName">camille_laurent_cv.pdf</div>
-              <div style="font-size:15.5px;color:var(--ink-2);margin-top:4px;">148 KB | Parsed into education, skills, projects, and experience</div>
+              <div style="font-size:21px;font-weight:700;color:var(--ink);" id="s3FileName">mouhamed_cisse_cv.pdf</div>
+              <div style="font-size:15.5px;color:var(--ink-2);margin-top:4px;">148 KB | Extracts summary, links, multi-university education, skills &amp; projects</div>
             </div>
           </div>
           <div class="raw-posting">
-            Education: ENSIIE Engineering School, M2 Data Science (2024 to 2026)<br><br>
-            Technical Skills: Python, SQL, FastAPI, Docker, Machine Learning, React<br><br>
-            Projects:<br>
-            - Built a real-time LLM evaluation benchmark pipeline in Python and SQL<br>
-            - Created an analytics dashboard tracking latency across production models<br><br>
-            Experience: Data Analytics Intern at Kestrel Health, automated weekly KPIs
+            Summary: Applied Math &amp; AI Engineering student seeking a 6-month internship in Paris.<br><br>
+            Links: linkedin.com/in/mouhamed | github.com/mouhamed | mouhamed.dev<br><br>
+            Education:<br>
+            - Universite Paris-Saclay, MSc Artificial Intelligence (2025 to 2026) | Deep Learning, NLP<br>
+            - ENSIIE Engineering School, Diplome d'Ingenieur (2023 to 2026) | Applied Math, CS<br><br>
+            Skills: Python, SQL, FastAPI, Docker, Machine Learning, React
           </div>
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <div class="action-btn-lg" id="s3ImportBtn">Extract profile with AI</div>
@@ -1491,7 +1855,7 @@
             <span class="load-dot" id="s3d1"></span>
             <span class="load-dot" id="s3d2"></span>
             <span class="load-dot" id="s3d3"></span>
-            <span style="font-size:15px;font-weight:700;color:var(--spruce);margin-left:6px;">Parsing education, skills, projects &amp; experience</span>
+            <span style="font-size:15px;font-weight:700;color:var(--spruce);margin-left:6px;">Parsing summary, links, universities, skills &amp; projects</span>
           </div>
           <div class="skel-wrap" id="s3Skeleton">
             <div class="skel-box" style="height:82px;"></div>
@@ -1501,11 +1865,15 @@
           </div>
           <div id="s3ResultContent" class="res-wrap" style="gap:13px;">
             <div class="profile-sec-card" id="pf1">
-              <div class="profile-sec-head"><span>Education</span><span style="color:var(--ink-3);">Verified</span></div>
-              <div class="profile-sec-text"><strong>ENSIIE Engineering School</strong>, M2 Data Science (2024 to 2026)</div>
+              <div class="profile-sec-head"><span>Profile Summary &amp; Links</span><span style="color:var(--spruce);">Clickable on CVs</span></div>
+              <div class="profile-sec-text">Final-year AI &amp; Engineering student | <strong>LinkedIn</strong> &nbsp;|&nbsp; <strong>GitHub</strong> &nbsp;|&nbsp; <strong>mouhamed.dev</strong></div>
             </div>
             <div class="profile-sec-card" id="pf2">
-              <div class="profile-sec-head"><span>Core Skills</span><span style="color:var(--ink-3);">6 extracted</span></div>
+              <div class="profile-sec-head"><span>Multi-University Education</span><span style="color:var(--ink-3);">2 degrees + coursework</span></div>
+              <div class="profile-sec-text"><strong>Universite Paris-Saclay</strong> (M2 AI, 2025 to 2026) &amp; <strong>ENSIIE</strong> (Ingenieur, 2023 to 2026)</div>
+            </div>
+            <div class="profile-sec-card" id="pf3">
+              <div class="profile-sec-head"><span>Core Skills</span><span style="color:var(--ink-3);">Cross-discipline ready</span></div>
               <div class="kw-chips">
                 <span class="pill-spruce">Python</span>
                 <span class="pill-spruce">SQL</span>
@@ -1515,16 +1883,12 @@
                 <span class="pill-spruce">React</span>
               </div>
             </div>
-            <div class="profile-sec-card" id="pf3">
-              <div class="profile-sec-head"><span>Projects</span><span style="color:var(--ink-3);">Used in CVs &amp; letters</span></div>
-              <div class="profile-sec-text">Built real-time LLM evaluation benchmark pipeline in Python and SQL. Created production model latency dashboard.</div>
-            </div>
             <div class="profile-sec-card" id="pf4">
-              <div class="profile-sec-head"><span>Experience</span><span style="color:var(--ink-3);">Auto-filled</span></div>
-              <div class="profile-sec-text"><strong>Data Analytics Intern, Kestrel Health</strong>: automated weekly KPI reporting pipelines and reduced manual work by 6h/week.</div>
+              <div class="profile-sec-head"><span>Projects &amp; Experience</span><span style="color:var(--ink-3);">Auto-ranked per role</span></div>
+              <div class="profile-sec-text">Real-time LLM evaluation benchmark pipeline in Python and SQL; Data Analytics Intern at Kestrel Health.</div>
             </div>
             <div class="kw-bar" id="s3FootBar">
-              <span>Powers CV Maker, ATS CV Match, and Cover Letter Studio automatically.</span>
+              <span>Powers Discover ranking, A4 CV Maker, ATS Match, and Direct Pitch automatically.</span>
               <span style="color:var(--spruce);font-weight:700;">GDPR compliant</span>
             </div>
           </div>
@@ -1532,11 +1896,11 @@
       </div>
     </section>
 
-    <!-- SCENE 4: CREATE & ADAPT A4 CVS FOR EVERY ROLE (13.5s -> 19.5s) -->
+    <!-- SCENE 5: CREATE & ADAPT 4-TEMPLATE A4 CVS (23.0s -> 30.0s) -->
     <section id="s4" class="scene">
       <div class="scene-title-bar" id="s4Head">
         <h1 class="scene-headline">Create or adapt an A4 CV for every role.</h1>
-        <span class="scene-step-tag">03 / CV Maker &amp; Job-Tailored A4</span>
+        <span class="scene-step-tag">04 / 4-Template A4 CV Studio</span>
       </div>
       <div class="s4-cv-workspace" id="s4Workspace">
         <div class="card-surface" id="s4Left">
@@ -1558,11 +1922,12 @@
             <span class="pill-spruce" id="s4TailorBadge">Tailored</span>
           </div>
 
-          <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:8px;">Classic ready-to-use templates</div>
+          <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:8px;">4 publication-grade templates</div>
           <div class="tpl-row">
             <div class="tpl-pill active" id="tplClassic">Classic Academic</div>
             <div class="tpl-pill" id="tplEditorial">Editorial Executive</div>
             <div class="tpl-pill" id="tplModern">Modern Two-Column</div>
+            <div class="tpl-pill" id="tplDense">Dense Technical (LaTeX)</div>
           </div>
 
           <div class="adapt-diff-box">
@@ -1592,10 +1957,10 @@
               <div class="a4-single-col">
                 <div class="a4-head">
                   <div>
-                    <div class="a4-name">Camille Laurent</div>
-                    <div class="a4-role" id="a4RoleText">M2 Data Science Student | ENSIIE Engineering School</div>
+                    <div class="a4-name">Mouhamed Cisse</div>
+                    <div class="a4-role" id="a4RoleText">M2 Data Science Student | ENSIIE &amp; Paris-Saclay</div>
                   </div>
-                  <div class="a4-contact">camille@ensiie.fr | Paris, France | github.com/camillel</div>
+                  <div class="a4-contact">mouhamed@ensiie.fr | Paris | linkedin.com/in/mouhamed | github.com/mouhamed</div>
                 </div>
 
                 <div>
@@ -1655,12 +2020,12 @@
               <div class="a4-two-col">
                 <div class="a4-modern-rail">
                   <div>
-                    <div class="serif" style="font-size:22px;font-weight:600;color:#FFFFFF;line-height:1.12;">Camille<br>Laurent</div>
+                    <div class="serif" style="font-size:22px;font-weight:600;color:#FFFFFF;line-height:1.12;">Mouhamed<br>Cisse</div>
                     <div style="font-size:11px;font-weight:700;color:#75C7A7;margin-top:5px;">Data Science Intern<br>Nova Labs Target</div>
                   </div>
                   <div>
-                    <div class="a4-rail-title">Contact</div>
-                    <div class="a4-rail-text">camille@ensiie.fr<br>Paris, France<br>github.com/camillel</div>
+                    <div class="a4-rail-title">Contact &amp; Links</div>
+                    <div class="a4-rail-text">mouhamed@ensiie.fr<br>Paris, France<br>linkedin.com/in/mouhamed<br>github.com/mouhamed</div>
                   </div>
                   <div>
                     <div class="a4-rail-title">Matched Skills</div>
@@ -1709,11 +2074,11 @@
       </div>
     </section>
 
-    <!-- SCENE 5: ATS CV MATCH SCORE + COVER LETTER STUDIO (19.5s -> 25.0s) -->
+    <!-- SCENE 6: ATS CV MATCH SCORE + COVER LETTER + DIRECT PITCH (30.0s -> 36.5s) -->
     <section id="s5" class="scene">
       <div class="scene-title-bar" id="s5Head">
-        <h1 class="scene-headline">Score your CV. Tailor every cover letter.</h1>
-        <span class="scene-step-tag">04 / ATS Match &amp; Cover Letters</span>
+        <h1 class="scene-headline">Score your CV. Draft letters &amp; direct pitches.</h1>
+        <span class="scene-step-tag">05 / ATS Match, Letters &amp; Direct Pitch</span>
       </div>
       <div class="s5-backdrop-ui" id="s5CvCard">
         <div class="s5-cv-card">
@@ -1753,6 +2118,7 @@
           <div class="drawer-tab-pill">Overview</div>
           <div class="drawer-tab-pill done">Tailored CV &#10003;</div>
           <div class="drawer-tab-pill active">Cover letter</div>
+          <div class="drawer-tab-pill done">Direct Pitch</div>
           <div class="drawer-tab-pill">Interview</div>
         </div>
 
@@ -1784,16 +2150,16 @@
 
         <div class="s5-foot">
           <span id="s5WordCount" class="tabular">Ready to draft</span>
-          <span>Real name anonymized before AI. Private notes never shared.</span>
+          <span style="color:var(--spruce);font-weight:700;">+ Direct Recruiter Pitch ready for 1-click Gmail</span>
         </div>
       </div>
     </section>
 
-    <!-- SCENE 6: 5-STAGE VISUAL PIPELINE & TACTILE BOARD (25.0s -> 30.5s) -->
+    <!-- SCENE 7: 5-STAGE VISUAL PIPELINE & TACTILE BOARD (36.5s -> 42.0s) -->
     <section id="s6" class="scene">
       <div class="scene-title-bar" id="s6Head">
         <h1 class="scene-headline">Track every stage at a glance.</h1>
-        <span class="scene-step-tag">05 / Visual Pipeline &amp; Board</span>
+        <span class="scene-step-tag">06 / Visual Pipeline &amp; Board</span>
       </div>
       <div class="s6-wrap" id="s6Wrap">
         <div class="ledger-strip">
@@ -1888,23 +2254,27 @@
       <div id="s6Toast">Stage updated to Interview.</div>
     </section>
 
-    <!-- SCENE 7: COLLAPSIBLE SIDEBAR, FOLLOW-UPS, INTERVIEW PREP & LIGHT/DARK (30.5s -> 34.5s) -->
+    <!-- SCENE 8: DESKTOP & MOBILE WORKSPACE — REVOLUT LIGHT / OBSIDIAN DARK (42.0s -> 47.5s) -->
     <section id="s7" class="scene">
       <!-- Light base -->
       <div class="s7-layer">
         <div class="scene-title-bar">
-          <h1 class="scene-headline">Every tool in one workspace. Light or dark.</h1>
-          <span class="scene-step-tag">06 / Follow-Ups &amp; Interview Prep</span>
+          <h1 class="scene-headline">Desktop &amp; mobile ready. Light or dark.</h1>
+          <span class="scene-step-tag">07 / Follow-Ups, Mobile &amp; Dark Mode</span>
         </div>
         <div class="s7-grid">
           <div class="s7-panel" style="gap:8px;">
-            <div class="s7-panel-head">
-              <h3>Workspace</h3>
+            <div class="s7-panel-head" style="margin-bottom:6px;">
+              <div style="display:inline-flex;align-items:center;gap:10px;">
+                <span class="brand-mark-sm"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.6C4.5 4.99 4.99 4.5 5.6 4.5H12.4V7.3H7.5V10.6H14.2V13.3H7.5V16.7H17.2V19.5H5.6C4.99 19.5 4.5 19.01 4.5 18.4V5.6Z" fill="#FFFFFF"/><path d="M14.2 4.5H19.5V9.8L17.45 7.75L13.55 11.65L11.65 9.75L15.55 5.85L14.2 4.5Z" fill="#6EE7B7"/></svg></span>
+                <span class="brand-word-sm">easy<span class="accent">ply</span></span>
+              </div>
               <span class="s7-collapse-chip">Hide &#8984;B</span>
             </div>
             <div class="s7-nav-item"><span>Overview</span></div>
             <div class="s7-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
-            <div class="s7-nav-item active"><span>CV Maker</span></div>
+            <div class="s7-nav-item active"><span>Discover Offers</span><span class="pill-spruce">12</span></div>
+            <div class="s7-nav-item"><span>CV Maker</span></div>
             <div class="s7-nav-item"><span>CV Match</span></div>
             <div class="s7-nav-item"><span>Cover Letters</span></div>
             <div class="s7-nav-item"><span>Interview Prep</span></div>
@@ -1912,20 +2282,20 @@
           </div>
           <div class="s7-panel">
             <h3>Needs attention</h3>
-            <div class="s7-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
+            <div class="s7-row"><div><strong>Mechanical Design Intern</strong><span>Bosch, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
             <div class="s7-row"><div><strong>Data Science Intern</strong><span>Nova Labs, Interview</span></div><span class="pill-ochre">Due today</span></div>
-            <div class="s7-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
-            <div class="s7-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
+            <div class="s7-row"><div><strong>Clinical Research Assoc.</strong><span>Eurofins, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
+            <div class="s7-row"><div><strong>Hotel Operations</strong><span>Accor, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
             <div class="s7-panel-foot">
-              <div style="display:flex;justify-content:space-between;align-items:center;"><span>1-click follow-up email</span><span class="pill-spruce">Copy email</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;"><span>Mobile bottom dock &amp; slide-out menu</span><span class="pill-spruce">Responsive</span></div>
             </div>
           </div>
           <div class="s7-panel">
             <h3>Interview prep checklist</h3>
             <div class="s7-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s7-row"><div><strong>Highlight LLM benchmark</strong><span>Tailored A4 CV item</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Highlight tailored project</strong><span>4-template A4 CV</span></div><span class="pill-spruce">Done</span></div>
             <div class="s7-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s7-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
+            <div class="s7-row"><div><strong>Send direct recruiter pitch</strong><span>1-click Gmail launch</span></div><span class="pill-ochre">Next</span></div>
             <div class="s7-panel-foot">
               <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4</span></div>
               <div class="s7-progress-track"><div class="s7-progress-fill"></div></div>
@@ -1934,21 +2304,25 @@
         </div>
       </div>
 
-      <!-- Dark clipped overlay swept across -->
+      <!-- Obsidian Dark clipped overlay swept across -->
       <div class="s7-layer s7-dark" id="s7DarkLayer">
         <div class="scene-title-bar">
-          <h1 class="scene-headline">Every tool in one workspace. Light or dark.</h1>
-          <span class="scene-step-tag">06 / Follow-Ups &amp; Interview Prep</span>
+          <h1 class="scene-headline">Desktop &amp; mobile ready. Light or dark.</h1>
+          <span class="scene-step-tag">07 / Follow-Ups, Mobile &amp; Dark Mode</span>
         </div>
         <div class="s7-grid">
           <div class="s7-panel" style="gap:8px;">
-            <div class="s7-panel-head">
-              <h3>Workspace</h3>
+            <div class="s7-panel-head" style="margin-bottom:6px;">
+              <div style="display:inline-flex;align-items:center;gap:10px;">
+                <span class="brand-mark-sm"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.6C4.5 4.99 4.99 4.5 5.6 4.5H12.4V7.3H7.5V10.6H14.2V13.3H7.5V16.7H17.2V19.5H5.6C4.99 19.5 4.5 19.01 4.5 18.4V5.6Z" fill="#FFFFFF"/><path d="M14.2 4.5H19.5V9.8L17.45 7.75L13.55 11.65L11.65 9.75L15.55 5.85L14.2 4.5Z" fill="#6EE7B7"/></svg></span>
+                <span class="brand-word-sm">easy<span class="accent">ply</span></span>
+              </div>
               <span class="s7-collapse-chip">Hide &#8984;B</span>
             </div>
             <div class="s7-nav-item"><span>Overview</span></div>
             <div class="s7-nav-item"><span>Applications</span><span class="pill-spruce">4</span></div>
-            <div class="s7-nav-item active"><span>CV Maker</span></div>
+            <div class="s7-nav-item active"><span>Discover Offers</span><span class="pill-spruce">12</span></div>
+            <div class="s7-nav-item"><span>CV Maker</span></div>
             <div class="s7-nav-item"><span>CV Match</span></div>
             <div class="s7-nav-item"><span>Cover Letters</span></div>
             <div class="s7-nav-item"><span>Interview Prep</span></div>
@@ -1956,20 +2330,20 @@
           </div>
           <div class="s7-panel">
             <h3>Needs attention</h3>
-            <div class="s7-row"><div><strong>ML Engineer Intern</strong><span>Veridian AI, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
+            <div class="s7-row"><div><strong>Mechanical Design Intern</strong><span>Bosch, Interview</span></div><span class="pill-crimson">Overdue 1d</span></div>
             <div class="s7-row"><div><strong>Data Science Intern</strong><span>Nova Labs, Interview</span></div><span class="pill-ochre">Due today</span></div>
-            <div class="s7-row"><div><strong>Analytics Intern</strong><span>Kestrel Health, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
-            <div class="s7-row"><div><strong>Frontend Intern</strong><span>Atelier Cloud, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
+            <div class="s7-row"><div><strong>Clinical Research Assoc.</strong><span>Eurofins, Applied</span></div><span class="pill-ochre">In 2 days</span></div>
+            <div class="s7-row"><div><strong>Hotel Operations</strong><span>Accor, To apply</span></div><span class="pill-spruce">Due 20 Jan</span></div>
             <div class="s7-panel-foot">
-              <div style="display:flex;justify-content:space-between;align-items:center;"><span>1-click follow-up email</span><span class="pill-spruce">Copy email</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;"><span>Mobile bottom dock &amp; slide-out menu</span><span class="pill-spruce">Responsive</span></div>
             </div>
           </div>
           <div class="s7-panel">
             <h3>Interview prep checklist</h3>
             <div class="s7-row"><div><strong>Prepare two role questions</strong><span>Nova Labs team focus</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s7-row"><div><strong>Highlight LLM benchmark</strong><span>Tailored A4 CV item</span></div><span class="pill-spruce">Done</span></div>
+            <div class="s7-row"><div><strong>Highlight tailored project</strong><span>4-template A4 CV</span></div><span class="pill-spruce">Done</span></div>
             <div class="s7-row"><div><strong>Review saved AI summary</strong><span>Key requirements</span></div><span class="pill-spruce">Done</span></div>
-            <div class="s7-row"><div><strong>Confirm interview schedule</strong><span>Technical panel round</span></div><span class="pill-ochre">Next</span></div>
+            <div class="s7-row"><div><strong>Send direct recruiter pitch</strong><span>1-click Gmail launch</span></div><span class="pill-ochre">Next</span></div>
             <div class="s7-panel-foot">
               <div style="display:flex;justify-content:space-between;"><span>Interview readiness</span><span>3 of 4</span></div>
               <div class="s7-progress-track"><div class="s7-progress-fill"></div></div>
@@ -1980,25 +2354,28 @@
       <div class="s7-divider-line" id="s7Divider"></div>
     </section>
 
-    <!-- SCENE 8: BRAND CLOSE & CTA (34.5s -> 38.0s) -->
+    <!-- SCENE 9: BRAND CLOSE & CTA (47.5s -> 52.0s) -->
     <section id="s8" class="scene">
       <div class="s1-grid-bg" id="s8Grid"></div>
       <div class="s8-center" id="s8Center">
         <div class="brand-lockup" id="s8Brand">
-          <span class="brand-mark" id="s8Mark">e</span>
-          <span class="brand-word">easyply</span>
+          <span class="brand-mark" id="s8Mark">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.6C4.5 4.99 4.99 4.5 5.6 4.5H12.4V7.3H7.5V10.6H14.2V13.3H7.5V16.7H17.2V19.5H5.6C4.99 19.5 4.5 19.01 4.5 18.4V5.6Z" fill="#FFFFFF"/><path d="M14.2 4.5H19.5V9.8L17.45 7.75L13.55 11.65L11.65 9.75L15.55 5.85L14.2 4.5Z" fill="#6EE7B7"/></svg>
+          </span>
+          <span class="brand-word">easy<span class="accent">ply</span></span>
         </div>
-        <h2 class="s8-tagline" id="s8Tagline">Save offers. Adapt A4 CVs. Land more interviews.</h2>
+        <h2 class="s8-tagline" id="s8Tagline">Discover offers. Adapt A4 CVs. Land more interviews.</h2>
         <div class="s8-pillars" id="s8Pillars">
-          <span class="s8-pillar-pill">AI Offer Capture</span>
-          <span class="s8-pillar-pill">CV Auto-Fill</span>
-          <span class="s8-pillar-pill">A4 CV Maker &amp; Adaptation</span>
+          <span class="s8-pillar-pill">Discover 12 Live Sources</span>
+          <span class="s8-pillar-pill">All 10 Majors &amp; Fields</span>
+          <span class="s8-pillar-pill">Multi-Uni Profile Auto-Fill</span>
+          <span class="s8-pillar-pill">4 A4 CV Templates (LaTeX)</span>
           <span class="s8-pillar-pill">ATS Score /100</span>
-          <span class="s8-pillar-pill">Cover Letters</span>
+          <span class="s8-pillar-pill">Letters &amp; Direct Pitch</span>
           <span class="s8-pillar-pill">5-Stage Pipeline</span>
         </div>
         <div class="s8-cta" id="s8Cta">Start organizing your search</div>
-        <p class="s8-foot" id="s8Foot">English and French   |   Light and dark mode   |   Private by default</p>
+        <p class="s8-foot" id="s8Foot">All disciplines   |   English &amp; French   |   Light &amp; Obsidian Dark   |   Desktop &amp; Mobile</p>
       </div>
     </section>
 
@@ -2011,7 +2388,7 @@
   <script>
     "use strict";
 
-    window.DURATION = 38.0;
+    window.DURATION = 52.0;
     window.FPS = 30;
     window.__ready = false;
 
@@ -2056,7 +2433,7 @@ In my latest project, I built a real-time LLM evaluation benchmark pipeline in P
 I would welcome the opportunity to contribute to Nova Labs this spring.
 
 Kind regards,
-Camille Laurent`;
+Mouhamed Cisse`;
 
     function setCursor(visible, x, y, scale = 1) {
       const c = $("cursor");
@@ -2079,50 +2456,102 @@ Camille Laurent`;
 
     window.seek = function seek(t) {
       t = clamp(t, 0, window.DURATION);
-      const scenes = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
+      const scenes = ["s1", "sDiscover", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
       scenes.forEach((id) => { $(id).style.display = "none"; });
       setCursor(false, 0, 0);
 
       // =====================================================
-      // SCENE 1: 0.0s -> 3.5s (Problem Hook + Daylight Wipe)
+      // SCENE 1: 0.0s -> 4.5s (Problem Hook + Daylight Wipe)
       // =====================================================
-      if (t < 3.5) {
+      if (t < 4.5) {
         $("s1").style.display = "block";
         $("s1Grid").style.transform = `translate3d(0, ${-t * 14}px, 0)`;
 
-        [["p1", 0.05], ["p2", 0.85], ["p3", 1.65]].forEach(([id, start]) => {
+        [["p1", 0.08], ["p2", 1.10], ["p3", 2.15]].forEach(([id, start]) => {
           const p = spring(prog(t, start, 0.55), 180, 24);
           const el = $(id);
           el.style.opacity = clamp(prog(t, start, 0.22));
           el.style.transform = `translate3d(0, ${(1 - p) * 34}px, 0)`;
         });
 
-        const subP = easeOutCubic(prog(t, 2.2, 0.45));
+        const subP = easeOutCubic(prog(t, 2.85, 0.45));
         $("s1Sub").style.opacity = subP;
         $("s1Sub").style.transform = `translate3d(0, ${(1 - subP) * 18}px, 0)`;
 
         const c1p = easeOutCubic(prog(t, 0.15, 0.7));
         $("chaos1").style.opacity = c1p * 0.88;
-        $("chaos1").style.transform = `translate3d(${(1 - c1p) * -40}px, ${-t * 8}px, 0) rotate(${-2.5 + t * 0.4}deg)`;
+        $("chaos1").style.transform = `translate3d(${(1 - c1p) * -40}px, ${-t * 7}px, 0) rotate(${-2.5 + t * 0.35}deg)`;
 
-        const c2p = easeOutCubic(prog(t, 0.9, 0.7));
+        const c2p = easeOutCubic(prog(t, 1.10, 0.7));
         $("chaos2").style.opacity = c2p * 0.88;
-        $("chaos2").style.transform = `translate3d(${(1 - c2p) * 40}px, ${t * 7}px, 0) rotate(${2.2 - t * 0.35}deg)`;
+        $("chaos2").style.transform = `translate3d(${(1 - c2p) * 40}px, ${t * 6}px, 0) rotate(${2.2 - t * 0.3}deg)`;
 
-        const c3p = easeOutCubic(prog(t, 1.65, 0.65));
+        const c3p = easeOutCubic(prog(t, 2.10, 0.65));
         $("chaos3").style.opacity = c3p * 0.88;
-        $("chaos3").style.transform = `translate3d(0, ${(1 - c3p) * 36 - t * 6}px, 0) rotate(${-1.2 + t * 0.25}deg)`;
+        $("chaos3").style.transform = `translate3d(0, ${(1 - c3p) * 36 - t * 5}px, 0) rotate(${-1.2 + t * 0.22}deg)`;
 
-        const wipe = easeInOutQuart(prog(t, 3.08, 0.42));
+        const wipe = easeInOutQuart(prog(t, 4.05, 0.45));
         $("s1Wipe").style.transform = `scaleY(${wipe})`;
         return;
       }
 
       // =====================================================
-      // SCENE 2: 3.5s -> 8.5s (Quick Offer Capture & AI Summary)
+      // SCENE 2 (NEW): 4.5s -> 11.5s (Multi-Industry Discover Live Offers)
       // =====================================================
-      if (t < 8.5) {
-        const lt = t - 3.5; // 0 -> 5.0
+      if (t < 11.5) {
+        const lt = t - 4.5; // 0 -> 7.0
+        $("sDiscover").style.display = "block";
+
+        const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
+        $("sdHead").style.opacity = clamp(prog(lt, 0.0, 0.22));
+        $("sdHead").style.transform = `translate3d(0, ${(1 - headP) * 24}px, 0)`;
+
+        const barP = spring(prog(lt, 0.10, 0.55), 180, 26);
+        $("sdFilterBar").style.opacity = clamp(prog(lt, 0.10, 0.25));
+        $("sdFilterBar").style.transform = `translate3d(0, ${(1 - barP) * 24}px, 0)`;
+
+        ["sdCard1", "sdCard2", "sdCard3", "sdCard4"].forEach((id, i) => {
+          const p = spring(prog(lt, 0.28 + i * 0.14, 0.52), 190, 26);
+          $(id).style.opacity = clamp(prog(lt, 0.28 + i * 0.14, 0.22));
+          $(id).style.transform = `translate3d(0, ${(1 - p) * 26}px, 0)`;
+        });
+
+        const loadP = easeOutCubic(prog(lt, 0.95, 0.4));
+        $("sdLoadBar").style.opacity = loadP;
+        $("sdLoadBar").style.transform = `translate3d(0, ${(1 - loadP) * 16}px, 0)`;
+
+        // Beat 1: Show neutral/unbiased toggle momentarily at lt=2.2s..3.7s, then back to ranked
+        const scoreOff = lt >= 2.25 && lt < 3.85;
+        $("sdScoreToggle").classList.toggle("off", scoreOff);
+        $("sdScoreToggle").textContent = scoreOff
+          ? "Score OFF (unbiased search mode)"
+          : "✓ Rank by profile score (optional)";
+        ["sdScore1", "sdScore2", "sdScore3", "sdScore4"].forEach((id) => {
+          $(id).style.opacity = scoreOff ? 0.22 : 1;
+        });
+
+        // Beat 2: Cursor glides to "+ Add to pipeline" on Bosch Mechanical card & clicks at lt=4.65s
+        const saved = lt >= 4.72;
+        $("sdSaveBtn1").classList.toggle("saved", saved);
+        $("sdSaveBtn1").textContent = saved ? "Saved ✓" : "+ Add to pipeline";
+        $("sdSaveBtn1").style.transform = "scale(1)";
+
+        if (lt >= 3.55 && lt <= 5.55) {
+          const cp = easeInOutQuart(prog(lt, 3.55, 0.95));
+          const cx = 1120 - cp * 270;
+          const cy = 670 - cp * 76;
+          const clicking = lt >= 4.58 && lt <= 4.74;
+          setCursor(true, cx, cy, clicking ? 0.85 : 1);
+          if (clicking) $("sdSaveBtn1").style.transform = "scale(0.94)";
+        }
+        return;
+      }
+
+      // =====================================================
+      // SCENE 3: 11.5s -> 16.5s (Quick Offer Capture & AI Summary)
+      // =====================================================
+      if (t < 16.5) {
+        const lt = t - 11.5; // 0 -> 5.0
         $("s2").style.display = "block";
 
         const headP = spring(prog(lt, 0.0, 0.55), 180, 25);
@@ -2185,10 +2614,10 @@ Camille Laurent`;
       }
 
       // =====================================================
-      // SCENE 3: 8.5s -> 13.5s (CV Upload & Auto-Fill Profile)
+      // SCENE 4: 16.5s -> 23.0s (CV Upload & Multi-Uni Profile Auto-Fill)
       // =====================================================
-      if (t < 13.5) {
-        const lt = t - 8.5; // 0 -> 5.0
+      if (t < 23.0) {
+        const lt = t - 16.5; // 0 -> 6.5
         $("s3").style.display = "block";
 
         const headP = spring(prog(lt, 0.0, 0.55), 180, 25);
@@ -2245,10 +2674,10 @@ Camille Laurent`;
       }
 
       // =====================================================
-      // SCENE 4: 13.5s -> 19.5s (Create & Adapt A4 CVs - 6.0s Hero!)
+      // SCENE 5: 23.0s -> 30.0s (4-Template A4 CV Maker — 7.0s Hero!)
       // =====================================================
-      if (t < 19.5) {
-        const lt = t - 13.5; // 0 -> 6.0
+      if (t < 30.0) {
+        const lt = t - 23.0; // 0 -> 7.0
         $("s4").style.display = "block";
 
         const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
@@ -2262,85 +2691,86 @@ Camille Laurent`;
         $("s4Right").style.opacity = clamp(prog(lt, 0.16, 0.25));
         $("s4Right").style.transform = `translate3d(0, ${(1 - cardR) * 34}px, 0)`;
 
-        // Beat sequence inside Scene 4:
-        // 0.0s - 1.5s: Base CV in Classic Academic -> cursor moves to "Tailor CV with AI" and clicks at 1.45s
-        // 1.5s - 3.0s: AI adapts CV for Nova Labs (headline, summary, project order update + green pulse + checklist items pop)
-        // 3.0s - 4.3s: Cursor clicks "Editorial Executive" template at 3.15s -> A4 paper switches smoothly
-        // 4.3s - 6.0s: Cursor clicks "Modern Two-Column" template at 4.45s -> A4 paper switches to crisp two-column A4!
-
-        const isTailored = lt >= 1.55;
+        const isTailored = lt >= 1.45;
         $("modeBase").classList.toggle("active", !isTailored);
         $("modeTailor").classList.toggle("active", isTailored);
         $("s4TailorBadge").textContent = isTailored ? "Tailored for role" : "Base profile CV";
 
         $("a4RoleText").textContent = isTailored
           ? "Data Science Intern, Nova Labs"
-          : "M2 Data Science, ENSIIE";
+          : "M2 AI & Data Science | ENSIIE & Paris-Saclay";
         $("a4SummaryText").textContent = isTailored
-          ? "M2 Data Science candidate targeting Data Science Intern at Nova Labs. Proven experience building automated LLM evaluation pipelines in Python, SQL, and FastAPI."
-          : "Engineering student specializing in Data Science and software systems. Experienced in Python, SQL, and building analytics tooling.";
+          ? "M2 AI candidate targeting Data Science Intern at Nova Labs. Proven experience building automated LLM evaluation pipelines in Python, SQL, and FastAPI."
+          : "Engineering student specializing in Applied Math, AI, and scalable software systems.";
 
-        // Adaptation highlights pop in sequentially after Tailor click
         ["ad1", "ad2", "ad3", "ad4"].forEach((id, i) => {
           if (!isTailored) {
             $(id).style.opacity = 0.34;
             $(id).style.transform = "translate3d(0, 0, 0)";
           } else {
-            const p = spring(prog(lt, 1.55 + i * 0.14, 0.42), 240, 26);
-            $(id).style.opacity = 0.34 + 0.66 * clamp(prog(lt, 1.55 + i * 0.14, 0.18));
+            const p = spring(prog(lt, 1.45 + i * 0.13, 0.42), 240, 26);
+            $(id).style.opacity = 0.34 + 0.66 * clamp(prog(lt, 1.45 + i * 0.13, 0.18));
             $(id).style.transform = `translate3d(${(1 - p) * 14}px, 0, 0)`;
           }
         });
 
-        // Template switching across 3 classic templates
+        // Smooth morph across all 4 templates: Classic -> Editorial -> Modern -> Dense LaTeX!
         let tpl = "tpl-classic";
-        if (lt >= 4.5) tpl = "tpl-modern";
-        else if (lt >= 3.2) tpl = "tpl-editorial";
+        if (lt >= 5.15) tpl = "tpl-dense";
+        else if (lt >= 3.95) tpl = "tpl-modern";
+        else if (lt >= 2.75) tpl = "tpl-editorial";
 
         $("a4Paper").className = `a4-paper ${tpl}`;
         $("tplClassic").classList.toggle("active", tpl === "tpl-classic");
         $("tplEditorial").classList.toggle("active", tpl === "tpl-editorial");
         $("tplModern").classList.toggle("active", tpl === "tpl-modern");
+        $("tplDense").classList.toggle("active", tpl === "tpl-dense");
 
-        // Green pulse ring on A4 paper when tailored or template switches
         let ringOp = 0;
-        if (lt >= 1.55 && lt < 2.35) ringOp = Math.sin(prog(lt, 1.55, 0.8) * Math.PI);
-        else if (lt >= 3.2 && lt < 3.85) ringOp = Math.sin(prog(lt, 3.2, 0.65) * Math.PI) * 0.8;
-        else if (lt >= 4.5 && lt < 5.15) ringOp = Math.sin(prog(lt, 4.5, 0.65) * Math.PI) * 0.8;
+        if (lt >= 1.45 && lt < 2.2) ringOp = Math.sin(prog(lt, 1.45, 0.75) * Math.PI);
+        else if (lt >= 2.75 && lt < 3.35) ringOp = Math.sin(prog(lt, 2.75, 0.6) * Math.PI) * 0.8;
+        else if (lt >= 3.95 && lt < 4.55) ringOp = Math.sin(prog(lt, 3.95, 0.6) * Math.PI) * 0.8;
+        else if (lt >= 5.15 && lt < 5.85) ringOp = Math.sin(prog(lt, 5.15, 0.7) * Math.PI) * 0.9;
         $("a4Ring").style.opacity = ringOp;
 
-        // Subtle continuous paper zoom + micro-tilt so A4 sheet feels tactile and alive
-        const a4Scale = 0.992 + lt * 0.003;
+        const a4Scale = 0.992 + lt * 0.0024;
         $("a4Paper").style.transform = `scale(${a4Scale})`;
 
-        // Cursor choreography across 3 clicks: Tailor CV (1.45s) -> Editorial Executive (3.15s) -> Modern Two-Column (4.45s)
         $("s4TailorCvBtn").style.transform = "scale(1)";
         $("tplEditorial").style.transform = "scale(1)";
         $("tplModern").style.transform = "scale(1)";
+        $("tplDense").style.transform = "scale(1)";
 
-        if (lt >= 0.7 && lt <= 5.25) {
+        if (lt >= 0.6 && lt <= 5.85) {
           let cx = 270, cy = 945, sc = 1;
           if (lt < 1.8) {
-            const p = easeInOutQuart(prog(lt, 0.7, 0.7));
+            const p = easeInOutQuart(prog(lt, 0.6, 0.72));
             cx = 580 - p * 315;
             cy = 720 + p * 222;
-            const clicking = lt >= 1.4 && lt <= 1.56;
+            const clicking = lt >= 1.35 && lt <= 1.50;
             sc = clicking ? 0.86 : 1;
             if (clicking) $("s4TailorCvBtn").style.transform = "scale(0.95)";
-          } else if (lt < 3.5) {
-            const p = easeInOutQuart(prog(lt, 2.35, 0.75));
-            cx = 265 + p * 220;
-            cy = 942 - p * 490;
-            const clicking = lt >= 3.1 && lt <= 3.26;
+          } else if (lt < 3.15) {
+            const p = easeInOutQuart(prog(lt, 2.0, 0.68));
+            cx = 265 + p * 340;
+            cy = 942 - p * 505;
+            const clicking = lt >= 2.68 && lt <= 2.82;
             sc = clicking ? 0.86 : 1;
             if (clicking) $("tplEditorial").style.transform = "scale(0.95)";
-          } else {
-            const p = easeInOutQuart(prog(lt, 3.65, 0.75));
-            cx = 485 + p * 235;
-            cy = 452;
-            const clicking = lt >= 4.4 && lt <= 4.56;
+          } else if (lt < 4.35) {
+            const p = easeInOutQuart(prog(lt, 3.25, 0.62));
+            cx = 605 - p * 315;
+            cy = 437 + p * 54;
+            const clicking = lt >= 3.88 && lt <= 4.02;
             sc = clicking ? 0.86 : 1;
             if (clicking) $("tplModern").style.transform = "scale(0.95)";
+          } else {
+            const p = easeInOutQuart(prog(lt, 4.45, 0.62));
+            cx = 290 + p * 315;
+            cy = 491;
+            const clicking = lt >= 5.08 && lt <= 5.22;
+            sc = clicking ? 0.86 : 1;
+            if (clicking) $("tplDense").style.transform = "scale(0.95)";
           }
           setCursor(true, cx, cy, sc);
         }
@@ -2348,10 +2778,10 @@ Camille Laurent`;
       }
 
       // =====================================================
-      // SCENE 5: 19.5s -> 25.0s (ATS CV Match + Cover Letter Studio)
+      // SCENE 6: 30.0s -> 36.5s (ATS CV Match + Cover Letters + Direct Pitch)
       // =====================================================
-      if (t < 25.0) {
-        const lt = t - 19.5; // 0 -> 5.5
+      if (t < 36.5) {
+        const lt = t - 30.0; // 0 -> 6.5
         $("s5").style.display = "block";
 
         const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
@@ -2396,10 +2826,10 @@ Camille Laurent`;
       }
 
       // =====================================================
-      // SCENE 6: 25.0s -> 30.5s (5-Stage Pipeline & Drag Drop)
+      // SCENE 7: 36.5s -> 42.0s (5-Stage Pipeline & Drag Drop)
       // =====================================================
-      if (t < 30.5) {
-        const lt = t - 25.0; // 0 -> 5.5
+      if (t < 42.0) {
+        const lt = t - 36.5; // 0 -> 5.5
         $("s6").style.display = "block";
 
         const headP = spring(prog(lt, 0.0, 0.5), 180, 25);
@@ -2465,28 +2895,28 @@ Camille Laurent`;
       }
 
       // =====================================================
-      // SCENE 7: 30.5s -> 34.5s (Sidebar, Follow-Ups, Prep & Dark Mode)
+      // SCENE 8: 42.0s -> 47.5s (Desktop & Mobile — Light to Obsidian Dark)
       // =====================================================
-      if (t < 34.5) {
-        const lt = t - 30.5; // 0 -> 4.0
+      if (t < 47.5) {
+        const lt = t - 42.0; // 0 -> 5.5
         $("s7").style.display = "block";
 
-        const sweepP = easeInOutQuart(prog(lt, 1.0, 1.6));
+        const sweepP = easeInOutQuart(prog(lt, 1.15, 2.1));
         const splitX = Math.round(1920 * (1 - sweepP));
         $("s7DarkLayer").style.clipPath = `inset(0 0 0 ${splitX}px)`;
         const div = $("s7Divider");
         div.style.left = `${splitX}px`;
         div.style.opacity = sweepP > 0.01 && sweepP < 0.99 ? 1 : 0;
 
-        const drift = lt * 5;
-        $("s7").style.transform = `scale(${1 + lt * 0.0035}) translate3d(0, ${-drift * 0.25}px, 0)`;
+        const drift = lt * 4;
+        $("s7").style.transform = `scale(${1 + lt * 0.0028}) translate3d(0, ${-drift * 0.25}px, 0)`;
         return;
       }
 
       // =====================================================
-      // SCENE 8: 34.5s -> 38.0s (Brand Close & CTA)
+      // SCENE 9: 47.5s -> 52.0s (Brand Close & CTA)
       // =====================================================
-      const lt = t - 34.5; // 0 -> 3.5
+      const lt = t - 47.5; // 0 -> 4.5
       $("s8").style.display = "block";
       $("s8Grid").style.transform = `translate3d(0, ${-lt * 12}px, 0)`;
 
