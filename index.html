@@ -2903,6 +2903,149 @@
       align-items: start;
       margin-bottom: 14px;
     }
+    /* Discover Live Offers */
+    .discover-filter-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .discover-filter-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.85fr 0.9fr;
+      gap: 10px;
+    }
+    .discover-filter-row2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .discover-check-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .discover-check-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .discover-stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .discover-source-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .discover-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .discover-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color var(--ease), transform var(--ease);
+    }
+    .discover-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .discover-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .discover-card-id {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      min-width: 0;
+    }
+    .discover-card-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .discover-card-meta {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+    .discover-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .discover-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .discover-pill.match-high { background: var(--spruce-tint); color: var(--spruce); }
+    .discover-pill.match-mid { background: var(--cobalt-tint); color: var(--cobalt); }
+    .discover-pill.direct-email { background: var(--ochre-tint); color: var(--ochre); }
+    .discover-desc {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.48;
+      color: var(--ink-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .discover-card-foot {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 980px) {
+      .discover-filter-row { grid-template-columns: 1fr 1fr; }
+      .discover-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .discover-filter-row { grid-template-columns: 1fr; }
+    }
     .links-grid-3 .field {
       margin-bottom: 0;
     }
@@ -3865,6 +4008,12 @@
             </span>
             <span class="nav-badge" id="sidebarActiveBadge">0</span>
           </button>
+          <button class="nav-tab" id="discoverTab" type="button" role="tab" aria-selected="false" aria-controls="discoverPanel" data-tab="discover">
+            <span class="nav-tab-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              Discover Offers
+            </span>
+          </button>
 
           <span class="sidebar-section-label">Tools</span>
           <button class="nav-tab" id="cvMakerTab" type="button" role="tab" aria-selected="false" aria-controls="cv_makerPanel" data-tab="cv_maker">
@@ -4142,6 +4291,56 @@
 
         <div id="jobListContainer" aria-live="polite"></div>
         <div id="jobBoardContainer" class="hidden" aria-live="polite"></div>
+      </section>
+
+      <!-- TAB 1B: MULTI-SOURCE LIVE OFFER DISCOVERY -->
+      <section id="discoverPanel" class="tab-panel hidden" role="tabpanel" aria-labelledby="discoverTab">
+        <header class="page-header">
+          <div>
+            <h1>Discover Live Offers</h1>
+            <p class="page-subtitle">Scan live internships and roles across 11 public sources (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Arbeitnow, Remotive, Jobicy, The Muse &amp; GitHub lists), ranked against your profile.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-secondary" id="discoverRefreshBtn">Refresh live feeds</button>
+          </div>
+        </header>
+
+        <div class="discover-filter-card">
+          <div class="discover-filter-row">
+            <input id="discoverQuery" type="search" placeholder="Keywords (e.g. Python, AI, Data, Software, Product)">
+            <input id="discoverLocation" type="search" placeholder="Location (e.g. Paris, London, Remote, France)">
+            <select id="discoverContract" aria-label="Contract type">
+              <option value="all">All contract types</option>
+              <option value="internship">Internships / Stage</option>
+              <option value="full_time">Full-time roles</option>
+            </select>
+            <select id="discoverSource" aria-label="Offer source">
+              <option value="all">All 11 sources</option>
+              <option value="Greenhouse">Greenhouse</option>
+              <option value="Ashby">Ashby</option>
+              <option value="Lever">Lever</option>
+              <option value="SmartRecruiters">SmartRecruiters</option>
+              <option value="Workable">Workable</option>
+              <option value="Arbeitnow">Arbeitnow</option>
+              <option value="Remotive">Remotive</option>
+              <option value="Jobicy">Jobicy</option>
+              <option value="The Muse">The Muse</option>
+              <option value="GitHub Internships">GitHub Internships</option>
+              <option value="EU Tech Internships">EU Tech Internships</option>
+            </select>
+          </div>
+          <div class="discover-filter-row2">
+            <div class="discover-check-group">
+              <label><input type="checkbox" id="discoverDirectOnly"> Published contact email only</label>
+              <label><input type="checkbox" id="discoverHideSaved"> Hide already saved</label>
+              <input id="discoverCustomBoard" style="width:230px;padding:6px 10px;font-size:12.5px;" placeholder="Custom board (e.g. greenhouse:stripe)">
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="discoverSearchBtn">Search live offers</button>
+          </div>
+        </div>
+
+        <div id="discoverStatsBar" class="discover-stats-bar"></div>
+        <div id="discoverGrid" class="discover-grid" aria-live="polite"></div>
       </section>
 
       <!-- TAB 2A: CV MAKER & CLASSIC TEMPLATES STUDIO -->
@@ -4695,6 +4894,10 @@
             Cover letter
             <span class="tab-dot hidden" id="letterTabDot" aria-hidden="true"></span>
           </button>
+          <button class="drawer-tab" type="button" role="tab" aria-selected="false" data-drawer-tab="pitch">
+            Direct pitch
+            <span class="tab-dot hidden" id="pitchTabDot" aria-hidden="true"></span>
+          </button>
           <button class="drawer-tab" type="button" role="tab" aria-selected="false" data-drawer-tab="prep">Prep</button>
         </div>
       </div>
@@ -4882,6 +5085,38 @@
             <span>Target length: 180 to 250 words.</span>
           </div>
           <div id="letterNotice" class="letter-notice-banner hidden" role="status"></div>
+        </div>
+
+        <!-- Drawer Panel 3.5: Direct Recruiter Pitch -->
+        <div id="drawerPanel-pitch" class="drawer-panel hidden">
+          <div class="letter-controls-card" style="margin-bottom:12px;">
+            <div class="field" style="margin-bottom:10px;">
+              <label for="drawerPitchEmail">Verified recruiter or team email (published on offer only, never guessed)</label>
+              <input id="drawerPitchEmail" type="email" maxlength="254" placeholder="recruiting@company.com">
+            </div>
+            <div class="letter-controls-row">
+              <select id="drawerPitchLangSelect" class="letter-lang-select" aria-label="Pitch language">
+                <option value="auto">Language: Auto</option>
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+              </select>
+              <button type="button" class="btn btn-primary btn-sm" id="generatePitchBtn">Generate direct pitch</button>
+            </div>
+          </div>
+          <div id="drawerPitchNotice" class="letter-notice-banner hidden" role="status" style="margin:0 0 12px;"></div>
+          <div class="field">
+            <label for="drawerPitchSubject">Email subject</label>
+            <input id="drawerPitchSubject" maxlength="240" placeholder="Application: Role at Company">
+          </div>
+          <div class="field">
+            <label for="drawerPitchBody">Short direct outreach email (grounded in your top matched projects)</label>
+            <textarea id="drawerPitchBody" class="letter-canvas" style="min-height:220px;" placeholder="Click Generate direct pitch to draft a crisp email with your top relevant projects and links…"></textarea>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a id="openGmailPitchBtn" class="btn btn-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
+            <a id="openMailtoPitchBtn" class="btn btn-secondary btn-sm" href="#">Open email app</a>
+            <button type="button" class="btn btn-quiet btn-sm" id="copyPitchBtn">Copy pitch</button>
+          </div>
         </div>
 
         <!-- Drawer Panel 4: Stage Prep Checklist -->
@@ -5628,13 +5863,27 @@
       "Show sidebar": "Afficher le menu",
       "Collapse sidebar": "Masquer le menu",
       "Fits on 1 A4 page": "Tient sur 1 page A4",
-      "Overflows 1 A4 page": "Dépasse 1 page A4"
+      "Overflows 1 A4 page": "Dépasse 1 page A4",
+      "Discover Offers": "Découvrir des offres",
+      "Discover Live Offers": "Découvrir des offres en direct",
+      "Refresh live feeds": "Actualiser les flux",
+      "Search live offers": "Rechercher les offres",
+      "Published contact email only": "Email direct publié uniquement",
+      "Hide already saved": "Masquer déjà enregistrées",
+      "Direct pitch": "Contact direct",
+      "Generate direct pitch": "Générer l'email direct",
+      "Open in Gmail": "Ouvrir dans Gmail",
+      "Open email app": "Ouvrir l'app mail",
+      "Copy pitch": "Copier l'email"
     };
 
     const state = {
       csrf: "",
       user: null,
       jobs: [],
+      discoverOffers: [],
+      discoverLoaded: false,
+      discoverLoading: false,
       aiAvailable: false,
       authMode: "login",
       activeTab: "overview",
@@ -6527,6 +6776,7 @@
       });
       if (tabName === "profile" && state.user) fillProfile(state.user);
       if (tabName === "cv_maker") syncCvMakerWorkspace();
+      if (tabName === "discover" && !state.discoverLoaded && !state.discoverLoading) loadDiscoverOffers(false);
       if (["cv_match", "letters", "prep"].includes(tabName)) syncToolWorkspaces();
       window.scrollTo({ top: 0, behavior: "instant" });
     }
@@ -8177,6 +8427,10 @@
         const job = state.jobs.find((j) => j.id === state.drawerJobId);
         if (job) renderDrawerTailoredCv(job);
       }
+      if (tabName === "pitch" && state.drawerJobId) {
+        const job = state.jobs.find((j) => j.id === state.drawerJobId);
+        if (job && !$("#drawerPitchBody").value.trim()) requestDirectPitch();
+      }
     }
 
     function syncDrawerHeader(job) {
@@ -8229,6 +8483,7 @@
       $("#letterTabDot").classList.toggle("hidden", !(job.cover_letter || "").trim());
       $("#cvScoreTabDot").classList.toggle("hidden", !(job.cv_score_json || "").trim());
       $("#drawerCvTabDot").classList.toggle("hidden", !(job.tailored_cv_json || "").trim());
+      $("#pitchTabDot").classList.toggle("hidden", !(job.contact_email || "").trim());
 
       // Update 5-step active stage stepper in place when possible for smooth transitions
       const stepper = $("#drawerStepper");
@@ -8299,6 +8554,11 @@
       $("#letterExtraInstructions").value = "";
       $("#extraInstructionsCounter").textContent = "0 / 240";
       $("#letterLangSelect").value = "auto";
+      $("#drawerPitchEmail").value = job.contact_email || "";
+      $("#drawerPitchSubject").value = "";
+      $("#drawerPitchBody").value = "";
+      $("#drawerPitchNotice").classList.add("hidden");
+      syncPitchComposeLinks();
 
       syncDrawerHeader(job);
 
@@ -9237,6 +9497,239 @@
     });
     $("#drawerTailorCvAiBtn").addEventListener("click", () => runDrawerTailorCv(true));
     $("#drawerTailorCvLocalBtn").addEventListener("click", () => runDrawerTailorCv(false));
+
+    // Discover Live Offers (11 public sources) + 1-Tap Save
+    function renderDiscoverOffers(payload) {
+      const stats = $("#discoverStatsBar");
+      const grid = $("#discoverGrid");
+      if (!stats || !grid) return;
+      stats.replaceChildren();
+      grid.replaceChildren();
+
+      const offers = (payload && payload.offers) || [];
+      const counts = (payload && payload.source_counts) || {};
+      stats.append(makeEl("strong", "", currentLanguage === "fr"
+        ? `${payload.total_matched || 0} offres correspondantes (${payload.total_scanned || 0} analysées)`
+        : `${payload.total_matched || 0} matching offers (${payload.total_scanned || 0} scanned live)`, true));
+      Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .forEach(([src, cnt]) => {
+          stats.append(makeEl("span", "discover-source-pill", `${src}: ${cnt}`, true));
+        });
+
+      if (!offers.length) {
+        const empty = makeEl("div", "feature-empty-card");
+        empty.style.gridColumn = "1 / -1";
+        empty.append(
+          makeEl("h3", "", currentLanguage === "fr" ? "Aucune offre ne correspond à ces filtres" : "No live offers match these filters", true),
+          makeEl("p", "", currentLanguage === "fr"
+            ? "Essayez un mot-clé plus large, supprimez le filtre de ville ou ajoutez un tableau d'entreprise personnalisé (ex. greenhouse:stripe)."
+            : "Try broader keywords, clear the location filter, or query a custom company board (e.g. greenhouse:stripe).", true)
+        );
+        grid.append(empty);
+        return;
+      }
+
+      offers.forEach((offer) => {
+        const card = makeEl("article", "discover-card");
+        const top = makeEl("div", "discover-card-top");
+        const idWrap = makeEl("div", "discover-card-id");
+        const mono = monogramInfo(offer.company, offer.title);
+        idWrap.append(makeEl("span", `monogram ${mono.colorClass}`, mono.letter, true));
+        const textWrap = document.createElement("div");
+        textWrap.style.minWidth = "0";
+        textWrap.append(
+          makeEl("h3", "discover-card-title", offer.title, true),
+          makeEl("div", "discover-card-meta", `${offer.company} | ${offer.location}`, true)
+        );
+        idWrap.append(textWrap);
+        const matchCls = offer.match_score >= 70 ? "match-high" : "match-mid";
+        top.append(idWrap, makeEl("span", `discover-pill ${matchCls} tabular`, `Match ${offer.match_score}/100`, true));
+        card.append(top);
+
+        const badges = makeEl("div", "discover-badges");
+        badges.append(makeEl("span", "discover-pill", offer.source, true));
+        badges.append(makeEl("span", "discover-pill", offer.contract_type === "internship" ? "Internship / Stage" : "Full-time", true));
+        if (offer.contact_email) {
+          badges.append(makeEl("span", "discover-pill direct-email", `Direct: ${offer.contact_email}`, true));
+        }
+        (offer.matched_skills || []).slice(0, 4).forEach((sk) => {
+          badges.append(makeEl("span", "discover-pill match-high", sk, true));
+        });
+        card.append(badges);
+
+        if (offer.description_preview) {
+          card.append(makeEl("p", "discover-desc", offer.description_preview, true));
+        }
+
+        const foot = makeEl("div", "discover-card-foot");
+        const ext = document.createElement("a");
+        ext.className = "btn btn-quiet btn-sm";
+        ext.href = safeHttpUrl(offer.url) || "#";
+        ext.target = "_blank";
+        ext.rel = "noopener noreferrer";
+        ext.textContent = currentLanguage === "fr" ? "Voir l'offre" : "View posting";
+
+        const saveBtn = makeEl(
+          "button",
+          `btn ${offer.already_saved ? "btn-secondary" : "btn-primary"} btn-sm`,
+          offer.already_saved
+            ? (currentLanguage === "fr" ? "Déjà enregistrée" : "Saved in pipeline")
+            : (currentLanguage === "fr" ? "+ Ajouter au suivi" : "+ Add to pipeline"),
+          true
+        );
+        saveBtn.type = "button";
+        saveBtn.disabled = Boolean(offer.already_saved);
+        saveBtn.addEventListener("click", async () => {
+          saveBtn.disabled = true;
+          saveBtn.textContent = currentLanguage === "fr" ? "Ajout…" : "Saving…";
+          try {
+            const saved = await api("/api/discover/save", {
+              method: "POST",
+              body: JSON.stringify({
+                url: offer.url,
+                company: offer.company,
+                title: offer.title,
+                location: offer.location,
+                description: offer.description,
+                contact_email: offer.contact_email || "",
+                source: offer.source
+              })
+            });
+            offer.already_saved = true;
+            if (!state.jobs.some((j) => j.id === saved.id)) {
+              state.jobs = [saved, ...state.jobs];
+              renderAll();
+            }
+            saveBtn.className = "btn btn-secondary btn-sm";
+            saveBtn.textContent = currentLanguage === "fr" ? "Ajoutée ✓" : "Saved ✓";
+            showToast(currentLanguage === "fr"
+              ? `${offer.title} ajoutée à votre pipeline.`
+              : `${offer.title} added to your pipeline.`);
+          } catch (err) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = currentLanguage === "fr" ? "+ Ajouter au suivi" : "+ Add to pipeline";
+            showToast(err.message, true);
+          }
+        });
+        foot.append(ext, saveBtn);
+        card.append(foot);
+        grid.append(card);
+      });
+    }
+
+    async function loadDiscoverOffers(forceRefresh = false) {
+      if (state.discoverLoading) return;
+      state.discoverLoading = true;
+      const btn = $("#discoverSearchBtn");
+      const refBtn = $("#discoverRefreshBtn");
+      if (btn) btn.disabled = true;
+      if (refBtn) refBtn.disabled = true;
+      const grid = $("#discoverGrid");
+      if (grid) {
+        grid.replaceChildren(makeEl("div", "feature-empty-card", currentLanguage === "fr"
+          ? "Scan en direct de 11 sources publiques (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Arbeitnow, Remotive, Jobicy, The Muse, GitHub)…"
+          : "Scanning 11 live public job sources (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Arbeitnow, Remotive, Jobicy, The Muse, GitHub)…", true));
+      }
+      try {
+        const params = new URLSearchParams({
+          query: ($("#discoverQuery")?.value || "").trim(),
+          location: ($("#discoverLocation")?.value || "").trim(),
+          contract: $("#discoverContract")?.value || "all",
+          source: $("#discoverSource")?.value || "all",
+          direct_email_only: String(Boolean($("#discoverDirectOnly")?.checked)),
+          hide_saved: String(Boolean($("#discoverHideSaved")?.checked)),
+          custom_board: ($("#discoverCustomBoard")?.value || "").trim(),
+          refresh: String(Boolean(forceRefresh))
+        });
+        const data = await api(`/api/discover?${params.toString()}`);
+        state.discoverLoaded = true;
+        state.discoverOffers = data.offers || [];
+        renderDiscoverOffers(data);
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        state.discoverLoading = false;
+        if (btn) btn.disabled = false;
+        if (refBtn) refBtn.disabled = false;
+      }
+    }
+
+    $("#discoverSearchBtn")?.addEventListener("click", () => loadDiscoverOffers(false));
+    $("#discoverRefreshBtn")?.addEventListener("click", () => loadDiscoverOffers(true));
+    ["discoverQuery", "discoverLocation", "discoverCustomBoard"].forEach((id) => {
+      $(`#${id}`)?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          loadDiscoverOffers(false);
+        }
+      });
+    });
+    ["discoverContract", "discoverSource", "discoverDirectOnly", "discoverHideSaved"].forEach((id) => {
+      $(`#${id}`)?.addEventListener("change", () => loadDiscoverOffers(false));
+    });
+
+    // Direct Recruiter Pitch inside Application Drawer
+    function syncPitchComposeLinks() {
+      const to = ($("#drawerPitchEmail")?.value || "").trim();
+      const su = ($("#drawerPitchSubject")?.value || "").trim();
+      const body = ($("#drawerPitchBody")?.value || "").trim();
+      const gmailBtn = $("#openGmailPitchBtn");
+      const mailtoBtn = $("#openMailtoPitchBtn");
+      if (gmailBtn) {
+        const q = new URLSearchParams({ view: "cm", fs: "1", to, su, body });
+        gmailBtn.href = `https://mail.google.com/mail/?${q.toString()}`;
+      }
+      if (mailtoBtn) {
+        mailtoBtn.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
+      }
+    }
+
+    async function requestDirectPitch() {
+      if (!state.drawerJobId) return;
+      const jobId = state.drawerJobId;
+      const btn = $("#generatePitchBtn");
+      btn.disabled = true;
+      try {
+        const res = await api(`/api/jobs/${jobId}/direct-pitch`, {
+          method: "POST",
+          body: JSON.stringify({
+            language: $("#drawerPitchLangSelect")?.value || "auto",
+            recipient_email: ($("#drawerPitchEmail")?.value || "").trim()
+          })
+        });
+        $("#drawerPitchEmail").value = res.contact_email || "";
+        $("#drawerPitchSubject").value = res.subject || "";
+        $("#drawerPitchBody").value = res.body || "";
+        const notice = $("#drawerPitchNotice");
+        notice.textContent = res.notice || "";
+        notice.classList.remove("hidden");
+        notice.classList.toggle("warning", !res.contact_email);
+        if (res.contact_email) {
+          state.jobs = state.jobs.map((j) => (j.id === jobId ? { ...j, contact_email: res.contact_email } : j));
+          $("#pitchTabDot").classList.remove("hidden");
+        }
+        syncPitchComposeLinks();
+      } catch (err) {
+        showToast(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    $("#generatePitchBtn")?.addEventListener("click", requestDirectPitch);
+    ["drawerPitchEmail", "drawerPitchSubject", "drawerPitchBody"].forEach((id) => {
+      $(`#${id}`)?.addEventListener("input", syncPitchComposeLinks);
+    });
+    $("#copyPitchBtn")?.addEventListener("click", async () => {
+      const txt = `Subject: ${($("#drawerPitchSubject")?.value || "").trim()}\n\n${($("#drawerPitchBody")?.value || "").trim()}`.trim();
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast("Direct pitch copied to clipboard.");
+      } catch {
+        showToast("Copy failed.", true);
+      }
+    });
     $("#drawerCvLangSelect").addEventListener("change", () => {
       const job = state.jobs.find((j) => j.id === state.drawerJobId);
       if (job) renderDrawerTailoredCv(job);

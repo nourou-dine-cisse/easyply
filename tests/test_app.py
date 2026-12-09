@@ -1015,5 +1015,129 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertEqual(extracted["portfolio_url"], "https://camille-portfolio.io")
         self.assertIn("seeking a backend software engineering internship", extracted["profile_summary"])
 
+    def test_phase1_discover_ranking_zero_dash_and_direct_pitch(self) -> None:
+        from unittest.mock import patch
+        import discovery_engine as de
+
+        self.register()
+        self.client.patch(
+            "/api/profile",
+            headers=self.headers(),
+            json={
+                "name": "Camille Laurent",
+                "university": "ENSIIE",
+                "degree": "M2 Data Science",
+                "linkedin_url": "https://linkedin.com/in/camille",
+                "github_url": "https://github.com/camillel",
+                "skills": "Python, SQL, FastAPI, LangGraph",
+                "projects": (
+                    "- Built a React weather widget in JavaScript\n"
+                    "- Built an agentic LangGraph LLM eval pipeline in Python and SQL achieving F1=0.96\n"
+                    "- Organized student photography club website"
+                ),
+                "achievements": "- ML Intern at Nova Labs — improved latency by 30% -- production",
+            },
+        )
+
+        # 1. Verified email extraction ignores noreply@ and extracts real recruiting email
+        self.assertEqual(
+            de.extract_verified_contact_email("Do not reply to noreply@company.com; send CV to hiring@novalabs.ai"),
+            "hiring@novalabs.ai",
+        )
+
+        # 2. Discover endpoint filters, scores, and deduplicates across multiple sources
+        fake_offers = [
+            de.DiscoveredOffer(
+                id="gh:novalabs:1",
+                title="AI Agent Engineering Intern",
+                company="Nova Labs",
+                location="Paris, France",
+                url="https://jobs.novalabs.ai/1",
+                source="Greenhouse",
+                contract_type="internship",
+                description="Build Python, SQL, and LangGraph pipelines. Send CV to hiring@novalabs.ai",
+                contact_email="hiring@novalabs.ai",
+            ),
+            de.DiscoveredOffer(
+                id="remotive:2",
+                title="Senior Marketing Manager",
+                company="OtherCo",
+                location="Remote",
+                url="https://otherco.com/2",
+                source="Remotive",
+                contract_type="full_time",
+                description="Lead brand campaigns.",
+            ),
+        ]
+        with patch("discovery_engine.collect_all_offers", return_value=(fake_offers, {"Greenhouse": 1, "Remotive": 1})):
+            res = self.client.get("/api/discover?query=python&location=paris&contract=internship")
+            self.assertEqual(res.status_code, 200, res.text)
+            payload = res.json()
+            self.assertEqual(payload["total_matched"], 1)
+            self.assertEqual(payload["offers"][0]["company"], "Nova Labs")
+            self.assertEqual(payload["offers"][0]["contact_email"], "hiring@novalabs.ai")
+            self.assertGreaterEqual(payload["offers"][0]["match_score"], 50)
+
+        # 3. 1-tap save from Discover + duplicate protection
+        save1 = self.client.post(
+            "/api/discover/save",
+            headers=self.headers(),
+            json={
+                "url": "https://jobs.novalabs.ai/1",
+                "company": "Nova Labs",
+                "title": "AI Agent Engineering Intern",
+                "location": "Paris, France",
+                "description": "Build Python, SQL, and LangGraph pipelines. Send CV to hiring@novalabs.ai",
+                "contact_email": "hiring@novalabs.ai",
+                "source": "Greenhouse",
+            },
+        )
+        self.assertEqual(save1.status_code, 201, save1.text)
+        job_id = save1.json()["id"]
+        self.assertFalse(save1.json()["duplicate"])
+
+        save2 = self.client.post(
+            "/api/discover/save",
+            headers=self.headers(),
+            json={
+                "url": "https://jobs.novalabs.ai/1",
+                "company": "Nova Labs",
+                "title": "AI Agent Engineering Intern",
+                "location": "Paris, France",
+                "description": "Duplicate save test",
+                "source": "Greenhouse",
+            },
+        )
+        self.assertEqual(save2.status_code, 201)
+        self.assertTrue(save2.json()["duplicate"])
+        self.assertEqual(save2.json()["id"], job_id)
+
+        # 4. Smart project ranking promotes LangGraph/Python project to #1 and strips AI dashes
+        cv_res = self.client.post(
+            "/api/cv/tailor",
+            headers=self.headers(),
+            json={"job_id": job_id, "consent_to_ai": False, "language": "en"},
+        )
+        self.assertEqual(cv_res.status_code, 200, cv_res.text)
+        cv = cv_res.json()
+        first_project_line = cv["projects"].splitlines()[0]
+        self.assertIn("LangGraph", first_project_line)
+        self.assertNotIn("—", cv["experience"])
+        self.assertNotIn("--", cv["experience"])
+
+        # 5. Direct recruiter pitch includes verified email, top project, links, and Gmail compose URL
+        pitch = self.client.post(
+            f"/api/jobs/{job_id}/direct-pitch",
+            headers=self.headers(),
+            json={"language": "en"},
+        )
+        self.assertEqual(pitch.status_code, 200, pitch.text)
+        p = pitch.json()
+        self.assertEqual(p["contact_email"], "hiring@novalabs.ai")
+        self.assertIn("LangGraph", p["body"])
+        self.assertIn("github.com/camillel", p["body"])
+        self.assertIn("mail.google.com/mail/?view=cm", p["gmail_compose_url"])
+        self.assertNotIn("—", p["body"])
+
 if __name__ == "__main__":
     unittest.main()

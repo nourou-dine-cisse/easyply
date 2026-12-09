@@ -22,13 +22,18 @@ from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Annotated, Any, Iterator, Literal
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urlencode, urljoin, urlsplit
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
 from starlette.middleware.sessions import SessionMiddleware
 from dotenv import load_dotenv
+
+from discovery_engine import (
+    extract_verified_contact_email,
+    search_discovered_offers,
+)
 
 
 load_dotenv(dotenv_path=Path(__file__).with_name(".env"), override=False)
@@ -52,6 +57,7 @@ ALLOWED_JOB_UPDATE_COLUMNS = frozenset(
         "notes",
         "cover_letter",
         "tailored_cv_json",
+        "contact_email",
     }
 )
 _INITIALIZED_TARGETS: set[tuple[str, str]] = set()
@@ -448,6 +454,7 @@ def initialize_database() -> None:
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS cv_updated_at TEXT NOT NULL DEFAULT ''",
                     "ALTER TABLE jobs ADD COLUMN IF NOT EXISTS cv_score_json TEXT NOT NULL DEFAULT ''",
                     "ALTER TABLE jobs ADD COLUMN IF NOT EXISTS tailored_cv_json TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE jobs ADD COLUMN IF NOT EXISTS contact_email TEXT NOT NULL DEFAULT ''",
                     """
                     CREATE TABLE IF NOT EXISTS ai_usage_events (
                         id SERIAL PRIMARY KEY,
@@ -651,6 +658,7 @@ def initialize_database() -> None:
                 for col_name, col_def in (
                     ("cv_score_json", "TEXT NOT NULL DEFAULT ''"),
                     ("tailored_cv_json", "TEXT NOT NULL DEFAULT ''"),
+                    ("contact_email", "TEXT NOT NULL DEFAULT ''"),
                 ):
                     if col_name not in job_cols:
                         connection.execute(f"ALTER TABLE jobs ADD COLUMN {col_name} {col_def}")
@@ -861,6 +869,7 @@ class JobCreate(BaseModel):
     ] = "to_apply"
     follow_up_date: str = Field(default="", max_length=40)
     notes: str = Field(default="", max_length=4000)
+    contact_email: str = Field(default="", max_length=254)
 
     @field_validator("title")
     @classmethod
@@ -886,6 +895,23 @@ class JobUpdate(BaseModel):
     notes: str | None = Field(default=None, max_length=4000)
     cover_letter: str | None = Field(default=None, max_length=12000)
     tailored_cv_json: str | None = Field(default=None, max_length=25000)
+    contact_email: str | None = Field(default=None, max_length=254)
+
+
+class DiscoverSaveInput(BaseModel):
+    url: str = Field(default="", max_length=2048)
+    company: str = Field(default="", max_length=160)
+    title: str = Field(min_length=1, max_length=200)
+    location: str = Field(default="", max_length=160)
+    description: str = Field(default="", max_length=12000)
+    contact_email: str = Field(default="", max_length=254)
+    source: str = Field(default="", max_length=80)
+
+
+class DirectPitchInput(BaseModel):
+    language: Literal["auto", "en", "fr"] = "auto"
+    consent_to_ai: bool = False
+    recipient_email: str = Field(default="", max_length=254)
 
 
 class ButtonClickInput(BaseModel):
@@ -2668,13 +2694,14 @@ async def list_jobs(user: dict = Depends(current_user)) -> list[dict]:
 async def create_job(payload: JobCreate, user: dict = Depends(current_user)) -> dict:
     data = payload.model_dump()
     data["applied_on"] = date.today().isoformat() if data["status"] != "to_apply" else ""
+    contact_email = data.get("contact_email", "").strip() or extract_verified_contact_email(data["description"])
     with open_database() as db:
         row = db.fetchone(
             """
             INSERT INTO jobs (
                 user_id, url, company, title, location, application_deadline,
-                description, status, follow_up_date, applied_on, notes
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                description, status, follow_up_date, applied_on, notes, contact_email
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING *
             """,
             (
@@ -2689,6 +2716,7 @@ async def create_job(payload: JobCreate, user: dict = Depends(current_user)) -> 
                 data["follow_up_date"].strip(),
                 data["applied_on"],
                 data["notes"].strip(),
+                contact_email,
             ),
         )
         if row is None:
@@ -2769,13 +2797,16 @@ def make_letter(
     user: dict = Depends(current_user),
 ) -> dict[str, str]:
     job = get_owned_job(job_id, user["id"])
-    return generate_letter_with_ai(
+    res = generate_letter_with_ai(
         user,
         job,
         payload.consent_to_ai,
         extra_instructions=payload.extra_instructions,
         letter_language=payload.letter_language,
     )
+    if isinstance(res.get("cover_letter"), str):
+        res["cover_letter"] = strip_ai_dashes(res["cover_letter"])
+    return res
 
 
 @app.post("/api/jobs/{job_id}/cv-score", dependencies=[Depends(require_csrf)])
@@ -2798,6 +2829,54 @@ def score_job_cv(
             (serialized, job_id, user["id"]),
         )
     return result
+
+
+def strip_ai_dashes(text: str) -> str:
+    """Remove AI-tell em-dashes, en-dashes, and double-hyphens while preserving list bullets."""
+    if not text:
+        return ""
+    lines = []
+    for raw_line in text.splitlines():
+        prefix = ""
+        body = raw_line
+        bullet_match = re.match(r"^(\s*-\s+)", raw_line)
+        if bullet_match:
+            prefix = bullet_match.group(1)
+            body = raw_line[len(prefix):]
+        body = body.replace("\u2014", ", ").replace("\u2013", " to ").replace("--", ", ")
+        body = re.sub(r"\s+,\s+", ", ", body)
+        body = re.sub(r"[ \t]{2,}", " ", body)
+        lines.append(f"{prefix}{body}")
+    return "\n".join(lines)
+
+
+def rank_profile_projects(projects_raw: str, job: dict | None, limit: int = 5) -> list[str]:
+    """Score and rank candidate profile projects by relevance to the target job."""
+    lines = [
+        re.sub(r"^[\s\-*•]+", "", line).strip()
+        for line in (projects_raw or "").splitlines()
+        if line.strip()
+    ]
+    if not lines or not job:
+        return lines[:limit]
+    job_blob = f"{job.get('title', '')} {job.get('company', '')} {job.get('description', '')}".lower()
+    job_tokens = {
+        tok
+        for tok in re.findall(r"[a-z0-9+#]{2,}", job_blob)
+        if tok not in {"the", "and", "for", "with", "you", "your", "our", "will", "from", "this", "that", "are", "have", "dans", "pour", "avec", "vous", "nous", "les", "des", "une"}
+    }
+
+    def _score(idx_line: tuple[int, str]) -> tuple[int, int]:
+        idx, line = idx_line
+        low = line.lower()
+        tokens = set(re.findall(r"[a-z0-9+#]{2,}", low))
+        overlap = len(tokens & job_tokens)
+        skill_hits = sum(2 for term in SKILL_TERMS if term in low and term in job_blob)
+        has_metric = 1 if re.search(r"\b\d+(?:\.\d+)?%|\b\d+[xk+]\b|f1\s*=|ms\b", low) else 0
+        return (overlap * 2 + skill_hits + has_metric, -idx)
+
+    ranked = sorted(enumerate(lines), key=_score, reverse=True)
+    return [line for _, line in ranked[:limit]]
 
 
 def build_cv_locally(profile: dict, job: dict | None, target_lang: str) -> dict[str, Any]:
@@ -2864,25 +2943,26 @@ def build_cv_locally(profile: dict, job: dict | None, target_lang: str) -> dict[
             )
 
     education_lines = [line for line in (university, degree) if line]
-    projects_txt = (profile.get("projects") or "").strip()
+    ranked_projects = rank_profile_projects(profile.get("projects") or "", job, limit=5)
+    projects_txt = "\n".join(f"- {p}" for p in ranked_projects) if ranked_projects else (profile.get("projects") or "").strip()
     experience_txt = (profile.get("achievements") or "").strip()
 
     return {
-        "headline": headline[:140],
-        "summary": summary[:450],
+        "headline": strip_ai_dashes(headline)[:140],
+        "summary": strip_ai_dashes(summary)[:450],
         "linkedin_url": (profile.get("linkedin_url") or "").strip(),
         "github_url": (profile.get("github_url") or "").strip(),
         "portfolio_url": (profile.get("portfolio_url") or "").strip(),
-        "education": "\n".join(education_lines)[:600],
+        "education": strip_ai_dashes("\n".join(education_lines))[:600],
         "skills": ", ".join(skills_list)[:1200],
-        "projects": projects_txt[:4000],
-        "experience": experience_txt[:3000],
+        "projects": strip_ai_dashes(projects_txt)[:4000],
+        "experience": strip_ai_dashes(experience_txt)[:3000],
         "languages": "Français, English" if is_fr else "English, French",
         "source": "local",
         "notice": (
-            "CV structuré localement à partir de votre profil. Personnalisez les champs avant d'exporter en PDF."
+            "CV structuré localement avec vos projets classés par pertinence. Personnalisez avant d'exporter en PDF."
             if is_fr
-            else "CV built locally from your profile. Adjust any section before exporting to PDF."
+            else "CV built locally with your projects ranked by relevance to this role. Adjust before exporting to PDF."
         ),
     }
 
@@ -3007,7 +3087,7 @@ def tailor_cv_with_ai(
             val = ", ".join(str(x).strip() for x in val if str(x).strip()) if key == "skills" else "\n".join(
                 f"- {str(x).strip().lstrip('- ')}" for x in val if str(x).strip()
             )
-        cleaned = str(val).strip()[:lim] if isinstance(val, str) else ""
+        cleaned = strip_ai_dashes(str(val).strip())[:lim] if isinstance(val, str) else ""
         merged[key] = cleaned or local[key]
     merged["linkedin_url"] = local["linkedin_url"]
     merged["github_url"] = local["github_url"]
@@ -3052,6 +3132,206 @@ def summarize_job_offer(
     if cloudflare_ai_configured():
         enforce_ai_rate_limit(user["id"], "offer_summarize_ai")
     return summarize_offer_description_with_ai(job)
+
+
+@app.get("/api/discover")
+def discover_offers_endpoint(
+    query: str = "",
+    location: str = "",
+    contract: str = "all",
+    source: str = "all",
+    direct_email_only: bool = False,
+    hide_saved: bool = False,
+    custom_board: str = "",
+    refresh: bool = False,
+    user: dict = Depends(current_user),
+) -> dict[str, Any]:
+    with open_database() as db:
+        saved_jobs = db.fetchall(
+            "SELECT id, url, company, title FROM jobs WHERE user_id = ?",
+            (user["id"],),
+        )
+    return search_discovered_offers(
+        profile=user,
+        saved_jobs=saved_jobs,
+        query=query,
+        location=location,
+        contract=contract,
+        source=source,
+        direct_email_only=direct_email_only,
+        hide_saved=hide_saved,
+        custom_board=custom_board,
+        force_refresh=refresh,
+    )
+
+
+@app.post("/api/discover/save", status_code=201, dependencies=[Depends(require_csrf)])
+async def save_discovered_offer(
+    payload: DiscoverSaveInput,
+    user: dict = Depends(current_user),
+) -> dict[str, Any]:
+    norm_url = payload.url.strip().split("?")[0].rstrip("/").lower()
+    with open_database() as db:
+        if norm_url:
+            existing_rows = db.fetchall(
+                "SELECT * FROM jobs WHERE user_id = ? AND url != ''",
+                (user["id"],),
+            )
+            for row in existing_rows:
+                if (row.get("url") or "").split("?")[0].rstrip("/").lower() == norm_url:
+                    return {**row, "duplicate": True}
+        contact_email = payload.contact_email.strip() or extract_verified_contact_email(payload.description)
+        notes = f"Discovered via {payload.source.strip()}" if payload.source.strip() else ""
+        row = db.fetchone(
+            """
+            INSERT INTO jobs (
+                user_id, url, company, title, location, application_deadline,
+                description, status, follow_up_date, applied_on, notes, contact_email
+            ) VALUES (?, ?, ?, ?, ?, '', ?, 'to_apply', '', '', ?, ?)
+            RETURNING *
+            """,
+            (
+                user["id"],
+                payload.url.strip(),
+                payload.company.strip(),
+                payload.title.strip(),
+                payload.location.strip(),
+                payload.description.strip(),
+                notes,
+                contact_email,
+            ),
+        )
+        if row is None:
+            raise HTTPException(status_code=500, detail="Could not save discovered offer.")
+    return {**row, "duplicate": False}
+
+
+def build_direct_pitch(
+    profile: dict,
+    job: dict,
+    language: str = "auto",
+    recipient_email: str = "",
+) -> dict[str, Any]:
+    target_lang = (
+        language
+        if language in {"en", "fr"}
+        else detect_text_language(f"{job.get('title', '')}\n{job.get('description', '')}")
+    )
+    is_fr = target_lang == "fr"
+    name = (profile.get("name") or "Candidate").strip()
+    degree = (profile.get("degree") or "").strip()
+    university = (profile.get("university") or "").strip()
+    role = (job.get("title") or "the role").strip()
+    company = (job.get("company") or "your team").strip()
+    contact = (
+        recipient_email.strip()
+        or (job.get("contact_email") or "").strip()
+        or extract_verified_contact_email(job.get("description") or "")
+    )
+    skills = matched_skills(profile, job)[:4]
+    top_projects = rank_profile_projects(profile.get("projects") or "", job, limit=2)
+    links = [
+        x
+        for x in (
+            profile.get("linkedin_url", "").strip(),
+            profile.get("github_url", "").strip(),
+            profile.get("portfolio_url", "").strip(),
+        )
+        if x
+    ]
+    links_block = "\n".join(links)
+
+    if is_fr:
+        subject = f"Candidature : {role} chez {company} ({name})"
+        intro = (
+            f"Je suis {name}, étudiant en {degree}{f' à {university}' if university else ''}, "
+            f"et je vous écris directement au sujet du poste {role} chez {company}."
+            if degree
+            else f"Je suis {name} et je vous écris directement au sujet du poste {role} chez {company}."
+        )
+        proj_lines = (
+            "Voici deux réalisations concrètes en lien direct avec le poste :\n"
+            + "\n".join(f"- {p}" for p in top_projects)
+            if top_projects
+            else (
+                f"Mes compétences clés pertinentes incluent {', '.join(skills)}."
+                if skills
+                else "Mon parcours et mes projets correspondent directement aux attentes du poste."
+            )
+        )
+        body_parts = [
+            "Bonjour,",
+            intro,
+            proj_lines,
+            "Vous trouverez mon CV adapté en pièce jointe. Je serais ravi d'échanger brièvement cette semaine.",
+            f"Bien cordialement,\n{name}" + (f"\n{links_block}" if links_block else ""),
+        ]
+    else:
+        subject = f"Application: {role} at {company} ({name})"
+        intro = (
+            f"I am {name}, a {degree} candidate{f' at {university}' if university else ''}, "
+            f"reaching out directly regarding the {role} opening at {company}."
+            if degree
+            else f"I am {name}, reaching out directly regarding the {role} opening at {company}."
+        )
+        proj_lines = (
+            "Two concrete projects directly relevant to your team:\n"
+            + "\n".join(f"- {p}" for p in top_projects)
+            if top_projects
+            else (
+                f"My core relevant stack includes {', '.join(skills)}."
+                if skills
+                else "My hands-on projects align directly with the technical scope of this role."
+            )
+        )
+        body_parts = [
+            f"Hello {company} team,",
+            intro,
+            proj_lines,
+            "I have attached my tailored 1-page CV and would welcome a brief conversation at your convenience.",
+            f"Best regards,\n{name}" + (f"\n{links_block}" if links_block else ""),
+        ]
+
+    subject = strip_ai_dashes(subject)
+    body = strip_ai_dashes("\n\n".join(body_parts))
+    gmail_params = urlencode({"view": "cm", "fs": "1", "to": contact, "su": subject, "body": body})
+    mailto_params = urlencode({"subject": subject, "body": body}, quote_via=quote)
+    return {
+        "contact_email": contact,
+        "subject": subject,
+        "body": body,
+        "language": target_lang,
+        "matched_skills": skills,
+        "top_projects": top_projects,
+        "gmail_compose_url": f"https://mail.google.com/mail/?{gmail_params}",
+        "mailto_url": f"mailto:{quote(contact)}?{mailto_params}",
+        "notice": (
+            "Verified published contact email detected from the offer."
+            if contact
+            else "No contact email was published on this offer. Add a verified recruiter email manually before sending (never guess)."
+        ),
+    }
+
+
+@app.post("/api/jobs/{job_id}/direct-pitch", dependencies=[Depends(require_csrf)])
+def direct_pitch_endpoint(
+    job_id: int,
+    payload: DirectPitchInput,
+    user: dict = Depends(current_user),
+) -> dict[str, Any]:
+    job = get_owned_job(job_id, user["id"])
+    if payload.recipient_email.strip() and payload.recipient_email.strip() != (job.get("contact_email") or ""):
+        with open_database() as db:
+            db.execute(
+                "UPDATE jobs SET contact_email = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?",
+                (payload.recipient_email.strip(), job_id, user["id"]),
+            )
+    return build_direct_pitch(
+        user,
+        job,
+        language=payload.language,
+        recipient_email=payload.recipient_email.strip(),
+    )
 
 
 @app.get("/api/jobs/{job_id}/prep")
