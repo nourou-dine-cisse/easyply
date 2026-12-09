@@ -70,11 +70,12 @@ FIELD_DEFINITIONS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ),
     (
         "civil_energy",
-        "Civil, Energy & Environment",
+        "Civil, Energy & Real Estate",
         (
             "civil engineer", "génie civil", "structural engineer", "construction", "bâtiment", "btp",
-            "architecture", "revit", "geotechnical", "urban planning", "infrastructure", "transport",
-            "energy", "énergie", "renewable", "solar", "wind", "hydrogen", "power grid", "power system",
+            "architecture", "architect", "revit", "geotechnical", "urban planning", "infrastructure",
+            "real estate", "immobilier", "property manager", "facilities", "energy", "énergie",
+            "renewable", "solar", "wind", "hydrogen", "geothermal", "power grid", "power system",
             "environmental", "sustainability", "climate", "water treatment", "esg", "carbon",
         ),
     ),
@@ -86,14 +87,15 @@ FIELD_DEFINITIONS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "healthcare", "santé", "chemistry", "chimie", "chemical engineer", "génie chimique",
             "biology", "biologie", "microbiology", "genetics", "genomics", "laboratory", "lab technician",
             "wet lab", "assay", "gmp", "glp", "hplc", "regulatory affairs", "toxicology",
-            "life sciences", "food science", "agronomy", "molecular",
+            "life sciences", "food science", "agronomy", "molecular", "formulation", "nurse",
+            "nursing", "physician", "doctor", "patient", "hospital", "nutrition", "health coach",
         ),
     ),
     (
         "finance_consulting",
         "Finance, Economics & Consulting",
         (
-            "finance", "financial", "accounting", "comptabilité", "audit", "tax", "treasury",
+            "finance", "financial", "accounting", "accountant", "comptabilité", "audit", "tax", "treasury",
             "investment", "banking", "m&a", "private equity", "venture capital", "asset management",
             "risk management", "credit risk", "actuarial", "actuariat", "quant", "trading",
             "derivatives", "pricing", "consulting", "consultant", "strategy", "stratégie",
@@ -109,8 +111,29 @@ FIELD_DEFINITIONS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
             "sales", "account executive", "business development", "commercial", "partnerships",
             "operations", "supply chain", "logistics", "logistique", "procurement", "purchasing",
             "achats", "inventory", "warehouse", "human resources", "ressources humaines", "recruiter",
-            "talent acquisition", "people operations", "legal", "juriste", "counsel", "compliance",
-            "project manager", "chef de projet", "customer success",
+            "talent acquisition", "people operations", "project manager", "chef de projet",
+            "customer success", "merchandising", "crm",
+        ),
+    ),
+    (
+        "hospitality_retail_logistics",
+        "Hospitality, Retail, Sports & Logistics",
+        (
+            "hotel", "hospitality", "hôtellerie", "restaurant", "culinary", "chef", "food & beverage",
+            "tourism", "travel", "front desk", "concierge", "store manager", "store leader",
+            "retail", "vendeur", "conseiller de vente", "fashion", "apparel", "footwear", "luxury",
+            "fitness", "coach", "sports", "event", "freight", "shipping", "fleet", "warehouse",
+            "driver", "delivery", "supply chain", "logistique", "customer service", "service client",
+        ),
+    ),
+    (
+        "legal_policy_education",
+        "Legal, Public Policy & Education",
+        (
+            "legal", "lawyer", "attorney", "counsel", "paralegal", "juriste", "droit", "compliance",
+            "public policy", "policy manager", "advocacy", "government", "nonprofit", "ngo",
+            "education", "teacher", "instructor", "professor", "curriculum", "learning", "training",
+            "academic", "journalism", "editorial", "media production", "creative director",
         ),
     ),
     (
@@ -142,61 +165,70 @@ _SHORT_TERM_REGEX: dict[str, re.Pattern[str]] = {
     if len(term) <= 4
 }
 
-# Balanced multi-industry employer boards (verified live JSON APIs)
+# Balanced multi-industry employer boards (100% verified live JSON APIs)
 GREENHOUSE_BOARDS: tuple[tuple[str, str, str], ...] = (
-    # Mechanical, Aerospace, Robotics, Hardware & Energy
+    # Mechanical, Aerospace, Robotics, Additive Manufacturing & Hardware
     ("spacex", "job-boards.greenhouse.io", "SpaceX"),
     ("rocketlab", "job-boards.greenhouse.io", "Rocket Lab"),
+    ("relativity", "job-boards.greenhouse.io", "Relativity Space"),
+    ("vast", "job-boards.greenhouse.io", "Vast Space"),
+    ("astranis", "job-boards.greenhouse.io", "Astranis"),
     ("isaraerospace", "job-boards.eu.greenhouse.io", "Isar Aerospace"),
-    ("marvelfusion", "job-boards.eu.greenhouse.io", "Marvel Fusion"),
-    ("andurilindustries", "job-boards.greenhouse.io", "Anduril"),
     ("figureai", "job-boards.greenhouse.io", "Figure AI"),
     ("agilityrobotics", "job-boards.greenhouse.io", "Agility Robotics"),
     ("nuro", "job-boards.greenhouse.io", "Nuro"),
+    # Energy, Climate, Materials & Fusion
+    ("redwoodmaterials", "job-boards.greenhouse.io", "Redwood Materials"),
+    ("fervoenergy", "job-boards.greenhouse.io", "Fervo Energy"),
+    ("marvelfusion", "job-boards.eu.greenhouse.io", "Marvel Fusion"),
+    # Biotech, Healthcare & R&D Engineering
     ("cambridgeconsultantslimited", "job-boards.eu.greenhouse.io", "Cambridge Consultants"),
-    ("samsara", "job-boards.greenhouse.io", "Samsara"),
-    ("verkada", "job-boards.greenhouse.io", "Verkada"),
-    # Biotech & Healthcare
     ("recursionpharmaceuticals", "job-boards.greenhouse.io", "Recursion Pharma"),
-    # Finance, Business, Product & Tech (France / Europe / Global)
+    ("mavenclinic", "job-boards.greenhouse.io", "Maven Clinic"),
+    ("ginkgobioworks", "job-boards.greenhouse.io", "Ginkgo Bioworks"),
+    # Logistics, Hospitality, Fashion, Retail, Education & Legal/Policy
+    ("flexport", "job-boards.greenhouse.io", "Flexport"),
+    ("airbnb", "job-boards.greenhouse.io", "Airbnb"),
+    ("reformation", "job-boards.greenhouse.io", "Reformation"),
+    ("onrunning", "job-boards.greenhouse.io", "On Running"),
+    ("sweetgreen", "job-boards.greenhouse.io", "Sweetgreen"),
+    ("peloton", "job-boards.greenhouse.io", "Peloton"),
+    ("everlane", "job-boards.greenhouse.io", "Everlane"),
+    ("duolingo", "job-boards.greenhouse.io", "Duolingo"),
+    ("coursera", "job-boards.greenhouse.io", "Coursera"),
+    ("aclu", "job-boards.greenhouse.io", "ACLU"),
+    # Balanced Tech, Health-Tech, Fintech & Design
     ("doctolib", "job-boards.greenhouse.io", "Doctolib"),
     ("alan", "job-boards.eu.greenhouse.io", "Alan"),
     ("qonto", "job-boards.eu.greenhouse.io", "Qonto"),
     ("dataiku", "job-boards.greenhouse.io", "Dataiku"),
-    ("artefact", "job-boards.greenhouse.io", "Artefact"),
-    ("mirakl", "job-boards.greenhouse.io", "Mirakl"),
-    ("contentsquare", "job-boards.greenhouse.io", "Contentsquare"),
-    ("photoroom", "job-boards.greenhouse.io", "Photoroom"),
-    ("ledger", "job-boards.greenhouse.io", "Ledger"),
-    ("payfit", "job-boards.greenhouse.io", "PayFit"),
     ("wise", "job-boards.greenhouse.io", "Wise"),
-    ("monzo", "job-boards.greenhouse.io", "Monzo"),
-    ("n26", "job-boards.greenhouse.io", "N26"),
     ("stripe", "job-boards.greenhouse.io", "Stripe"),
-    ("adyen", "job-boards.greenhouse.io", "Adyen"),
-    ("databricks", "job-boards.greenhouse.io", "Databricks"),
     ("figma", "job-boards.greenhouse.io", "Figma"),
 )
 
-# Multi-industry industrial, automotive, materials, biotech, ops & corporate giants
+# Large Greenhouse boards (>120 roles) use the fast lightweight listing endpoint so they respond in ~250ms
+LIGHTWEIGHT_GREENHOUSE_SLUGS: frozenset[str] = frozenset({
+    "spacex", "rocketlab", "relativity", "vast", "astranis", "flexport",
+    "airbnb", "reformation", "onrunning", "stripe", "doctolib",
+})
+
+# 14 verified live multi-industry global & French giants (12,000+ searchable jobs via ?q=)
 SMARTRECRUITERS_BOARDS: tuple[tuple[str, str], ...] = (
     ("BoschGroup", "Bosch"),
+    ("Eurofins", "Eurofins"),
+    ("RedBull", "Red Bull"),
+    ("Equinox", "Equinox"),
     ("Continental", "Continental"),
     ("SaintGobain", "Saint-Gobain"),
-    ("AveryDennison", "Avery Dennison"),
-    ("Eurofins", "Eurofins"),
-    ("Sodexo", "Sodexo"),
+    ("Accor", "Accor"),
     ("NielsenIQ", "NielsenIQ"),
-    ("Airbus", "Airbus"),
-    ("Thales", "Thales"),
-    ("Ubisoft2", "Ubisoft"),
-    ("BlaBlaCar", "BlaBlaCar"),
-    ("BNPParibas", "BNP Paribas"),
-    ("SocieteGenerale", "Societe Generale"),
-    ("Natixis", "Natixis"),
-    ("Visa", "Visa"),
-    ("SAP", "SAP"),
-    ("ServiceNow", "ServiceNow"),
+    ("AveryDennison", "Avery Dennison"),
+    ("Kiabi", "Kiabi"),
+    ("Sodexo", "Sodexo"),
+    ("Boulanger", "Boulanger"),
+    ("Colliers", "Colliers"),
+    ("Salomon", "Salomon"),
 )
 
 LEVER_BOARDS: tuple[tuple[str, str], ...] = (
@@ -285,6 +317,9 @@ IGNORED_EMAIL_PREFIXES = (
     "support",
     "accessibility",
     "accommodations",
+    "accommodation",
+    "reasonable-accommodations",
+    "reasonable-accommodation",
     "agency-partnerships",
     "partnerships",
     "press",
@@ -460,8 +495,8 @@ def _make_offer(
 
 
 def _fetch_greenhouse_board(slug: str, host: str, company_name: str, cap: int = 160) -> list[DiscoveredOffer]:
-    # Lightweight listing endpoint (no huge HTML content payload for giant 3000-job boards like SpaceX)
-    use_content = slug not in ("spacex", "andurilindustries", "rocketlab")
+    # Lightweight listing endpoint (no huge HTML content payload for giant boards)
+    use_content = slug not in LIGHTWEIGHT_GREENHOUSE_SLUGS
     qs = "?content=true" if use_content else ""
     data = _fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs{qs}", timeout=7)
     if not isinstance(data, dict):
@@ -620,9 +655,13 @@ def _fetch_arbeitnow() -> list[DiscoveredOffer]:
     return out
 
 
-def _fetch_remotive() -> list[DiscoveredOffer]:
+def _fetch_remotive(query_term: str = "") -> list[DiscoveredOffer]:
     # Fetch across ALL Remotive categories (Engineering, Finance, Marketing, HR, Design, Product, Ops, Tech)
-    data = _fetch_json("https://remotive.com/api/remote-jobs?limit=90", timeout=7)
+    params: dict[str, Any] = {"limit": 90}
+    if query_term.strip():
+        params["search"] = query_term.strip()[:60]
+    qs = urllib.parse.urlencode(params)
+    data = _fetch_json(f"https://remotive.com/api/remote-jobs?{qs}", timeout=7)
     if not isinstance(data, dict):
         return []
     out: list[DiscoveredOffer] = []
@@ -840,20 +879,22 @@ def collect_all_offers(
     def want(name: str) -> bool:
         return sf in ("", "all") or sf == name.lower()
 
-    # SmartRecruiters multi-industry giants (also supports live server-side ?q= search!)
+    # SmartRecruiters multi-industry giants (also supports live server-side ?q= search across 12,000+ jobs!)
     if want("smartrecruiters"):
         sr_query = q_clean or (
             "mechanical" if ff == "mechanical_industrial"
             else "electrical" if ff == "aerospace_hardware"
             else "civil" if ff == "civil_energy"
-            else "biotech" if ff == "biotech_health"
+            else "scientist" if ff == "biotech_health"
             else "finance" if ff == "finance_consulting"
             else "marketing" if ff == "business_ops_marketing"
+            else "hotel" if ff == "hospitality_retail_logistics"
+            else "legal" if ff == "legal_policy_education"
             else ""
         )
         for slug, name in SMARTRECRUITERS_BOARDS:
             tasks.append((f"sr:{slug}", lambda s=slug, n=name: _fetch_smartrecruiters_board(s, n)))
-            if sr_query and slug in ("BoschGroup", "Continental", "SaintGobain", "Eurofins", "Sodexo", "AveryDennison", "NielsenIQ", "Airbus", "Thales"):
+            if sr_query:
                 tasks.append((f"sr:{slug}:q:{sr_query.lower()}", lambda s=slug, n=name, q=sr_query: _fetch_smartrecruiters_board(s, n, q)))
 
     if want("greenhouse"):
@@ -872,6 +913,8 @@ def collect_all_offers(
         tasks.append(("arbeitnow", _fetch_arbeitnow))
     if want("remotive"):
         tasks.append(("remotive", _fetch_remotive))
+        if q_clean:
+            tasks.append((f"remotive:q:{q_clean.lower()}", lambda q=q_clean: _fetch_remotive(q)))
     if want("jobicy"):
         tasks.append(("jobicy", _fetch_jobicy))
         if q_clean:
@@ -1011,6 +1054,82 @@ def score_offer_against_profile(
     return total, matched[:6]
 
 
+def _term_matches_text(term: str, text: str) -> bool:
+    """Accurate word-boundary matching so short queries like 'cad' or 'law' don't hit 'academic' or 'flaw'."""
+    if not term or not text:
+        return False
+    if len(term) <= 3:
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text))
+    return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}", text))
+
+
+def compute_search_relevance(offer: DiscoveredOffer, raw_query: str, q_terms: list[str]) -> tuple[int, bool]:
+    """Return (relevance_score, title_matched) for accurate keyword search ranking."""
+    if not q_terms:
+        return 0, False
+    title_low = offer.title.lower()
+    comp_low = offer.company.lower()
+    tags_low = " ".join(offer.tags).lower()
+    desc_low = offer.description.lower()
+    meta_low = f"{comp_low} {tags_low} {offer.location.lower()}"
+    full_low = f"{title_low} {meta_low} {desc_low}"
+
+    # Every search term must match cleanly with word-boundary precision
+    if not all(_term_matches_text(t, full_low) for t in q_terms):
+        return -1, False
+
+    score = 0
+    title_hits = 0
+    phrase = re.sub(r"\s+", " ", (raw_query or "").strip().lower())
+    if len(phrase) >= 3 and re.search(rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", title_low):
+        score += 120
+    elif len(phrase) >= 3 and phrase in title_low:
+        score += 80
+
+    for term in q_terms:
+        if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", title_low):
+            score += 48
+            title_hits += 1
+        elif _term_matches_text(term, title_low):
+            score += 32
+            title_hits += 1
+        elif _term_matches_text(term, meta_low):
+            score += 18
+        else:
+            score += 5
+
+    # Reward matching ALL terms in the job title
+    if title_hits == len(q_terms):
+        score += 30
+    return score, title_hits > 0
+
+
+def _interleave_by_company(items: list[dict[str, Any]], max_consecutive_per_company: int = 2) -> list[dict[str, Any]]:
+    """Keep top relevance intact while gently preventing one employer from flooding page 1."""
+    if len(items) <= 4:
+        return items
+    buckets: dict[str, list[dict[str, Any]]] = {}
+    order: list[str] = []
+    for item in items:
+        key = (item.get("company") or "").strip().lower()
+        if key not in buckets:
+            buckets[key] = []
+            order.append(key)
+        buckets[key].append(item)
+    out: list[dict[str, Any]] = []
+    while len(out) < len(items):
+        progressed = False
+        for key in order:
+            b = buckets[key]
+            for _ in range(max_consecutive_per_company):
+                if b:
+                    out.append(b.pop(0))
+                    progressed = True
+        if not progressed:
+            break
+    return out
+
+
 def search_discovered_offers(
     profile: dict[str, Any],
     saved_jobs: list[dict[str, Any]],
@@ -1021,23 +1140,26 @@ def search_discovered_offers(
     source: str = "all",
     direct_email_only: bool = False,
     hide_saved: bool = False,
+    use_profile_score: bool = True,
     custom_board: str = "",
     force_refresh: bool = False,
     offset: int = 0,
     limit: int = 36,
 ) -> dict[str, Any]:
-    profile_fields = infer_profile_fields(profile)
+    profile_fields = infer_profile_fields(profile) if use_profile_score else []
     effective_field = (field_filter or "all").strip().lower()
     # When user hasn't typed a query or chosen a field, still scan their inferred discipline's SmartRecruiters search too!
     query_hint = (query or "").strip()
-    if not query_hint and effective_field == "all" and profile_fields:
+    if not query_hint and effective_field == "all" and profile_fields and use_profile_score:
         hint_map = {
             "mechanical_industrial": "mechanical",
             "aerospace_hardware": "hardware",
             "civil_energy": "civil",
-            "biotech_health": "biotech",
+            "biotech_health": "scientist",
             "finance_consulting": "finance",
             "business_ops_marketing": "marketing",
+            "hospitality_retail_logistics": "hotel",
+            "legal_policy_education": "legal",
         }
         query_hint = hint_map.get(profile_fields[0], "")
 
@@ -1079,12 +1201,12 @@ def search_discovered_offers(
         if direct_email_only and not offer.contact_email:
             continue
 
-        haystack = f"{offer.title} {offer.company} {offer.location} {' '.join(offer.tags)} {offer.description}".lower()
-        if q_terms and not all(term in haystack for term in q_terms):
+        search_rel, title_matched = compute_search_relevance(offer, query, q_terms)
+        if q_terms and search_rel < 0:
             continue
         if loc_terms:
             loc_blob = f"{offer.location} {offer.description[:400]}".lower()
-            if not any(term in loc_blob for term in loc_terms):
+            if not any(_term_matches_text(term, loc_blob) for term in loc_terms):
                 continue
 
         norm_url = offer.url.split("?")[0].rstrip("/").lower()
@@ -1096,23 +1218,67 @@ def search_discovered_offers(
         if hide_saved and already_saved:
             continue
 
-        match_score, matched_skills = score_offer_against_profile(offer, profile, profile_fields=profile_fields)
+        if use_profile_score:
+            match_score, matched_skills = score_offer_against_profile(offer, profile, profile_fields=profile_fields)
+        else:
+            match_score, matched_skills = 0, []
+
         item = asdict(offer)
         item["match_score"] = match_score
         item["matched_skills"] = matched_skills
+        item["search_relevance"] = search_rel
+        item["title_matched"] = title_matched
         item["already_saved"] = already_saved
         item["description_preview"] = (offer.description[:280] + "...") if len(offer.description) > 280 else offer.description
         results.append(item)
 
-    results.sort(
-        key=lambda r: (
-            not r["already_saved"],
-            r["match_score"],
-            bool(r["contact_email"]),
-            r["company"].lower(),
-        ),
-        reverse=True,
-    )
+    if not use_profile_score:
+        if q_terms:
+            results.sort(
+                key=lambda r: (
+                    r["title_matched"],
+                    r["search_relevance"],
+                    not r["already_saved"],
+                    bool(r["contact_email"]),
+                    r["company"].lower(),
+                ),
+                reverse=True,
+            )
+        else:
+            # Unbiased browse mode: surface all sectors & companies evenly!
+            results.sort(
+                key=lambda r: (
+                    not r["already_saved"],
+                    bool(r["contact_email"]),
+                    r["source"].lower(),
+                    r["title"].lower(),
+                ),
+                reverse=True,
+            )
+            results = _interleave_by_company(results, max_consecutive_per_company=1)
+    elif q_terms:
+        # Profile score ON + user typed a search query: exact title/keyword relevance comes FIRST, then profile score!
+        results.sort(
+            key=lambda r: (
+                r["title_matched"],
+                r["search_relevance"] // 25,
+                not r["already_saved"],
+                r["match_score"],
+                bool(r["contact_email"]),
+                r["company"].lower(),
+            ),
+            reverse=True,
+        )
+    else:
+        results.sort(
+            key=lambda r: (
+                not r["already_saved"],
+                r["match_score"],
+                bool(r["contact_email"]),
+                r["company"].lower(),
+            ),
+            reverse=True,
+        )
 
     safe_limit = max(1, min(int(limit or 36), 120))
     safe_offset = max(0, int(offset or 0))
@@ -1125,6 +1291,7 @@ def search_discovered_offers(
         "limit": safe_limit,
         "next_offset": next_offset,
         "has_more": next_offset < len(results),
+        "use_profile_score": bool(use_profile_score),
         "total_matched": len(results),
         "total_scanned": len(all_offers),
         "source_counts": source_counts,

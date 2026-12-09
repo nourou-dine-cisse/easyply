@@ -3304,11 +3304,25 @@
       display: grid;
       gap: 12px;
       box-shadow: var(--shadow-xs);
+      overflow: hidden;
     }
     .discover-filter-row {
       display: grid;
-      grid-template-columns: 1.25fr 0.9fr 1.05fr 0.85fr 0.85fr;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 0.85fr) minmax(0, 0.9fr);
       gap: 10px;
+      min-width: 0;
+    }
+    .discover-filter-row > *,
+    .discover-filter-row input,
+    .discover-filter-row select {
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+    }
+    .discover-filter-row select {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
     }
     .discover-filter-row2 {
       display: flex;
@@ -3449,12 +3463,16 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    @media (max-width: 1120px) {
+      .discover-filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .discover-filter-row > input:first-child { grid-column: 1 / -1; }
+    }
     @media (max-width: 980px) {
-      .discover-filter-row { grid-template-columns: 1fr 1fr; }
       .discover-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
-      .discover-filter-row { grid-template-columns: 1fr; }
+      .discover-filter-row { grid-template-columns: minmax(0, 1fr); }
+      .discover-filter-row > input:first-child { grid-column: auto; }
     }
     .links-grid-3 .field {
       margin-bottom: 0;
@@ -4780,16 +4798,18 @@
             <button type="button" class="discover-chip-btn" data-discover-chip="direct">Direct email</button>
           </div>
           <div class="discover-filter-row">
-            <input id="discoverQuery" type="search" placeholder="Keywords (e.g. Mechanical, CAD, Finance, Biotech, Python)">
+            <input id="discoverQuery" type="search" placeholder="Keywords (e.g. Mechanical, Hotel, Biotech, Legal, Marketing, Python)">
             <input id="discoverLocation" type="search" placeholder="Location (e.g. Paris, London, Remote, Germany)">
             <select id="discoverField" aria-label="Field or industry">
               <option value="all">All fields &amp; majors</option>
               <option value="mechanical_industrial">Mechanical &amp; Manufacturing</option>
               <option value="aerospace_hardware">Aerospace, Hardware &amp; Electrical</option>
-              <option value="civil_energy">Civil, Energy &amp; Environment</option>
+              <option value="civil_energy">Civil, Energy &amp; Real Estate</option>
               <option value="biotech_health">Biotech, Chemistry &amp; Healthcare</option>
               <option value="finance_consulting">Finance, Economics &amp; Consulting</option>
               <option value="business_ops_marketing">Business, Marketing, HR &amp; Ops</option>
+              <option value="hospitality_retail_logistics">Hospitality, Retail, Sports &amp; Logistics</option>
+              <option value="legal_policy_education">Legal, Public Policy &amp; Education</option>
               <option value="product_design">Product &amp; Design</option>
               <option value="software_data_ai">Software, Data &amp; AI</option>
             </select>
@@ -4800,7 +4820,7 @@
             </select>
             <select id="discoverSource" aria-label="Offer source">
               <option value="all">All 12 sources</option>
-              <option value="SmartRecruiters">SmartRecruiters (Bosch, Continental, Saint-Gobain…)</option>
+              <option value="SmartRecruiters">SmartRecruiters</option>
               <option value="Greenhouse">Greenhouse</option>
               <option value="Lever">Lever</option>
               <option value="Ashby">Ashby</option>
@@ -4816,9 +4836,10 @@
           </div>
           <div class="discover-filter-row2">
             <div class="discover-check-group">
+              <label title="Uncheck to search or browse neutrally without ranking by your CV/profile score"><input type="checkbox" id="discoverUseProfileScore" checked> Rank by profile score</label>
               <label><input type="checkbox" id="discoverDirectOnly"> Published contact email only</label>
               <label><input type="checkbox" id="discoverHideSaved"> Hide already saved</label>
-              <input id="discoverCustomBoard" style="width:230px;padding:6px 10px;font-size:12.5px;" placeholder="Custom board (e.g. greenhouse:stripe)">
+              <input id="discoverCustomBoard" style="width:230px;padding:6px 10px;font-size:12.5px;" placeholder="Custom board (e.g. smartrecruiters:BoschGroup)">
             </div>
             <button type="button" class="btn btn-primary btn-sm" id="discoverSearchBtn">Search live offers</button>
           </div>
@@ -4886,7 +4907,7 @@
             <div class="panel-body">
               <div class="field">
                 <label for="cvEditName">Full name</label>
-                <input id="cvEditName" maxlength="100" placeholder="Camille Laurent">
+                <input id="cvEditName" maxlength="100" placeholder="Mouhamed">
               </div>
               <div class="field">
                 <label for="cvEditHeadline">Target headline</label>
@@ -4894,20 +4915,20 @@
               </div>
               <div class="field">
                 <label for="cvEditContact">Contact line (email, city, phone)</label>
-                <input id="cvEditContact" maxlength="240" placeholder="Paris, France | camille@ensiie.fr | +33 6 00 00 00 00">
+                <input id="cvEditContact" maxlength="240" placeholder="Paris, France | mouhamed@ensiie.fr | +33 6 00 00 00 00">
               </div>
               <div class="links-grid-3">
                 <div class="field">
                   <label for="cvEditLinkedin">LinkedIn</label>
-                  <input id="cvEditLinkedin" maxlength="300" placeholder="linkedin.com/in/camille">
+                  <input id="cvEditLinkedin" maxlength="300" placeholder="linkedin.com/in/mouhamed">
                 </div>
                 <div class="field">
                   <label for="cvEditGithub">GitHub</label>
-                  <input id="cvEditGithub" maxlength="300" placeholder="github.com/camille">
+                  <input id="cvEditGithub" maxlength="300" placeholder="github.com/mouhamed">
                 </div>
                 <div class="field">
                   <label for="cvEditPortfolio">Portfolio</label>
-                  <input id="cvEditPortfolio" maxlength="300" placeholder="camille.dev">
+                  <input id="cvEditPortfolio" maxlength="300" placeholder="mouhamed.dev">
                 </div>
               </div>
               <div class="field">
@@ -6392,6 +6413,7 @@
       discoverTotalMatched: 0,
       discoverHasMore: false,
       discoverNextOffset: 0,
+      discoverUseProfileScore: true,
       aiAvailable: false,
       authMode: "login",
       activeTab: "overview",
@@ -10402,8 +10424,14 @@
         makeEl("div", "discover-card-meta", `${offer.company} | ${offer.location}`, true)
       );
       idWrap.append(textWrap);
-      const matchCls = offer.match_score >= 70 ? "match-high" : "match-mid";
-      top.append(idWrap, makeEl("span", `discover-pill ${matchCls} tabular`, `Match ${offer.match_score}/100`, true));
+      if (state.discoverUseProfileScore) {
+        const matchCls = offer.match_score >= 70 ? "match-high" : "match-mid";
+        top.append(idWrap, makeEl("span", `discover-pill ${matchCls} tabular`, `Match ${offer.match_score}/100`, true));
+      } else if (offer.title_matched) {
+        top.append(idWrap, makeEl("span", "discover-pill match-high", currentLanguage === "fr" ? "Titre exact" : "Title match", true));
+      } else {
+        top.append(idWrap);
+      }
       card.append(top);
 
       const badges = makeEl("div", "discover-badges");
@@ -10526,7 +10554,11 @@
         stats.append(makeEl("strong", "", currentLanguage === "fr"
           ? `${payload.total_matched || 0} offres correspondantes (${payload.total_scanned || 0} analysées)`
           : `${payload.total_matched || 0} matching offers (${payload.total_scanned || 0} scanned live)`, true));
-        if (detectedFields.length) {
+        if (!state.discoverUseProfileScore) {
+          stats.append(makeEl("span", "discover-pill match-mid", currentLanguage === "fr"
+            ? "Score profil désactivé (tri neutre)"
+            : "Profile score off (unbiased)", true));
+        } else if (detectedFields.length) {
           stats.append(makeEl("span", "discover-pill match-high", currentLanguage === "fr"
             ? `Priorité profil : ${detectedFields[0]}`
             : `Ranked for: ${detectedFields[0]}`, true));
@@ -10577,6 +10609,8 @@
       const loaderId = append ? null : showLoading("discover");
       const requestOffset = append ? state.discoverNextOffset : 0;
       try {
+        const useProfileScore = $("#discoverUseProfileScore") ? Boolean($("#discoverUseProfileScore").checked) : true;
+        state.discoverUseProfileScore = useProfileScore;
         const params = new URLSearchParams({
           query: ($("#discoverQuery")?.value || "").trim(),
           location: ($("#discoverLocation")?.value || "").trim(),
@@ -10585,6 +10619,7 @@
           source: $("#discoverSource")?.value || "all",
           direct_email_only: String(Boolean($("#discoverDirectOnly")?.checked)),
           hide_saved: String(Boolean($("#discoverHideSaved")?.checked)),
+          use_profile_score: String(useProfileScore),
           custom_board: ($("#discoverCustomBoard")?.value || "").trim(),
           refresh: String(Boolean(forceRefresh && !append)),
           offset: String(requestOffset),
@@ -10630,7 +10665,7 @@
         }
       });
     });
-    ["discoverField", "discoverContract", "discoverSource", "discoverDirectOnly", "discoverHideSaved"].forEach((id) => {
+    ["discoverField", "discoverContract", "discoverSource", "discoverUseProfileScore", "discoverDirectOnly", "discoverHideSaved"].forEach((id) => {
       $(`#${id}`)?.addEventListener("change", () => loadDiscoverOffers(false, false));
     });
 

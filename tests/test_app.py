@@ -1279,5 +1279,75 @@ class EasyPlyTestCase(unittest.TestCase):
             all_ids = [o["id"] for o in (p1["offers"] + p2["offers"] + p3["offers"])]
             self.assertEqual(len(set(all_ids)), 5)
 
+    def test_discover_search_accuracy_and_disable_profile_score(self) -> None:
+        from unittest.mock import patch
+        import discovery_engine as de
+
+        self.register()
+        # User is a CS/AI student
+        self.client.put(
+            "/api/profile",
+            headers=self.headers(),
+            json={
+                "name": "Mouhamed",
+                "degree": "M2 Artificial Intelligence",
+                "skills": "Python, PyTorch, React, SQL, FastAPI, Docker",
+            },
+        )
+        fake_offers = [
+            de._make_offer(
+                "gh:tech:1",
+                "Senior Python React Software Engineer",
+                "TechCo",
+                "Paris, France",
+                "https://example.com/1",
+                "Greenhouse",
+                "Build Python React FastAPI Docker tools. Great office near a hotel and legal team.",
+            ),
+            de._make_offer(
+                "sr:accor:2",
+                "Hotel Operations Manager",
+                "Accor",
+                "Paris, France",
+                "https://example.com/2",
+                "SmartRecruiters",
+                "Lead guest experience, front desk, and hospitality operations.",
+            ),
+            de._make_offer(
+                "sr:bosch:3",
+                "Mechanical Design Engineer (CAD / SolidWorks)",
+                "Bosch",
+                "Lyon, France",
+                "https://example.com/3",
+                "SmartRecruiters",
+                "Design mechanical assemblies in SolidWorks and CAD.",
+            ),
+            de._make_offer(
+                "gh:uni:4",
+                "Academic Program Coordinator",
+                "EduOrg",
+                "London, UK",
+                "https://example.com/4",
+                "Greenhouse",
+                "Coordinate academic schedules and university partnerships.",
+            ),
+        ]
+        with patch("discovery_engine.collect_all_offers", return_value=(fake_offers, {"Greenhouse": 2, "SmartRecruiters": 2})):
+            # 1) Word-boundary precision: searching "cad" MUST match Bosch CAD, NOT "Academic"
+            cad_res = self.client.get("/api/discover?query=cad").json()
+            self.assertEqual(cad_res["total_matched"], 1)
+            self.assertEqual(cad_res["offers"][0]["company"], "Bosch")
+
+            # 2) Searching "hotel" MUST rank Accor "Hotel Operations Manager" #1 ABOVE TechCo even for a CS student!
+            hotel_res = self.client.get("/api/discover?query=hotel").json()
+            self.assertEqual(hotel_res["offers"][0]["company"], "Accor")
+            self.assertTrue(hotel_res["offers"][0]["title_matched"])
+
+            # 3) Disabling profile score returns neutral/unbiased results with match_score=0
+            unbiased = self.client.get("/api/discover?use_profile_score=false").json()
+            self.assertFalse(unbiased["use_profile_score"])
+            self.assertEqual(unbiased["detected_profile_fields"], [])
+            self.assertTrue(all(o["match_score"] == 0 for o in unbiased["offers"]))
+
 if __name__ == "__main__":
     unittest.main()
