@@ -2058,7 +2058,60 @@
     .modal-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0 14px;
+      gap: 12px 14px;
+      align-items: start;
+      margin-bottom: 16px;
+    }
+    .modal-grid > .field {
+      margin-bottom: 0;
+    }
+    .edu-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .edu-section-head label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .edu-entries-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .edu-entry-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      display: grid;
+      gap: 10px;
+    }
+    .edu-entry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+    }
+    .edu-entry-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 10px 12px;
+      align-items: start;
+    }
+    .edu-entry-card .field {
+      margin-bottom: 0;
+    }
+    @media (max-width: 640px) {
+      .edu-entry-grid { grid-template-columns: 1fr; }
     }
     .modal-footer {
       margin-top: 18px;
@@ -3113,6 +3166,140 @@
       color: #164B3C;
       font-size: 11.5px;
       font-weight: 600;
+    }
+
+    /* Template 4: Dense Technical (LaTeX Full-Page A4) */
+    .cv-sheet.tpl-dense {
+      padding: 22px 30px;
+      font-family: Georgia, "Times New Roman", "Liberation Serif", serif;
+      font-size: 10px;
+      line-height: 1.29;
+      color: #111815;
+    }
+    .cv-sheet.tpl-dense .cv-head {
+      text-align: center;
+      padding-bottom: 4px;
+      margin-bottom: 3px;
+      border-bottom: none;
+    }
+    .cv-sheet.tpl-dense h1 {
+      font-size: 19.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #0D1412;
+      margin: 0 0 2px;
+    }
+    .cv-sheet.tpl-dense .cv-headline {
+      font-size: 10.6px;
+      font-weight: 700;
+      color: #1A2420;
+      margin: 0 0 2px;
+    }
+    .cv-sheet.tpl-dense .cv-contact {
+      font-size: 9.5px;
+      color: #24302C;
+      margin: 0 0 2px;
+    }
+    .cv-sheet.tpl-dense .cv-dense-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 2px 6px;
+      font-size: 9.4px;
+      color: #1A2420;
+      margin-top: 1px;
+    }
+    .cv-sheet.tpl-dense .cv-dense-links a {
+      color: #166B58;
+      text-decoration: none;
+      font-weight: 400;
+    }
+    .cv-sheet.tpl-dense .cv-dense-links a:hover {
+      text-decoration: underline;
+    }
+    .cv-sheet.tpl-dense .cv-dense-links strong {
+      font-weight: 700;
+      color: #111815;
+    }
+    .cv-sheet.tpl-dense .cv-dense-sep {
+      color: #6B7973;
+      margin: 0 2px;
+    }
+    .cv-sheet.tpl-dense h2 {
+      margin: 7px 0 3.5px;
+      font-size: 10.2px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #0D1412;
+      border-bottom: 1.1px solid #111815;
+      padding-bottom: 1.5px;
+    }
+    .cv-sheet.tpl-dense p {
+      margin: 0 0 3px;
+      color: #1A2420;
+      font-size: 9.8px;
+      line-height: 1.3;
+    }
+    .cv-sheet.tpl-dense .cv-dense-entry {
+      margin-bottom: 4.5px;
+    }
+    .cv-sheet.tpl-dense .cv-dense-entry:last-child {
+      margin-bottom: 1px;
+    }
+    .cv-sheet.tpl-dense .cv-dense-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin: 0 0 1px;
+    }
+    .cv-sheet.tpl-dense .cv-dense-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0D1412;
+    }
+    .cv-sheet.tpl-dense .cv-dense-tech {
+      font-weight: 400;
+      font-style: italic;
+      color: #25332E;
+    }
+    .cv-sheet.tpl-dense .cv-dense-date {
+      font-size: 9.5px;
+      font-style: italic;
+      color: #24302C;
+      white-space: nowrap;
+      flex: none;
+    }
+    .cv-sheet.tpl-dense .cv-dense-sub {
+      font-size: 9.6px;
+      font-weight: 700;
+      color: #1B2622;
+      margin: 0 0 1.5px;
+    }
+    .cv-sheet.tpl-dense .cv-dense-note {
+      font-size: 9.5px;
+      color: #25332E;
+      margin: 0 0 2px;
+    }
+    .cv-sheet.tpl-dense ul {
+      margin: 1.5px 0 2px;
+      padding-left: 14px;
+      display: grid;
+      gap: 1.5px;
+      color: #1A2420;
+      font-size: 9.65px;
+      line-height: 1.28;
+    }
+    .cv-sheet.tpl-dense li {
+      margin: 0;
+    }
+    .cv-sheet.tpl-dense .cv-dense-skill-line {
+      font-size: 9.6px;
+      line-height: 1.32;
+      margin: 0 0 2px;
+      color: #1A2420;
     }
 
     @media print {
@@ -4380,6 +4567,7 @@
             <button type="button" class="cv-tpl-btn active" data-cv-template="classic">Classic Academic</button>
             <button type="button" class="cv-tpl-btn" data-cv-template="editorial">Editorial Executive</button>
             <button type="button" class="cv-tpl-btn" data-cv-template="modern">Modern Two-Column</button>
+            <button type="button" class="cv-tpl-btn" data-cv-template="dense">Dense Technical (LaTeX)</button>
           </div>
         </div>
 
@@ -4400,11 +4588,11 @@
               </div>
               <div class="field">
                 <label for="cvEditHeadline">Target headline</label>
-                <input id="cvEditHeadline" maxlength="140" placeholder="Data Science Intern | M2 Data Science">
+                <input id="cvEditHeadline" maxlength="180" placeholder="AI, LLM & Agentic Systems Engineer | Python, RAG, PyTorch">
               </div>
               <div class="field">
                 <label for="cvEditContact">Contact line (email, city, phone)</label>
-                <input id="cvEditContact" maxlength="200" placeholder="camille@ensiie.fr | Paris, France">
+                <input id="cvEditContact" maxlength="240" placeholder="Paris, France | camille@ensiie.fr | +33 6 00 00 00 00">
               </div>
               <div class="links-grid-3">
                 <div class="field">
@@ -4422,27 +4610,27 @@
               </div>
               <div class="field">
                 <label for="cvEditSummary">Profile (about you &amp; what you're looking for)</label>
-                <textarea id="cvEditSummary" maxlength="600" style="min-height:82px;" placeholder="e.g. M2 Data Science student at ENSIIE looking for a 6-month ML or Data internship starting April 2026…"></textarea>
+                <textarea id="cvEditSummary" maxlength="700" style="min-height:82px;" placeholder="e.g. M2 Data Science student at ENSIIE looking for a 6-month ML or Data internship starting April 2026…"></textarea>
               </div>
               <div class="field">
                 <label for="cvEditEducation">Education</label>
-                <textarea id="cvEditEducation" maxlength="800" style="min-height:68px;" placeholder="ENSIIE Engineering School&#10;M2 Data Science (2026)"></textarea>
+                <textarea id="cvEditEducation" maxlength="1800" style="min-height:84px;" placeholder="ENSIIE & Université Paris-Saclay, France | 2024 to 2027&#10;Diplôme d'Ingénieur in Applied Math & CS + M2 AI&#10;Relevant Coursework: Deep Learning, NLP, RL"></textarea>
               </div>
               <div class="field">
-                <label for="cvEditSkills">Skills (comma-separated)</label>
-                <textarea id="cvEditSkills" maxlength="1200" style="min-height:64px;" placeholder="Python, SQL, FastAPI, Docker, Machine Learning"></textarea>
+                <label for="cvEditSkills">Skills (comma-separated or Category: skills per line)</label>
+                <textarea id="cvEditSkills" maxlength="2200" style="min-height:72px;" placeholder="AI & ML: PyTorch, LangGraph, RAG, Transformers&#10;Systems: Python, FastAPI, PostgreSQL, Docker, React"></textarea>
               </div>
               <div class="field">
-                <label for="cvEditProjects">Projects (one bullet per line)</label>
-                <textarea id="cvEditProjects" maxlength="4000" style="min-height:110px;" placeholder="- Built a real-time LLM evaluation benchmark pipeline in Python and SQL"></textarea>
+                <label for="cvEditProjects">Projects (bullet list, or Title (Tech) | Dates + sub-bullets)</label>
+                <textarea id="cvEditProjects" maxlength="6500" style="min-height:130px;" placeholder="Multimodal Retrieval Engine (PyTorch, FAISS) | 2025 to 2026&#10;- Built an end-to-end retrieval benchmark across 310 papers"></textarea>
               </div>
               <div class="field">
-                <label for="cvEditExperience">Experience &amp; achievements (one bullet per line)</label>
-                <textarea id="cvEditExperience" maxlength="3000" style="min-height:96px;" placeholder="- Data Analytics Intern at Kestrel Health, automated weekly KPIs"></textarea>
+                <label for="cvEditExperience">Experience &amp; achievements (bullet list, or Role | Company | Dates + sub-bullets)</label>
+                <textarea id="cvEditExperience" maxlength="5000" style="min-height:110px;" placeholder="AI & LLM Intern | Prodigious France, Paris | May to Jul 2026&#10;- Shipped multi-agent LangGraph RAG workflows in Python"></textarea>
               </div>
               <div class="field">
-                <label for="cvEditLanguages">Languages</label>
-                <input id="cvEditLanguages" maxlength="240" placeholder="French (Native), English (Fluent)">
+                <label for="cvEditLanguages">Languages &amp; awards</label>
+                <input id="cvEditLanguages" maxlength="400" placeholder="French (Native), English (C2 / Fluent)">
               </div>
               <div class="field" style="margin-bottom:0;">
                 <label for="cvMakerExtraInput">Optional AI focus instruction (max 240 chars)</label>
@@ -4730,15 +4918,13 @@
                     <label for="profileName">Full name</label>
                     <input id="profileName" required maxlength="100">
                   </div>
-                  <div class="modal-grid">
-                    <div class="field">
-                      <label for="profileUniversity">University or school</label>
-                      <input id="profileUniversity" maxlength="160" placeholder="e.g. ENSIIE">
+                  <div class="field">
+                    <div class="edu-section-head">
+                      <label>Education (universities, exchanges &amp; coursework)</label>
+                      <button type="button" class="btn btn-secondary btn-sm" id="addEducationEntryBtn">+ Add university / school</button>
                     </div>
-                    <div class="field">
-                      <label for="profileDegree">Degree and year</label>
-                      <input id="profileDegree" maxlength="160" placeholder="e.g. M2 Data Science">
-                    </div>
+                    <div class="edu-entries-list" id="educationEntriesList"></div>
+                    <p class="field-hint">Add multiple universities or exchange semesters with dates, degree, coursework, GPA, or honors.</p>
                   </div>
                   <div class="field">
                     <label for="profileSummary">Profile summary &amp; what you're looking for</label>
@@ -5013,6 +5199,7 @@
               <button type="button" class="cv-tpl-btn active" data-cv-template="classic">Classic Academic</button>
               <button type="button" class="cv-tpl-btn" data-cv-template="editorial">Editorial Executive</button>
               <button type="button" class="cv-tpl-btn" data-cv-template="modern">Modern Two-Column</button>
+              <button type="button" class="cv-tpl-btn" data-cv-template="dense">Dense Technical (LaTeX)</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button type="button" class="btn btn-primary btn-sm" id="drawerTailorCvAiBtn">Tailor CV with AI</button>
@@ -5839,6 +6026,15 @@
       "Classic Academic": "Classique Académique",
       "Editorial Executive": "Éditorial Moderne",
       "Modern Two-Column": "Moderne 2 Colonnes",
+      "Dense Technical (LaTeX)": "Technique Dense (LaTeX)",
+      "Education (universities, exchanges & coursework)": "Formation (universités, échanges & cours)",
+      "+ Add university / school": "+ Ajouter une école / université",
+      "Add multiple universities or exchange semesters with dates, degree, coursework, GPA, or honors.": "Ajoutez plusieurs écoles ou échanges avec dates, diplôme, cours suivis, moyenne ou distinctions.",
+      "University / school & location": "Université / école & ville",
+      "Period / years": "Période / années",
+      "Degree / program": "Diplôme / programme",
+      "Coursework, GPA, honors or brief description": "Cours clés, GPA, mentions ou brève description",
+      "Remove": "Retirer",
       "Resume content": "Contenu du CV",
       "Edits update the live A4 preview immediately.": "Chaque modification met à jour l’aperçu A4 en direct.",
       "Live A4 Resume Preview": "Aperçu A4 en direct",
@@ -6829,10 +7025,124 @@
       }
     }
 
+    function formatUserEducationText(user) {
+      if (!user) return "";
+      const entries = Array.isArray(user.education_entries) && user.education_entries.length
+        ? user.education_entries
+        : (user.university || user.degree
+            ? [{ school: user.university || "", period: "", degree: user.degree || "", details: "" }]
+            : []);
+      return entries
+        .map((e) => {
+          const lines = [];
+          const school = (e.school || "").trim();
+          const period = (e.period || "").trim();
+          const degree = (e.degree || "").trim();
+          const details = (e.details || "").trim();
+          if (school && period) lines.push(`${school} | ${period}`);
+          else if (school) lines.push(school);
+          else if (period) lines.push(period);
+          if (degree) lines.push(degree);
+          if (details) lines.push(details);
+          return lines.join("\n");
+        })
+        .filter(Boolean)
+        .join("\n\n");
+    }
+
+    function createEducationCardElement(entry, index, totalCount) {
+      const card = makeEl("div", "edu-entry-card");
+      const head = makeEl("div", "edu-entry-head");
+      head.append(makeEl("span", "", currentLanguage === "fr" ? `Formation #${index + 1}` : `Education #${index + 1}`, true));
+      if (totalCount > 1) {
+        const rmBtn = makeEl("button", "btn btn-quiet btn-sm", translateText("Remove"), true);
+        rmBtn.type = "button";
+        rmBtn.style.minHeight = "26px";
+        rmBtn.style.padding = "2px 8px";
+        rmBtn.style.fontSize = "12px";
+        rmBtn.addEventListener("click", () => {
+          const current = readEducationEntries();
+          current.splice(index, 1);
+          renderEducationEntries(current.length ? current : [{ school: "", period: "", degree: "", details: "" }]);
+        });
+        head.append(rmBtn);
+      }
+      card.append(head);
+
+      const grid = makeEl("div", "edu-entry-grid");
+      const fSchool = makeEl("div", "field");
+      const lSchool = makeEl("label", "", translateText("University / school & location"), true);
+      const iSchool = document.createElement("input");
+      iSchool.className = "edu-school-input";
+      iSchool.maxLength = 200;
+      iSchool.placeholder = "e.g. ENSIIE & Université Paris-Saclay, France";
+      iSchool.value = entry.school || "";
+      fSchool.append(lSchool, iSchool);
+
+      const fPeriod = makeEl("div", "field");
+      const lPeriod = makeEl("label", "", translateText("Period / years"), true);
+      const iPeriod = document.createElement("input");
+      iPeriod.className = "edu-period-input";
+      iPeriod.maxLength = 80;
+      iPeriod.placeholder = "e.g. 2024 to 2027 or Winter 2026";
+      iPeriod.value = entry.period || "";
+      fPeriod.append(lPeriod, iPeriod);
+      grid.append(fSchool, fPeriod);
+      card.append(grid);
+
+      const fDegree = makeEl("div", "field");
+      const lDegree = makeEl("label", "", translateText("Degree / program"), true);
+      const iDegree = document.createElement("input");
+      iDegree.className = "edu-degree-input";
+      iDegree.maxLength = 220;
+      iDegree.placeholder = "e.g. MSc in Artificial Intelligence (M2IA) / Diplôme d'Ingénieur";
+      iDegree.value = entry.degree || "";
+      fDegree.append(lDegree, iDegree);
+      card.append(fDegree);
+
+      const fDetails = makeEl("div", "field");
+      const lDetails = makeEl("label", "", translateText("Coursework, GPA, honors or brief description"), true);
+      const iDetails = document.createElement("textarea");
+      iDetails.className = "edu-details-input";
+      iDetails.maxLength = 800;
+      iDetails.style.minHeight = "62px";
+      iDetails.placeholder = "e.g. Relevant Coursework: Deep Learning for NLP, RL, Optimization. GPA: 10.6/12. Honor: 1st in Class.";
+      iDetails.value = entry.details || "";
+      fDetails.append(lDetails, iDetails);
+      card.append(fDetails);
+      return card;
+    }
+
+    function renderEducationEntries(entries) {
+      const list = $("#educationEntriesList");
+      if (!list) return;
+      const safe = Array.isArray(entries) && entries.length
+        ? entries
+        : [{ school: "", period: "", degree: "", details: "" }];
+      list.replaceChildren();
+      safe.forEach((entry, idx) => {
+        list.append(createEducationCardElement(entry, idx, safe.length));
+      });
+    }
+
+    function readEducationEntries() {
+      const cards = $$("#educationEntriesList .edu-entry-card");
+      return cards.map((card) => ({
+        school: (card.querySelector(".edu-school-input")?.value || "").trim(),
+        period: (card.querySelector(".edu-period-input")?.value || "").trim(),
+        degree: (card.querySelector(".edu-degree-input")?.value || "").trim(),
+        details: (card.querySelector(".edu-details-input")?.value || "").trim()
+      })).filter((e) => e.school || e.period || e.degree || e.details);
+    }
+
     function fillProfile(profile) {
       $("#profileName").value = profile.name || "";
-      $("#profileUniversity").value = profile.university || "";
-      $("#profileDegree").value = profile.degree || "";
+      const eduEntries = Array.isArray(profile.education_entries) && profile.education_entries.length
+        ? profile.education_entries
+        : (profile.university || profile.degree
+            ? [{ school: profile.university || "", period: "", degree: profile.degree || "", details: "" }]
+            : [{ school: "", period: "", degree: "", details: "" }]);
+      renderEducationEntries(eduEntries);
       $("#profileSummary").value = profile.profile_summary || "";
       $("#profileLinkedin").value = profile.linkedin_url || "";
       $("#profileGithub").value = profile.github_url || "";
@@ -7531,7 +7841,7 @@
     }
 
     function setCvTemplate(tpl) {
-      const valid = ["classic", "editorial", "modern"].includes(tpl) ? tpl : "classic";
+      const valid = ["classic", "editorial", "modern", "dense"].includes(tpl) ? tpl : "classic";
       state.cvTemplate = valid;
       localStorage.setItem("easyply_cv_template", valid);
       $$("[data-cv-template]").forEach((btn) => {
@@ -7609,6 +7919,233 @@
       return row;
     }
 
+    function appendLabelledInline(parent, text) {
+      const str = String(text || "").trim();
+      const colonIdx = str.indexOf(":");
+      if (colonIdx > 1 && colonIdx <= 42) {
+        const strong = document.createElement("strong");
+        strong.textContent = str.slice(0, colonIdx + 1);
+        parent.append(strong, document.createTextNode(str.slice(colonIdx + 1)));
+      } else {
+        parent.append(document.createTextNode(str));
+      }
+    }
+
+    function splitTitleAndDate(rawLine) {
+      const line = String(rawLine || "").trim();
+      const dateRe = /(?:^|\s|\|)\s*((?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Janv|Fév|Avr|Mai|Juin|Juil|Août|Déc|Spring|Summer|Fall|Autumn|Winter|Printemps|Été|Automne|Hiver)\s+\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+to\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{4}|\d{4}\s*(?:to|à|-|–)\s*(?:\d{4}|Present|Présent|Current|Aujourd'hui)|\b(?:19|20)\d{2}\b))$/i;
+      const pipeParts = line.split("|").map((p) => p.trim()).filter(Boolean);
+      if (pipeParts.length >= 2) {
+        const last = pipeParts[pipeParts.length - 1];
+        if (dateRe.test(last) && last.length <= 28) {
+          return { title: pipeParts.slice(0, -1).join(" | "), date: last };
+        }
+      }
+      const m = line.match(dateRe);
+      if (m && m.index > 3) {
+        return {
+          title: line.slice(0, m.index).replace(/[\s|,-]+$/, "").trim(),
+          date: m[1].trim()
+        };
+      }
+      return { title: line, date: "" };
+    }
+
+    function renderDenseHeaderTitle(container, titleText) {
+      const m = titleText.match(/^(.+?)\s*(\([^()]{3,120}\))$/);
+      const span = makeEl("span", "cv-dense-title");
+      if (m) {
+        span.append(document.createTextNode(`${m[1].trim()} `));
+        span.append(makeEl("span", "cv-dense-tech", m[2], true));
+      } else {
+        span.textContent = titleText;
+      }
+      container.append(span);
+    }
+
+    function renderDenseStructuredSection(sheet, heading, rawText, isEducation = false) {
+      const rawLines = String(rawText || "").split(/\r?\n/);
+      const trimmedLines = rawLines.map((l) => l.trim()).filter(Boolean);
+      if (!trimmedLines.length) return;
+
+      sheet.append(makeEl("h2", "", heading, true));
+
+      const hasBullets = trimmedLines.some((l) => /^[\-*•]\s+/.test(l));
+      const allBullets = trimmedLines.every((l) => /^[\-*•]\s+/.test(l));
+
+      // Simple bullet list fallback (standard EasyPly profile format)
+      if (allBullets) {
+        const ul = document.createElement("ul");
+        trimmedLines.forEach((l) => {
+          const clean = l.replace(/^[\-*•]+\s*/, "").trim();
+          const li = document.createElement("li");
+          appendLabelledInline(li, clean);
+          ul.append(li);
+        });
+        sheet.append(ul);
+        return;
+      }
+
+      // Structured multi-entry format: blank-line separated blocks OR non-bullet header lines + bullets
+      const blocks = [];
+      let current = null;
+      rawLines.forEach((raw) => {
+        const line = raw.trim();
+        if (!line) {
+          if (current) {
+            blocks.push(current);
+            current = null;
+          }
+          return;
+        }
+        const isBullet = /^[\-*•]\s+/.test(line);
+        const { title, date } = splitTitleAndDate(line);
+        const startsNew = !isBullet && (
+          !current
+          || (hasBullets && current.bullets.length > 0)
+          || (isEducation && Boolean(date) && current.lines.length > 0)
+        );
+        if (startsNew) {
+          if (current) blocks.push(current);
+          current = { header: title, date, sublines: [], bullets: [], lines: [line] };
+        } else if (isBullet) {
+          current.bullets.push(line.replace(/^[\-*•]+\s*/, "").trim());
+          current.lines.push(line);
+        } else {
+          current.sublines.push(line);
+          current.lines.push(line);
+        }
+      });
+      if (current) blocks.push(current);
+
+      blocks.forEach((blk) => {
+        const entry = makeEl("div", "cv-dense-entry");
+        const row = makeEl("div", "cv-dense-row");
+        renderDenseHeaderTitle(row, blk.header);
+        if (blk.date) row.append(makeEl("span", "cv-dense-date", blk.date, true));
+        entry.append(row);
+
+        blk.sublines.forEach((sub, idx) => {
+          const isLeadNote = /^[A-Za-zÀ-ÿ &/]+:/.test(sub);
+          const p = makeEl("div", idx === 0 && !isLeadNote ? "cv-dense-sub" : "cv-dense-note");
+          appendLabelledInline(p, sub);
+          entry.append(p);
+        });
+
+        if (blk.bullets.length) {
+          const ul = document.createElement("ul");
+          blk.bullets.forEach((b) => {
+            const li = document.createElement("li");
+            appendLabelledInline(li, b);
+            ul.append(li);
+          });
+          entry.append(ul);
+        }
+        sheet.append(entry);
+      });
+    }
+
+    function renderDenseCvSheet(sheet, d, isFr) {
+      const labels = isFr
+        ? {
+            summary: "PROFIL",
+            education: "FORMATION",
+            experience: "EXPÉRIENCE PROFESSIONNELLE",
+            projects: "PROJETS SÉLECTIONNÉS",
+            skills: "COMPÉTENCES TECHNIQUES & LANGUES"
+          }
+        : {
+            summary: "PROFILE",
+            education: "EDUCATION",
+            experience: "PROFESSIONAL EXPERIENCE",
+            projects: "SELECTED PROJECTS",
+            skills: "TECHNICAL SKILLS & LANGUAGES"
+          };
+
+      const head = makeEl("div", "cv-head");
+      head.append(makeEl("h1", "", d.name || "Your Name", true));
+      if (d.headline) head.append(makeEl("div", "cv-headline", d.headline, true));
+      if (d.contact) {
+        const contactEl = makeEl("div", "cv-contact");
+        const parts = String(d.contact).split("|").map((p) => p.trim()).filter(Boolean);
+        parts.forEach((part, idx) => {
+          if (idx > 0) contactEl.append(makeEl("span", "cv-dense-sep", "|", true));
+          if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(part)) {
+            const a = document.createElement("a");
+            a.href = `mailto:${part}`;
+            a.style.color = "#166B58";
+            a.style.textDecoration = "none";
+            a.textContent = part;
+            contactEl.append(a);
+          } else {
+            contactEl.append(document.createTextNode(part));
+          }
+        });
+        head.append(contactEl);
+      }
+
+      const linkItems = [
+        { label: "Portfolio", raw: d.portfolio_url },
+        { label: "GitHub", raw: d.github_url },
+        { label: "LinkedIn", raw: d.linkedin_url }
+      ].map((item) => {
+        const f = formatCvLink(item.raw);
+        return f ? { ...f, name: item.label } : null;
+      }).filter(Boolean);
+
+      if (linkItems.length) {
+        const lRow = makeEl("div", "cv-dense-links");
+        linkItems.forEach((item, idx) => {
+          if (idx > 0) lRow.append(makeEl("span", "cv-dense-sep", "|", true));
+          const wrap = document.createElement("span");
+          const lbl = document.createElement("strong");
+          lbl.textContent = `${item.name}: `;
+          const a = document.createElement("a");
+          a.className = "cv-link-item";
+          a.href = item.href;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = item.label;
+          wrap.append(lbl, a);
+          lRow.append(wrap);
+        });
+        head.append(lRow);
+      }
+      sheet.append(head);
+
+      if (d.summary) {
+        sheet.append(makeEl("h2", "", labels.summary, true));
+        sheet.append(makeEl("p", "", d.summary, true));
+      }
+
+      renderDenseStructuredSection(sheet, labels.education, d.education, true);
+      renderDenseStructuredSection(sheet, labels.experience, d.experience, false);
+      renderDenseStructuredSection(sheet, labels.projects, d.projects, false);
+
+      const rawSkillLines = String(d.skills || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const hasSkillsOrLangs = rawSkillLines.length > 0 || Boolean((d.languages || "").trim());
+      if (hasSkillsOrLangs) {
+        sheet.append(makeEl("h2", "", labels.skills, true));
+        if (rawSkillLines.length > 1 || rawSkillLines.some((l) => l.includes(":"))) {
+          rawSkillLines.forEach((line) => {
+            const p = makeEl("div", "cv-dense-skill-line");
+            appendLabelledInline(p, line);
+            sheet.append(p);
+          });
+        } else if (rawSkillLines.length === 1) {
+          const p = makeEl("div", "cv-dense-skill-line");
+          appendLabelledInline(p, `${isFr ? "Compétences" : "Technical Skills"}: ${rawSkillLines[0]}`);
+          sheet.append(p);
+        }
+        if ((d.languages || "").trim()) {
+          const p = makeEl("div", "cv-dense-skill-line");
+          const langVal = d.languages.trim();
+          appendLabelledInline(p, langVal.includes(":") ? langVal : `${isFr ? "Langues" : "Languages"}: ${langVal}`);
+          sheet.append(p);
+        }
+      }
+    }
+
     function renderCvIntoSheet(sheet, d, langChoice = "auto") {
       if (!sheet) return;
       const isFr = langChoice === "fr" || (langChoice === "auto" && currentLanguage === "fr");
@@ -7618,6 +8155,11 @@
 
       sheet.className = `cv-sheet tpl-${state.cvTemplate}`;
       sheet.replaceChildren();
+
+      if (state.cvTemplate === "dense") {
+        renderDenseCvSheet(sheet, d, isFr);
+        return;
+      }
 
       const buildListSection = (heading, lines) => {
         if (!lines.length) return null;
@@ -7722,7 +8264,7 @@
             portfolio_url: saved.portfolio_url ?? u.portfolio_url ?? "",
             headline: saved.headline || `${job.title}${u.degree ? ` | ${u.degree}` : ""}`,
             summary: saved.summary || u.profile_summary || "",
-            education: saved.education || [u.university, u.degree].filter(Boolean).join("\n"),
+            education: saved.education || formatUserEducationText(u),
             skills: saved.skills || u.skills || "",
             projects: saved.projects || u.projects || "",
             experience: saved.experience || u.achievements || "",
@@ -7738,7 +8280,7 @@
         portfolio_url: u.portfolio_url || "",
         headline: job ? `${job.title}${u.degree ? ` | ${u.degree}` : ""}` : (u.degree || ""),
         summary: u.profile_summary || "",
-        education: [u.university, u.degree].filter(Boolean).join("\n"),
+        education: formatUserEducationText(u),
         skills: u.skills || "",
         projects: u.projects || "",
         experience: u.achievements || "",
@@ -7804,7 +8346,7 @@
       $("#cvEditGithub").value = data.github_url ?? u.github_url ?? "";
       $("#cvEditPortfolio").value = data.portfolio_url ?? u.portfolio_url ?? "";
       $("#cvEditSummary").value = data.summary || u.profile_summary || "";
-      $("#cvEditEducation").value = data.education || [u.university, u.degree].filter(Boolean).join("\n");
+      $("#cvEditEducation").value = data.education || formatUserEducationText(u);
       $("#cvEditSkills").value = data.skills || u.skills || "";
       $("#cvEditProjects").value = data.projects || u.projects || "";
       $("#cvEditExperience").value = data.experience || u.achievements || "";
@@ -7880,7 +8422,7 @@
         github_url: u.github_url || "",
         portfolio_url: u.portfolio_url || "",
         summary: u.profile_summary || "",
-        education: [u.university, u.degree].filter(Boolean).join("\n"),
+        education: formatUserEducationText(u),
         skills: u.skills || "",
         projects: u.projects || "",
         experience: u.achievements || "",
@@ -9974,17 +10516,29 @@
     });
 
     // Profile Save & Account Delete
+    $("#addEducationEntryBtn")?.addEventListener("click", () => {
+      const current = readEducationEntries();
+      if (current.length >= 8) {
+        showToast("You can add up to 8 education entries.", true);
+        return;
+      }
+      renderEducationEntries([...current, { school: "", period: "", degree: "", details: "" }]);
+    });
+
     $("#profileForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = e.submitter;
       btn.disabled = true;
       try {
+        const eduEntries = readEducationEntries();
+        const firstEdu = eduEntries[0] || { school: "", degree: "" };
         const profile = await api("/api/profile", {
           method: "PATCH",
           body: JSON.stringify({
             name: $("#profileName").value.trim(),
-            university: $("#profileUniversity").value.trim(),
-            degree: $("#profileDegree").value.trim(),
+            university: firstEdu.school || "",
+            degree: firstEdu.degree || "",
+            education_entries: eduEntries,
             profile_summary: $("#profileSummary").value.trim(),
             linkedin_url: $("#profileLinkedin").value.trim(),
             github_url: $("#profileGithub").value.trim(),

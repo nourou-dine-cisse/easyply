@@ -445,6 +445,7 @@ def initialize_database() -> None:
                         ON button_click_events (session_id, clicked_at DESC)
                     """,
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS projects TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS education_json TEXT NOT NULL DEFAULT '[]'",
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_summary TEXT NOT NULL DEFAULT ''",
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS linkedin_url TEXT NOT NULL DEFAULT ''",
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS github_url TEXT NOT NULL DEFAULT ''",
@@ -642,6 +643,7 @@ def initialize_database() -> None:
                 }
                 for col_name, col_def in (
                     ("projects", "TEXT NOT NULL DEFAULT ''"),
+                    ("education_json", "TEXT NOT NULL DEFAULT '[]'"),
                     ("profile_summary", "TEXT NOT NULL DEFAULT ''"),
                     ("linkedin_url", "TEXT NOT NULL DEFAULT ''"),
                     ("github_url", "TEXT NOT NULL DEFAULT ''"),
@@ -807,17 +809,25 @@ def normalize_profile_link(value: str) -> str:
     raise ValueError("Enter a valid URL (for example linkedin.com/in/yourname or https://yoursite.com).")
 
 
+class EducationEntry(BaseModel):
+    school: str = Field(default="", max_length=200)
+    period: str = Field(default="", max_length=80)
+    degree: str = Field(default="", max_length=220)
+    details: str = Field(default="", max_length=800)
+
+
 class ProfileInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     university: str = Field(default="", max_length=160)
     degree: str = Field(default="", max_length=160)
-    profile_summary: str = Field(default="", max_length=600)
+    education_entries: list[EducationEntry] | None = Field(default=None, max_length=8)
+    profile_summary: str = Field(default="", max_length=700)
     linkedin_url: str = Field(default="", max_length=300)
     github_url: str = Field(default="", max_length=300)
     portfolio_url: str = Field(default="", max_length=300)
-    skills: str = Field(default="", max_length=3000)
-    projects: str = Field(default="", max_length=5000)
-    achievements: str = Field(default="", max_length=3000)
+    skills: str = Field(default="", max_length=3500)
+    projects: str = Field(default="", max_length=7000)
+    achievements: str = Field(default="", max_length=5500)
 
     @field_validator("name")
     @classmethod
@@ -984,6 +994,70 @@ def require_csrf(
         raise HTTPException(status_code=403, detail="Your session expired. Refresh and try again.")
 
 
+def sanitize_education_entries(raw: Any) -> list[dict[str, str]]:
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except json.JSONDecodeError:
+            raw = []
+    if not isinstance(raw, list):
+        return []
+    cleaned: list[dict[str, str]] = []
+    for item in raw[:8]:
+        if isinstance(item, BaseModel):
+            item = item.model_dump()
+        if not isinstance(item, dict):
+            continue
+        school = str(item.get("school", "")).strip()[:200]
+        period = str(item.get("period", "")).strip()[:80]
+        degree = str(item.get("degree", "")).strip()[:220]
+        details = str(item.get("details", "")).strip()[:800]
+        if any((school, period, degree, details)):
+            cleaned.append(
+                {
+                    "school": school,
+                    "period": period,
+                    "degree": degree,
+                    "details": details,
+                }
+            )
+    return cleaned
+
+
+def parse_user_education_entries(user: dict) -> list[dict[str, str]]:
+    entries = sanitize_education_entries(user.get("education_json", "[]"))
+    if entries:
+        return entries
+    uni = (user.get("university") or "").strip()
+    deg = (user.get("degree") or "").strip()
+    if uni or deg:
+        return [{"school": uni, "period": "", "degree": deg, "details": ""}]
+    return []
+
+
+def format_education_entries_text(entries: list[dict[str, str]]) -> str:
+    blocks: list[str] = []
+    for entry in entries:
+        school = (entry.get("school") or "").strip()
+        period = (entry.get("period") or "").strip()
+        degree = (entry.get("degree") or "").strip()
+        details = (entry.get("details") or "").strip()
+        lines: list[str] = []
+        if school and period:
+            lines.append(f"{school} | {period}")
+        elif school:
+            lines.append(school)
+        elif period:
+            lines.append(period)
+        if degree:
+            lines.append(degree)
+        if details:
+            lines.append(details)
+        if lines:
+            blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
+
+
 def current_user(request: Request) -> dict:
     user_id = request.session.get("user_id")
     if not isinstance(user_id, int):
@@ -991,7 +1065,7 @@ def current_user(request: Request) -> dict:
     with open_database() as db:
         row = db.fetchone(
             """
-            SELECT id, name, email, university, degree, profile_summary,
+            SELECT id, name, email, university, degree, education_json, profile_summary,
                    linkedin_url, github_url, portfolio_url,
                    skills, projects, achievements,
                    cv_text, cv_filename, cv_updated_at
@@ -1002,6 +1076,7 @@ def current_user(request: Request) -> dict:
     if row is None:
         request.session.clear()
         raise HTTPException(status_code=401, detail="Please sign in to continue.")
+    row["education_entries"] = parse_user_education_entries(row)
     row["has_cv"] = bool((row.get("cv_text") or "").strip())
     return row
 
@@ -1661,13 +1736,18 @@ def extract_cv_locally(cv_text: str) -> dict[str, str]:
     return {
         "university": university[:160],
         "degree": degree[:160],
+        "education_entries": (
+            [{"school": university[:200], "period": "", "degree": degree[:220], "details": ""}]
+            if (university or degree)
+            else []
+        ),
         "profile_summary": re.sub(r"\s+", " ", profile_summary).strip()[:600],
         "linkedin_url": linkedin_url,
         "github_url": github_url,
         "portfolio_url": portfolio_url,
-        "skills": ", ".join(found_skills)[:3000],
-        "projects": projects[:5000],
-        "achievements": achievements[:3000],
+        "skills": ", ".join(found_skills)[:3500],
+        "projects": projects[:7000],
+        "achievements": achievements[:5500],
     }
 
 
@@ -1693,10 +1773,13 @@ def extract_cv_with_ai(cv_text: str, user: dict, consent_to_ai: bool) -> dict[st
     lang_name = "French" if detected_lang == "fr" else "English"
     prompt = (
         "Extract structured candidate profile fields from this CV into exactly one valid JSON "
-        "object with string values and ONLY these 6 keys: university, degree, profile_summary, "
+        "object with ONLY these 7 keys: university, degree, education_entries, profile_summary, "
         f"skills, projects, achievements. Write values in {lang_name} matching the CV's original language. "
-        "- university: school or university name (empty string if missing).\n"
-        "- degree: current or highest degree / program and graduation year if stated.\n"
+        "- university: primary or most recent school/university name (empty string if missing).\n"
+        "- degree: primary or most recent degree/program.\n"
+        "- education_entries: JSON array of ALL universities/schools/exchange programs in chronological "
+        "or reverse-chronological order, each an object with keys: school, period, degree, details "
+        "(coursework, GPA, honors, or brief description).\n"
         "- profile_summary: concise 1 to 2 sentence summary of who the candidate is and what role/internship they are seeking if stated in the CV (empty string if not stated).\n"
         "- skills: concise comma-separated list of technical and domain skills from the CV.\n"
         "- projects: clean bullet list (using '- ') summarizing the candidate's real academic, "
@@ -1734,15 +1817,17 @@ def extract_cv_with_ai(cv_text: str, user: dict, consent_to_ai: bool) -> dict[st
     limits = {
         "university": 160,
         "degree": 160,
-        "profile_summary": 600,
-        "skills": 3000,
-        "projects": 5000,
-        "achievements": 3000,
+        "profile_summary": 700,
+        "skills": 3500,
+        "projects": 7000,
+        "achievements": 5500,
     }
-    merged = {
+    ai_edu_entries = sanitize_education_entries(parsed.get("education_entries"))
+    merged: dict[str, Any] = {
         "linkedin_url": local["linkedin_url"],
         "github_url": local["github_url"],
         "portfolio_url": local["portfolio_url"],
+        "education_entries": ai_edu_entries or local["education_entries"],
     }
     for key, limit in limits.items():
         val = parsed.get(key, "")
@@ -1752,6 +1837,10 @@ def extract_cv_with_ai(cv_text: str, user: dict, consent_to_ai: bool) -> dict[st
             )
         cleaned = str(val).strip()[:limit] if isinstance(val, str) else ""
         merged[key] = cleaned or local[key]
+    if merged["education_entries"] and not merged["university"]:
+        merged["university"] = merged["education_entries"][0]["school"][:160]
+    if merged["education_entries"] and not merged["degree"]:
+        merged["degree"] = merged["education_entries"][0]["degree"][:160]
 
     return {
         **merged,
@@ -2529,19 +2618,37 @@ async def read_profile(user: dict = Depends(current_user)) -> dict:
 
 @app.patch("/api/profile", dependencies=[Depends(require_csrf)])
 async def update_profile(payload: ProfileInput, user: dict = Depends(current_user)) -> dict:
+    if payload.education_entries is not None:
+        edu_entries = sanitize_education_entries(payload.education_entries)
+        primary_uni = edu_entries[0]["school"][:160] if edu_entries else ""
+        primary_deg = edu_entries[0]["degree"][:160] if edu_entries else ""
+    else:
+        primary_uni = payload.university.strip()
+        primary_deg = payload.degree.strip()
+        existing_entries = parse_user_education_entries(user)
+        if existing_entries:
+            edu_entries = list(existing_entries)
+            edu_entries[0] = {**edu_entries[0], "school": primary_uni, "degree": primary_deg}
+            edu_entries = sanitize_education_entries(edu_entries)
+        elif primary_uni or primary_deg:
+            edu_entries = [{"school": primary_uni, "period": "", "degree": primary_deg, "details": ""}]
+        else:
+            edu_entries = []
+    edu_json = json.dumps(edu_entries, ensure_ascii=False)
     with open_database() as db:
         db.execute(
             """
             UPDATE users
-            SET name = ?, university = ?, degree = ?, profile_summary = ?,
+            SET name = ?, university = ?, degree = ?, education_json = ?, profile_summary = ?,
                 linkedin_url = ?, github_url = ?, portfolio_url = ?,
                 skills = ?, projects = ?, achievements = ?
             WHERE id = ?
             """,
             (
                 payload.name.strip(),
-                payload.university.strip(),
-                payload.degree.strip(),
+                primary_uni,
+                primary_deg,
+                edu_json,
                 payload.profile_summary.strip(),
                 payload.linkedin_url.strip(),
                 payload.github_url.strip(),
@@ -2552,7 +2659,16 @@ async def update_profile(payload: ProfileInput, user: dict = Depends(current_use
                 user["id"],
             ),
         )
-    return await read_profile(user={**user, **payload.model_dump()})
+    return await read_profile(
+        user={
+            **user,
+            **payload.model_dump(exclude={"education_entries"}),
+            "university": primary_uni,
+            "degree": primary_deg,
+            "education_json": edu_json,
+            "education_entries": edu_entries,
+        }
+    )
 
 
 @app.post("/api/profile/import-cv", dependencies=[Depends(require_csrf)])
@@ -2577,8 +2693,20 @@ async def import_cv_profile(
         )
 
     extracted = extract_cv_with_ai(raw_text, user, consent_to_ai)
-    updated_university = extracted["university"] or user.get("university", "")
-    updated_degree = extracted["degree"] or user.get("degree", "")
+    updated_edu_entries = sanitize_education_entries(extracted.get("education_entries")) or parse_user_education_entries(user)
+    updated_university = (
+        extracted["university"]
+        or (updated_edu_entries[0]["school"][:160] if updated_edu_entries else "")
+        or user.get("university", "")
+    )
+    updated_degree = (
+        extracted["degree"]
+        or (updated_edu_entries[0]["degree"][:160] if updated_edu_entries else "")
+        or user.get("degree", "")
+    )
+    if not updated_edu_entries and (updated_university or updated_degree):
+        updated_edu_entries = [{"school": updated_university, "period": "", "degree": updated_degree, "details": ""}]
+    updated_edu_json = json.dumps(updated_edu_entries, ensure_ascii=False)
     updated_profile_summary = extracted.get("profile_summary") or user.get("profile_summary", "")
     updated_linkedin = extracted.get("linkedin_url") or user.get("linkedin_url", "")
     updated_github = extracted.get("github_url") or user.get("github_url", "")
@@ -2592,7 +2720,7 @@ async def import_cv_profile(
         db.execute(
             """
             UPDATE users
-            SET university = ?, degree = ?, profile_summary = ?,
+            SET university = ?, degree = ?, education_json = ?, profile_summary = ?,
                 linkedin_url = ?, github_url = ?, portfolio_url = ?,
                 skills = ?, projects = ?, achievements = ?,
                 cv_text = ?, cv_filename = ?, cv_updated_at = ?
@@ -2601,6 +2729,7 @@ async def import_cv_profile(
             (
                 updated_university,
                 updated_degree,
+                updated_edu_json,
                 updated_profile_summary,
                 updated_linkedin,
                 updated_github,
@@ -2618,6 +2747,8 @@ async def import_cv_profile(
         **user,
         "university": updated_university,
         "degree": updated_degree,
+        "education_json": updated_edu_json,
+        "education_entries": updated_edu_entries,
         "profile_summary": updated_profile_summary,
         "linkedin_url": updated_linkedin,
         "github_url": updated_github,
@@ -2635,6 +2766,7 @@ async def import_cv_profile(
         "extracted": {
             "university": updated_university,
             "degree": updated_degree,
+            "education_entries": updated_edu_entries,
             "profile_summary": updated_profile_summary,
             "linkedin_url": updated_linkedin,
             "github_url": updated_github,
@@ -2942,21 +3074,22 @@ def build_cv_locally(profile: dict, job: dict | None, target_lang: str) -> dict[
                 f"{f' Core skills: {top_skills_txt}.' if top_skills_txt else ''}"
             )
 
-    education_lines = [line for line in (university, degree) if line]
+    edu_entries = parse_user_education_entries(profile)
+    education_txt = format_education_entries_text(edu_entries) or "\n".join(line for line in (university, degree) if line)
     ranked_projects = rank_profile_projects(profile.get("projects") or "", job, limit=5)
     projects_txt = "\n".join(f"- {p}" for p in ranked_projects) if ranked_projects else (profile.get("projects") or "").strip()
     experience_txt = (profile.get("achievements") or "").strip()
 
     return {
-        "headline": strip_ai_dashes(headline)[:140],
-        "summary": strip_ai_dashes(summary)[:450],
+        "headline": strip_ai_dashes(headline)[:180],
+        "summary": strip_ai_dashes(summary)[:700],
         "linkedin_url": (profile.get("linkedin_url") or "").strip(),
         "github_url": (profile.get("github_url") or "").strip(),
         "portfolio_url": (profile.get("portfolio_url") or "").strip(),
-        "education": strip_ai_dashes("\n".join(education_lines))[:600],
-        "skills": ", ".join(skills_list)[:1200],
-        "projects": strip_ai_dashes(projects_txt)[:4000],
-        "experience": strip_ai_dashes(experience_txt)[:3000],
+        "education": strip_ai_dashes(education_txt)[:1800],
+        "skills": ", ".join(skills_list)[:2200],
+        "projects": strip_ai_dashes(projects_txt)[:6500],
+        "experience": strip_ai_dashes(experience_txt)[:5000],
         "languages": "Français, English" if is_fr else "English, French",
         "source": "local",
         "notice": (
@@ -3008,6 +3141,7 @@ def tailor_cv_with_ai(
             {
                 "university": profile.get("university", ""),
                 "degree": profile.get("degree", ""),
+                "education_entries": parse_user_education_entries(profile),
                 "profile_summary": profile.get("profile_summary", ""),
                 "skills": profile.get("skills", ""),
                 "projects": profile.get("projects", ""),
@@ -3072,13 +3206,13 @@ def tailor_cv_with_ai(
         return {**local, "notice": "AI returned an invalid CV format; local CV builder was used."}
 
     limits = {
-        "headline": 140,
-        "summary": 450,
-        "education": 800,
-        "skills": 1200,
-        "projects": 4000,
-        "experience": 3000,
-        "languages": 240,
+        "headline": 180,
+        "summary": 700,
+        "education": 1800,
+        "skills": 2200,
+        "projects": 6500,
+        "experience": 5000,
+        "languages": 400,
     }
     merged: dict[str, Any] = {}
     for key, lim in limits.items():

@@ -1139,5 +1139,50 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertIn("mail.google.com/mail/?view=cm", p["gmail_compose_url"])
         self.assertNotIn("—", p["body"])
 
+    def test_multi_education_entries_persist_and_format_into_cv(self) -> None:
+        self.register()
+        entries = [
+            {
+                "school": "ENSIIE & Université Paris-Saclay, France",
+                "period": "2024 to 2027",
+                "degree": "Diplôme d'Ingénieur in Applied Math & CS + M2 AI",
+                "details": "Relevant Coursework: Deep Learning, NLP, Reinforcement Learning. 1st in Class.",
+            },
+            {
+                "school": "McMaster University, Hamilton, Canada",
+                "period": "Winter 2026",
+                "degree": "Exchange Semester in AI & Quantitative Finance (GPA: 10.6/12)",
+                "details": "Graduate Coursework: Neural Networks (A), Derivatives Pricing (A+).",
+            },
+        ]
+        res = self.client.patch(
+            "/api/profile",
+            headers=self.headers(),
+            json={
+                "name": "Camille Laurent",
+                "education_entries": entries,
+                "skills": "Python, PyTorch, SQL",
+            },
+        )
+        self.assertEqual(res.status_code, 200, res.text)
+        prof = res.json()
+        self.assertEqual(len(prof["education_entries"]), 2)
+        self.assertEqual(prof["university"], "ENSIIE & Université Paris-Saclay, France")
+        self.assertIn("M2 AI", prof["degree"])
+
+        # Re-read profile from DB and build CV to confirm both universities + periods + coursework appear
+        reread = self.client.get("/api/profile").json()
+        self.assertEqual(len(reread["education_entries"]), 2)
+        self.assertEqual(reread["education_entries"][1]["period"], "Winter 2026")
+
+        cv = self.client.post(
+            "/api/cv/tailor",
+            headers=self.headers(),
+            json={"job_id": None, "consent_to_ai": False, "language": "en"},
+        ).json()
+        self.assertIn("ENSIIE & Université Paris-Saclay, France | 2024 to 2027", cv["education"])
+        self.assertIn("McMaster University, Hamilton, Canada | Winter 2026", cv["education"])
+        self.assertIn("Relevant Coursework: Deep Learning", cv["education"])
+
 if __name__ == "__main__":
     unittest.main()
