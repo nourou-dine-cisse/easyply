@@ -1184,5 +1184,100 @@ class EasyPlyTestCase(unittest.TestCase):
         self.assertIn("McMaster University, Hamilton, Canada | Winter 2026", cv["education"])
         self.assertIn("Relevant Coursework: Deep Learning", cv["education"])
 
+    def test_mechanical_engineering_student_profile_and_discover_ranking(self) -> None:
+        from unittest.mock import patch
+        import discovery_engine as de
+
+        self.register()
+        mech_cv = (
+            "Lucas Martin\n"
+            "Education:\n"
+            "INSA Lyon, MSc Mechanical Engineering (2024 to 2026)\n"
+            "Skills:\n"
+            "SolidWorks, CATIA, ANSYS, FEA, CFD, Thermodynamics, Lean Manufacturing, MATLAB\n"
+            "Projects:\n"
+            "- Designed a carbon-fiber suspension assembly in CATIA and validated stress with ANSYS FEA\n"
+        )
+        imp = self.client.post(
+            "/api/profile/import-cv",
+            headers=self.headers(),
+            data={"cv_text": mech_cv, "consent_to_ai": "false"},
+        )
+        self.assertEqual(imp.status_code, 200, imp.text)
+        skills_out = imp.json()["extracted"]["skills"]
+        for expected in ("SolidWorks", "CATIA", "ANSYS", "Thermodynamics"):
+            self.assertIn(expected, skills_out)
+
+        fake_offers = [
+            de._make_offer(
+                "sr:bosch:1",
+                "Mechanical Design & Thermal Engineering Intern",
+                "Bosch",
+                "Lyon, France",
+                "https://jobs.smartrecruiters.com/BoschGroup/1",
+                "SmartRecruiters",
+                "Mechanical design using SolidWorks, CATIA, ANSYS FEA and thermodynamics for automotive powertrain.",
+            ),
+            de._make_offer(
+                "gh:stripe:2",
+                "Frontend React TypeScript Software Engineer",
+                "Stripe",
+                "Paris, France",
+                "https://boards.greenhouse.io/stripe/2",
+                "Greenhouse",
+                "Build React and TypeScript web applications for payments.",
+            ),
+        ]
+        with patch("discovery_engine.collect_all_offers", return_value=(fake_offers, {"SmartRecruiters": 1, "Greenhouse": 1})):
+            # Default Discover (no query): Mechanical role MUST rank #1 above CS role
+            res = self.client.get("/api/discover")
+            self.assertEqual(res.status_code, 200, res.text)
+            data = res.json()
+            self.assertIn("Mechanical & Manufacturing", data["detected_profile_fields"])
+            self.assertEqual(data["offers"][0]["company"], "Bosch")
+            self.assertGreater(data["offers"][0]["match_score"], data["offers"][1]["match_score"] + 25)
+
+            # Explicit field=mechanical_industrial returns ONLY mechanical roles
+            mech_only = self.client.get("/api/discover?field=mechanical_industrial").json()
+            self.assertEqual(mech_only["total_matched"], 1)
+            self.assertEqual(mech_only["offers"][0]["company"], "Bosch")
+
+    def test_discover_pagination_load_more(self) -> None:
+        from unittest.mock import patch
+        import discovery_engine as de
+
+        self.register()
+        fake_offers = [
+            de._make_offer(
+                f"sr:co:{i}",
+                f"Mechanical Systems Engineer #{i}",
+                f"IndustrialCo{i}",
+                "Paris, France",
+                f"https://example.com/job/{i}",
+                "SmartRecruiters",
+                "Mechanical design and CAD role.",
+            )
+            for i in range(1, 6)
+        ]
+        with patch("discovery_engine.collect_all_offers", return_value=(fake_offers, {"SmartRecruiters": 5})):
+            p1 = self.client.get("/api/discover?offset=0&limit=2").json()
+            self.assertEqual(p1["total_matched"], 5)
+            self.assertEqual(len(p1["offers"]), 2)
+            self.assertTrue(p1["has_more"])
+            self.assertEqual(p1["next_offset"], 2)
+
+            p2 = self.client.get("/api/discover?offset=2&limit=2").json()
+            self.assertEqual(len(p2["offers"]), 2)
+            self.assertTrue(p2["has_more"])
+            self.assertEqual(p2["next_offset"], 4)
+
+            p3 = self.client.get("/api/discover?offset=4&limit=2").json()
+            self.assertEqual(len(p3["offers"]), 1)
+            self.assertFalse(p3["has_more"])
+            self.assertEqual(p3["next_offset"], 5)
+
+            all_ids = [o["id"] for o in (p1["offers"] + p2["offers"] + p3["offers"])]
+            self.assertEqual(len(set(all_ids)), 5)
+
 if __name__ == "__main__":
     unittest.main()

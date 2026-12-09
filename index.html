@@ -3307,7 +3307,7 @@
     }
     .discover-filter-row {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 0.85fr 0.9fr;
+      grid-template-columns: 1.25fr 0.9fr 1.05fr 0.85fr 0.85fr;
       gap: 10px;
     }
     .discover-filter-row2 {
@@ -3354,6 +3354,25 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
+    }
+    .discover-footer {
+      margin-top: 18px;
+      padding: 16px 0 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .discover-footer.hidden {
+      display: none;
+    }
+    .discover-footer-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    #discoverLoadMoreBtn {
+      min-width: 220px;
+      border-radius: 999px;
     }
     .discover-card {
       background: var(--bg-surface);
@@ -4746,7 +4765,7 @@
         <header class="page-header">
           <div>
             <h1>Discover Live Offers</h1>
-            <p class="page-subtitle">Scan live internships and roles across 11 public sources (Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Arbeitnow, Remotive, Jobicy, The Muse &amp; GitHub lists), ranked against your profile.</p>
+            <p class="page-subtitle">Scan live internships and jobs across every field (Mechanical, Aerospace, Energy, Biotech, Finance, Operations, Marketing, Product &amp; Tech) from 12 public sources, auto-ranked for your profile.</p>
           </div>
           <div class="page-actions">
             <button type="button" class="btn btn-secondary" id="discoverRefreshBtn">Refresh live feeds</button>
@@ -4761,23 +4780,35 @@
             <button type="button" class="discover-chip-btn" data-discover-chip="direct">Direct email</button>
           </div>
           <div class="discover-filter-row">
-            <input id="discoverQuery" type="search" placeholder="Keywords (e.g. Python, AI, Data, Software, Product)">
-            <input id="discoverLocation" type="search" placeholder="Location (e.g. Paris, London, Remote, France)">
+            <input id="discoverQuery" type="search" placeholder="Keywords (e.g. Mechanical, CAD, Finance, Biotech, Python)">
+            <input id="discoverLocation" type="search" placeholder="Location (e.g. Paris, London, Remote, Germany)">
+            <select id="discoverField" aria-label="Field or industry">
+              <option value="all">All fields &amp; majors</option>
+              <option value="mechanical_industrial">Mechanical &amp; Manufacturing</option>
+              <option value="aerospace_hardware">Aerospace, Hardware &amp; Electrical</option>
+              <option value="civil_energy">Civil, Energy &amp; Environment</option>
+              <option value="biotech_health">Biotech, Chemistry &amp; Healthcare</option>
+              <option value="finance_consulting">Finance, Economics &amp; Consulting</option>
+              <option value="business_ops_marketing">Business, Marketing, HR &amp; Ops</option>
+              <option value="product_design">Product &amp; Design</option>
+              <option value="software_data_ai">Software, Data &amp; AI</option>
+            </select>
             <select id="discoverContract" aria-label="Contract type">
               <option value="all">All contract types</option>
               <option value="internship">Internships / Stage</option>
               <option value="full_time">Full-time roles</option>
             </select>
             <select id="discoverSource" aria-label="Offer source">
-              <option value="all">All 11 sources</option>
+              <option value="all">All 12 sources</option>
+              <option value="SmartRecruiters">SmartRecruiters (Bosch, Continental, Saint-Gobain…)</option>
               <option value="Greenhouse">Greenhouse</option>
-              <option value="Ashby">Ashby</option>
               <option value="Lever">Lever</option>
-              <option value="SmartRecruiters">SmartRecruiters</option>
+              <option value="Ashby">Ashby</option>
               <option value="Workable">Workable</option>
               <option value="Arbeitnow">Arbeitnow</option>
               <option value="Remotive">Remotive</option>
               <option value="Jobicy">Jobicy</option>
+              <option value="Himalayas">Himalayas</option>
               <option value="The Muse">The Muse</option>
               <option value="GitHub Internships">GitHub Internships</option>
               <option value="EU Tech Internships">EU Tech Internships</option>
@@ -4795,6 +4826,10 @@
 
         <div id="discoverStatsBar" class="discover-stats-bar"></div>
         <div id="discoverGrid" class="discover-grid" aria-live="polite"></div>
+        <div id="discoverFooter" class="discover-footer hidden">
+          <div id="discoverFooterMeta" class="discover-footer-meta tabular"></div>
+          <button type="button" class="btn btn-secondary" id="discoverLoadMoreBtn">Load more jobs</button>
+        </div>
       </section>
 
       <!-- TAB 2A: CV MAKER & CLASSIC TEMPLATES STUDIO -->
@@ -6354,6 +6389,9 @@
       discoverOffers: [],
       discoverLoaded: false,
       discoverLoading: false,
+      discoverTotalMatched: 0,
+      discoverHasMore: false,
+      discoverNextOffset: 0,
       aiAvailable: false,
       authMode: "login",
       activeTab: "overview",
@@ -10090,7 +10128,7 @@
       const row = $("#skillQuickRow");
       if (!row) return;
       row.replaceChildren();
-      ["Python", "SQL", "Machine Learning", "Data Analysis", "React", "TypeScript", "Statistics", "AWS", "Excel", "Research"].forEach((skill) => {
+      ["SolidWorks", "CAD", "MATLAB", "Excel", "Financial Modeling", "Supply Chain", "Project Management", "Python", "SQL", "Figma", "Marketing", "Research"].forEach((skill) => {
         const btn = makeEl("button", "skill-quick-btn", `+ ${skill}`);
         btn.type = "button";
         btn.addEventListener("click", () => {
@@ -10348,175 +10386,252 @@
     $("#drawerTailorCvAiBtn").addEventListener("click", () => runDrawerTailorCv(true));
     $("#drawerTailorCvLocalBtn").addEventListener("click", () => runDrawerTailorCv(false));
 
-    // Discover Live Offers (11 public sources) + 1-Tap Save
-    function renderDiscoverOffers(payload) {
+    // Discover Live Offers (12 multi-industry public sources) + Pagination + 1-Tap Save
+    const DISCOVER_PAGE_SIZE = 36;
+
+    function buildDiscoverCard(offer) {
+      const card = makeEl("article", "discover-card");
+      const top = makeEl("div", "discover-card-top");
+      const idWrap = makeEl("div", "discover-card-id");
+      const mono = monogramInfo(offer.company, offer.title);
+      idWrap.append(makeEl("span", `monogram ${mono.colorClass}`, mono.letter, true));
+      const textWrap = document.createElement("div");
+      textWrap.style.minWidth = "0";
+      textWrap.append(
+        makeEl("h3", "discover-card-title", offer.title, true),
+        makeEl("div", "discover-card-meta", `${offer.company} | ${offer.location}`, true)
+      );
+      idWrap.append(textWrap);
+      const matchCls = offer.match_score >= 70 ? "match-high" : "match-mid";
+      top.append(idWrap, makeEl("span", `discover-pill ${matchCls} tabular`, `Match ${offer.match_score}/100`, true));
+      card.append(top);
+
+      const badges = makeEl("div", "discover-badges");
+      badges.append(makeEl("span", "discover-pill", offer.source, true));
+      badges.append(makeEl("span", "discover-pill", offer.contract_type === "internship" ? "Internship / Stage" : "Full-time", true));
+      (offer.tags || []).slice(0, 2).forEach((tag) => {
+        badges.append(makeEl("span", "discover-pill match-mid", tag, true));
+      });
+      if (offer.contact_email) {
+        badges.append(makeEl("span", "discover-pill direct-email", `Direct: ${offer.contact_email}`, true));
+      }
+      (offer.matched_skills || []).slice(0, 4).forEach((sk) => {
+        badges.append(makeEl("span", "discover-pill match-high", sk, true));
+      });
+      card.append(badges);
+
+      if (offer.description_preview) {
+        card.append(makeEl("p", "discover-desc", offer.description_preview, true));
+      }
+
+      const foot = makeEl("div", "discover-card-foot");
+      const ext = document.createElement("a");
+      ext.className = "btn btn-quiet btn-sm";
+      ext.href = safeHttpUrl(offer.url) || "#";
+      ext.target = "_blank";
+      ext.rel = "noopener noreferrer";
+      ext.textContent = currentLanguage === "fr" ? "Voir l'offre" : "View posting";
+
+      const saveBtn = makeEl(
+        "button",
+        `btn ${offer.already_saved ? "btn-secondary" : "btn-primary"} btn-sm`,
+        offer.already_saved
+          ? (currentLanguage === "fr" ? "Déjà enregistrée" : "Saved in pipeline")
+          : (currentLanguage === "fr" ? "+ Ajouter au suivi" : "+ Add to pipeline"),
+        true
+      );
+      saveBtn.type = "button";
+      saveBtn.disabled = Boolean(offer.already_saved);
+      saveBtn.addEventListener("click", async () => {
+        saveBtn.disabled = true;
+        saveBtn.textContent = currentLanguage === "fr" ? "Ajout…" : "Saving…";
+        const loaderId = showLoading("save_job");
+        try {
+          const saved = await api("/api/discover/save", {
+            method: "POST",
+            body: JSON.stringify({
+              url: offer.url,
+              company: offer.company,
+              title: offer.title,
+              location: offer.location,
+              description: offer.description,
+              contact_email: offer.contact_email || "",
+              source: offer.source
+            })
+          });
+          offer.already_saved = true;
+          state.jobs = [saved, ...state.jobs.filter((j) => j.id !== saved.id)];
+          state.selectedToolJobId = saved.id;
+          renderOverview();
+          renderApplications();
+          syncToolWorkspaces();
+          saveBtn.className = "btn btn-secondary btn-sm";
+          saveBtn.textContent = currentLanguage === "fr" ? "Ajoutée ✓" : "Saved ✓";
+          showToast(currentLanguage === "fr"
+            ? `${offer.title} ajoutée à votre pipeline.`
+            : `${offer.title} added to your pipeline.`);
+        } catch (err) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = currentLanguage === "fr" ? "+ Ajouter au suivi" : "+ Add to pipeline";
+          showToast(err.message, true);
+        } finally {
+          hideLoading(loaderId);
+        }
+      });
+      foot.append(ext, saveBtn);
+      card.append(foot);
+      return card;
+    }
+
+    function updateDiscoverFooter() {
+      const footer = $("#discoverFooter");
+      const meta = $("#discoverFooterMeta");
+      const moreBtn = $("#discoverLoadMoreBtn");
+      if (!footer || !meta || !moreBtn) return;
+      const shown = state.discoverOffers.length;
+      const total = Math.max(shown, Number(state.discoverTotalMatched || 0));
+      if (!shown) {
+        footer.classList.add("hidden");
+        return;
+      }
+      footer.classList.remove("hidden");
+      meta.textContent = currentLanguage === "fr"
+        ? `Affichage de ${shown} sur ${total} offres correspondantes`
+        : `Showing ${shown} of ${total} matching offers`;
+      if (state.discoverHasMore && shown < total) {
+        const remaining = total - shown;
+        const nextBatch = Math.min(DISCOVER_PAGE_SIZE, remaining);
+        moreBtn.classList.remove("hidden");
+        moreBtn.disabled = Boolean(state.discoverLoading);
+        moreBtn.textContent = currentLanguage === "fr"
+          ? `Charger ${nextBatch} offres de plus (${remaining} restantes)`
+          : `Load ${nextBatch} more jobs (${remaining} left)`;
+      } else {
+        moreBtn.classList.add("hidden");
+      }
+    }
+
+    function renderDiscoverOffers(payload, append = false) {
       const stats = $("#discoverStatsBar");
       const grid = $("#discoverGrid");
       if (!stats || !grid) return;
-      stats.replaceChildren();
-      grid.replaceChildren();
 
-      const offers = (payload && payload.offers) || [];
-      const counts = (payload && payload.source_counts) || {};
-      stats.append(makeEl("strong", "", currentLanguage === "fr"
-        ? `${payload.total_matched || 0} offres correspondantes (${payload.total_scanned || 0} analysées)`
-        : `${payload.total_matched || 0} matching offers (${payload.total_scanned || 0} scanned live)`, true));
-      Object.entries(counts)
-        .sort((a, b) => b[1] - a[1])
-        .forEach(([src, cnt]) => {
-          stats.append(makeEl("span", "discover-source-pill", `${src}: ${cnt}`, true));
-        });
+      const newOffers = (payload && payload.offers) || [];
+      if (!append) {
+        stats.replaceChildren();
+        grid.replaceChildren();
 
-      if (!offers.length) {
-        const empty = makeEl("div", "feature-empty-card");
-        empty.style.gridColumn = "1 / -1";
-        empty.append(
-          makeEl("h3", "", currentLanguage === "fr" ? "Aucune offre ne correspond à ces filtres" : "No live offers match these filters", true),
-          makeEl("p", "", currentLanguage === "fr"
-            ? "Essayez un mot-clé plus large, supprimez le filtre de ville ou ajoutez un tableau d'entreprise personnalisé (ex. greenhouse:stripe)."
-            : "Try broader keywords, clear the location filter, or query a custom company board (e.g. greenhouse:stripe).", true)
-        );
-        grid.append(empty);
-        return;
+        const counts = (payload && payload.source_counts) || {};
+        const detectedFields = (payload && payload.detected_profile_fields) || [];
+        stats.append(makeEl("strong", "", currentLanguage === "fr"
+          ? `${payload.total_matched || 0} offres correspondantes (${payload.total_scanned || 0} analysées)`
+          : `${payload.total_matched || 0} matching offers (${payload.total_scanned || 0} scanned live)`, true));
+        if (detectedFields.length) {
+          stats.append(makeEl("span", "discover-pill match-high", currentLanguage === "fr"
+            ? `Priorité profil : ${detectedFields[0]}`
+            : `Ranked for: ${detectedFields[0]}`, true));
+        }
+        Object.entries(counts)
+          .sort((a, b) => b[1] - a[1])
+          .forEach(([src, cnt]) => {
+            stats.append(makeEl("span", "discover-source-pill", `${src}: ${cnt}`, true));
+          });
+
+        if (!newOffers.length) {
+          const empty = makeEl("div", "feature-empty-card");
+          empty.style.gridColumn = "1 / -1";
+          empty.append(
+            makeEl("h3", "", currentLanguage === "fr" ? "Aucune offre ne correspond à ces filtres" : "No live offers match these filters", true),
+            makeEl("p", "", currentLanguage === "fr"
+              ? "Essayez un mot-clé plus large, supprimez le filtre de ville ou ajoutez un tableau d'entreprise personnalisé (ex. greenhouse:stripe)."
+              : "Try broader keywords, clear the location filter, or query a custom company board (e.g. greenhouse:stripe).", true)
+          );
+          grid.append(empty);
+          updateDiscoverFooter();
+          return;
+        }
       }
 
-      offers.forEach((offer) => {
-        const card = makeEl("article", "discover-card");
-        const top = makeEl("div", "discover-card-top");
-        const idWrap = makeEl("div", "discover-card-id");
-        const mono = monogramInfo(offer.company, offer.title);
-        idWrap.append(makeEl("span", `monogram ${mono.colorClass}`, mono.letter, true));
-        const textWrap = document.createElement("div");
-        textWrap.style.minWidth = "0";
-        textWrap.append(
-          makeEl("h3", "discover-card-title", offer.title, true),
-          makeEl("div", "discover-card-meta", `${offer.company} | ${offer.location}`, true)
-        );
-        idWrap.append(textWrap);
-        const matchCls = offer.match_score >= 70 ? "match-high" : "match-mid";
-        top.append(idWrap, makeEl("span", `discover-pill ${matchCls} tabular`, `Match ${offer.match_score}/100`, true));
-        card.append(top);
-
-        const badges = makeEl("div", "discover-badges");
-        badges.append(makeEl("span", "discover-pill", offer.source, true));
-        badges.append(makeEl("span", "discover-pill", offer.contract_type === "internship" ? "Internship / Stage" : "Full-time", true));
-        if (offer.contact_email) {
-          badges.append(makeEl("span", "discover-pill direct-email", `Direct: ${offer.contact_email}`, true));
-        }
-        (offer.matched_skills || []).slice(0, 4).forEach((sk) => {
-          badges.append(makeEl("span", "discover-pill match-high", sk, true));
-        });
-        card.append(badges);
-
-        if (offer.description_preview) {
-          card.append(makeEl("p", "discover-desc", offer.description_preview, true));
-        }
-
-        const foot = makeEl("div", "discover-card-foot");
-        const ext = document.createElement("a");
-        ext.className = "btn btn-quiet btn-sm";
-        ext.href = safeHttpUrl(offer.url) || "#";
-        ext.target = "_blank";
-        ext.rel = "noopener noreferrer";
-        ext.textContent = currentLanguage === "fr" ? "Voir l'offre" : "View posting";
-
-        const saveBtn = makeEl(
-          "button",
-          `btn ${offer.already_saved ? "btn-secondary" : "btn-primary"} btn-sm`,
-          offer.already_saved
-            ? (currentLanguage === "fr" ? "Déjà enregistrée" : "Saved in pipeline")
-            : (currentLanguage === "fr" ? "+ Ajouter au suivi" : "+ Add to pipeline"),
-          true
-        );
-        saveBtn.type = "button";
-        saveBtn.disabled = Boolean(offer.already_saved);
-        saveBtn.addEventListener("click", async () => {
-          saveBtn.disabled = true;
-          saveBtn.textContent = currentLanguage === "fr" ? "Ajout…" : "Saving…";
-          const loaderId = showLoading("save_job");
-          try {
-            const saved = await api("/api/discover/save", {
-              method: "POST",
-              body: JSON.stringify({
-                url: offer.url,
-                company: offer.company,
-                title: offer.title,
-                location: offer.location,
-                description: offer.description,
-                contact_email: offer.contact_email || "",
-                source: offer.source
-              })
-            });
-            offer.already_saved = true;
-            state.jobs = [saved, ...state.jobs.filter((j) => j.id !== saved.id)];
-            state.selectedToolJobId = saved.id;
-            renderOverview();
-            renderApplications();
-            syncToolWorkspaces();
-            saveBtn.className = "btn btn-secondary btn-sm";
-            saveBtn.textContent = currentLanguage === "fr" ? "Ajoutée ✓" : "Saved ✓";
-            showToast(currentLanguage === "fr"
-              ? `${offer.title} ajoutée à votre pipeline.`
-              : `${offer.title} added to your pipeline.`);
-          } catch (err) {
-            saveBtn.disabled = false;
-            saveBtn.textContent = currentLanguage === "fr" ? "+ Ajouter au suivi" : "+ Add to pipeline";
-            showToast(err.message, true);
-          } finally {
-            hideLoading(loaderId);
-          }
-        });
-        foot.append(ext, saveBtn);
-        card.append(foot);
-        grid.append(card);
+      const frag = document.createDocumentFragment();
+      newOffers.forEach((offer) => {
+        frag.append(buildDiscoverCard(offer));
       });
+      grid.append(frag);
+      updateDiscoverFooter();
     }
 
-    async function loadDiscoverOffers(forceRefresh = false) {
+    async function loadDiscoverOffers(forceRefresh = false, append = false) {
       if (state.discoverLoading) return;
       state.discoverLoading = true;
       const btn = $("#discoverSearchBtn");
       const refBtn = $("#discoverRefreshBtn");
+      const moreBtn = $("#discoverLoadMoreBtn");
       if (btn) btn.disabled = true;
       if (refBtn) refBtn.disabled = true;
-      const loaderId = showLoading("discover");
+      if (moreBtn) {
+        moreBtn.disabled = true;
+        if (append) {
+          moreBtn.textContent = currentLanguage === "fr" ? "Chargement d'autres offres…" : "Loading more jobs…";
+        }
+      }
+      const loaderId = append ? null : showLoading("discover");
+      const requestOffset = append ? state.discoverNextOffset : 0;
       try {
         const params = new URLSearchParams({
           query: ($("#discoverQuery")?.value || "").trim(),
           location: ($("#discoverLocation")?.value || "").trim(),
+          field: $("#discoverField")?.value || "all",
           contract: $("#discoverContract")?.value || "all",
           source: $("#discoverSource")?.value || "all",
           direct_email_only: String(Boolean($("#discoverDirectOnly")?.checked)),
           hide_saved: String(Boolean($("#discoverHideSaved")?.checked)),
           custom_board: ($("#discoverCustomBoard")?.value || "").trim(),
-          refresh: String(Boolean(forceRefresh))
+          refresh: String(Boolean(forceRefresh && !append)),
+          offset: String(requestOffset),
+          limit: String(DISCOVER_PAGE_SIZE)
         });
         const data = await api(`/api/discover?${params.toString()}`);
         state.discoverLoaded = true;
-        state.discoverOffers = data.offers || [];
-        renderDiscoverOffers(data);
+        const incoming = data.offers || [];
+        if (append) {
+          const seenIds = new Set(state.discoverOffers.map((o) => o.id || o.url));
+          const uniqueIncoming = incoming.filter((o) => !seenIds.has(o.id || o.url));
+          state.discoverOffers = [...state.discoverOffers, ...uniqueIncoming];
+          state.discoverTotalMatched = Number(data.total_matched || state.discoverOffers.length);
+          state.discoverNextOffset = Number(data.next_offset || state.discoverOffers.length);
+          state.discoverHasMore = Boolean(data.has_more) && uniqueIncoming.length > 0;
+          renderDiscoverOffers({ ...data, offers: uniqueIncoming }, true);
+        } else {
+          state.discoverOffers = incoming;
+          state.discoverTotalMatched = Number(data.total_matched || incoming.length);
+          state.discoverNextOffset = Number(data.next_offset || incoming.length);
+          state.discoverHasMore = Boolean(data.has_more);
+          renderDiscoverOffers(data, false);
+        }
       } catch (err) {
         showToast(err.message, true);
       } finally {
-        hideLoading(loaderId);
+        if (loaderId) hideLoading(loaderId);
         state.discoverLoading = false;
         if (btn) btn.disabled = false;
         if (refBtn) refBtn.disabled = false;
+        updateDiscoverFooter();
       }
     }
 
-    $("#discoverSearchBtn")?.addEventListener("click", () => loadDiscoverOffers(false));
-    $("#discoverRefreshBtn")?.addEventListener("click", () => loadDiscoverOffers(true));
+    $("#discoverSearchBtn")?.addEventListener("click", () => loadDiscoverOffers(false, false));
+    $("#discoverRefreshBtn")?.addEventListener("click", () => loadDiscoverOffers(true, false));
+    $("#discoverLoadMoreBtn")?.addEventListener("click", () => loadDiscoverOffers(false, true));
     ["discoverQuery", "discoverLocation", "discoverCustomBoard"].forEach((id) => {
       $(`#${id}`)?.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          loadDiscoverOffers(false);
+          loadDiscoverOffers(false, false);
         }
       });
     });
-    ["discoverContract", "discoverSource", "discoverDirectOnly", "discoverHideSaved"].forEach((id) => {
-      $(`#${id}`)?.addEventListener("change", () => loadDiscoverOffers(false));
+    ["discoverField", "discoverContract", "discoverSource", "discoverDirectOnly", "discoverHideSaved"].forEach((id) => {
+      $(`#${id}`)?.addEventListener("change", () => loadDiscoverOffers(false, false));
     });
 
     // Direct Recruiter Pitch inside Application Drawer

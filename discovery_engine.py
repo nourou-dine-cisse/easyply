@@ -1,17 +1,26 @@
-"""Multi-source live job & internship discovery engine for EasyPly Local.
+"""Multi-source, multi-industry live job & internship discovery engine for EasyPly.
+
+Built for students and job seekers across ALL disciplines (Mechanical & Industrial
+Engineering, Aerospace & Hardware, Civil & Energy, Biotech & Healthcare, Finance &
+Consulting, Marketing & Operations, Product & Design, and Software / Data / AI).
 
 Queries official public ATS & job board JSON/Markdown feeds concurrently with
 zero paid API keys and zero scraping workarounds:
-  - Greenhouse public boards API
-  - Lever public postings API
-  - Ashby public job-board API
-  - SmartRecruiters public postings API
-  - Workable public accounts API
-  - Arbeitnow public API (EU & Remote)
-  - Remotive public API (Remote tech/AI/data)
-  - Jobicy public API (Global & EU remote)
-  - The Muse public API (Internships & full-time)
-  - SimplifyJobs & European Tech Internships curated GitHub feeds
+  - SmartRecruiters (Bosch, Continental, Saint-Gobain, Eurofins, Sodexo, Avery Dennison,
+    NielsenIQ, Visa, SAP, ServiceNow, Airbus, Thales, BlaBlaCar — with live ?q= search!)
+  - Greenhouse (Mechanical/Robotics/Aerospace/Hardware/Biotech/Finance/Tech: SpaceX,
+    Rocket Lab, Anduril, Isar Aerospace, Marvel Fusion, Figure AI, Agility Robotics,
+    Nuro, Cambridge Consultants, Recursion, Samsara, Verkada, Dataiku, Doctolib, Alan,
+    Qonto, Stripe, Wise, Monzo, N26, Figma, Datadog, Ledger, etc.)
+  - Lever (Zoox, Verkor EV Gigafactory, Owkin, Mistral, Hugging Face, BlaBlaCar, Swile, etc.)
+  - Ashby (Wayve, Harmattan AI, Physical Intelligence, Back Market, ElevenLabs, Linear, etc.)
+  - Workable (Dust, Gladia, Swile, Back Market, La Javaness, Luminance)
+  - Arbeitnow (Multi-industry European & Remote)
+  - Remotive (ALL categories: Engineering, Marketing, Finance, HR, Ops, Design, Product, Tech)
+  - Jobicy (Multi-industry Global & EU remote)
+  - Himalayas (Multi-industry Global & Remote)
+  - The Muse (Multi-industry: Science & Engineering, Finance, Operations, Healthcare, Marketing, Tech)
+  - GitHub Internships & EU Tech Internships curated feeds
 """
 
 from __future__ import annotations
@@ -28,84 +37,192 @@ from dataclasses import asdict, dataclass, field
 from html import unescape
 from typing import Any
 
-USER_AGENT = "EasyPlyDiscovery/1.0 (+https://easyply.app)"
+USER_AGENT = "EasyPlyDiscovery/2.0 (+https://easyply.app)"
 CACHE_TTL_SECONDS = 600  # 10-minute in-memory cache for fast re-filtering
 
+# Multi-industry field definitions used for both filtering and automatic profile-to-field matching
+FIELD_DEFINITIONS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "mechanical_industrial",
+        "Mechanical & Manufacturing",
+        (
+            "mechanical", "mécanique", "mecanique", "mechatronics", "mécatronique",
+            "solidworks", "catia", "autocad", "ansys", "abaqus", "cad", "cao", "fea", "fem", "cfd",
+            "thermodynamics", "thermo", "thermal", "fluid mechanics", "materials science", "metallurgy",
+            "manufacturing", "production engineer", "production line", "industrial engineer",
+            "génie industriel", "process engineer", "automotive", "vehicle", "chassis", "powertrain",
+            "propulsion", "robotics", "robotique", "actuator", "kinematics", "maintenance engineer",
+            "quality engineer", "lean manufacturing", "six sigma", "machining", "tooling", "hvac",
+            "electromechanical", "structures engineer", "structural design", "siemens nx", "creo",
+            "fusion 360", "cnc", "gd&t", "plm",
+        ),
+    ),
+    (
+        "aerospace_hardware",
+        "Aerospace, Hardware & Electrical",
+        (
+            "aerospace", "aeronautic", "aéronautique", "avionics", "satellite", "spacecraft", "rocket",
+            "hardware engineer", "electrical engineer", "electronics", "électronique", "pcb", "fpga",
+            "asic", "verilog", "vhdl", "embedded", "firmware", "microcontroller", "rtos", "rf",
+            "antenna", "lidar", "sensor", "semiconductor", "photonics", "optics", "battery", "bms",
+            "power electronics", "high voltage", "fusion", "nuclear",
+        ),
+    ),
+    (
+        "civil_energy",
+        "Civil, Energy & Environment",
+        (
+            "civil engineer", "génie civil", "structural engineer", "construction", "bâtiment", "btp",
+            "architecture", "revit", "geotechnical", "urban planning", "infrastructure", "transport",
+            "energy", "énergie", "renewable", "solar", "wind", "hydrogen", "power grid", "power system",
+            "environmental", "sustainability", "climate", "water treatment", "esg", "carbon",
+        ),
+    ),
+    (
+        "biotech_health",
+        "Biotech, Chemistry & Healthcare",
+        (
+            "biotech", "pharma", "pharmaceutical", "clinical", "biomedical", "medtech", "medical",
+            "healthcare", "santé", "chemistry", "chimie", "chemical engineer", "génie chimique",
+            "biology", "biologie", "microbiology", "genetics", "genomics", "laboratory", "lab technician",
+            "wet lab", "assay", "gmp", "glp", "hplc", "regulatory affairs", "toxicology",
+            "life sciences", "food science", "agronomy", "molecular",
+        ),
+    ),
+    (
+        "finance_consulting",
+        "Finance, Economics & Consulting",
+        (
+            "finance", "financial", "accounting", "comptabilité", "audit", "tax", "treasury",
+            "investment", "banking", "m&a", "private equity", "venture capital", "asset management",
+            "risk management", "credit risk", "actuarial", "actuariat", "quant", "trading",
+            "derivatives", "pricing", "consulting", "consultant", "strategy", "stratégie",
+            "economics", "économ", "fp&a", "controlling", "contrôle de gestion",
+            "corporate finance", "valuation",
+        ),
+    ),
+    (
+        "business_ops_marketing",
+        "Business, Marketing, HR & Ops",
+        (
+            "marketing", "brand", "growth", "seo", "sem", "communications", "public relations",
+            "sales", "account executive", "business development", "commercial", "partnerships",
+            "operations", "supply chain", "logistics", "logistique", "procurement", "purchasing",
+            "achats", "inventory", "warehouse", "human resources", "ressources humaines", "recruiter",
+            "talent acquisition", "people operations", "legal", "juriste", "counsel", "compliance",
+            "project manager", "chef de projet", "customer success",
+        ),
+    ),
+    (
+        "product_design",
+        "Product & Design",
+        (
+            "product manager", "product owner", "product design", "industrial design", "ux", "ui",
+            "ux/ui", "graphic design", "visual design", "user research", "figma", "ergonomics",
+        ),
+    ),
+    (
+        "software_data_ai",
+        "Software, Data & AI",
+        (
+            "software engineer", "developer", "développeur", "backend", "frontend", "full stack",
+            "fullstack", "devops", "sre", "cloud", "kubernetes", "cybersecurity", "security engineer",
+            "data scien", "data engineer", "data analyst", "machine learning", "deep learning",
+            "artificial intelligence", "llm", "genai", "agentic", "nlp", "computer vision", "mlops",
+            "pytorch", "tensorflow", "react", "typescript", "fastapi", "software",
+        ),
+    ),
+)
+
+FIELD_LABELS: dict[str, str] = {key: label for key, label, _ in FIELD_DEFINITIONS}
+_SHORT_TERM_REGEX: dict[str, re.Pattern[str]] = {
+    term: re.compile(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", re.IGNORECASE)
+    for _, _, terms in FIELD_DEFINITIONS
+    for term in terms
+    if len(term) <= 4
+}
+
+# Balanced multi-industry employer boards (verified live JSON APIs)
 GREENHOUSE_BOARDS: tuple[tuple[str, str, str], ...] = (
-    ("dataiku", "job-boards.greenhouse.io", "Dataiku"),
-    ("artefact", "job-boards.greenhouse.io", "Artefact"),
+    # Mechanical, Aerospace, Robotics, Hardware & Energy
+    ("spacex", "job-boards.greenhouse.io", "SpaceX"),
+    ("rocketlab", "job-boards.greenhouse.io", "Rocket Lab"),
+    ("isaraerospace", "job-boards.eu.greenhouse.io", "Isar Aerospace"),
+    ("marvelfusion", "job-boards.eu.greenhouse.io", "Marvel Fusion"),
+    ("andurilindustries", "job-boards.greenhouse.io", "Anduril"),
+    ("figureai", "job-boards.greenhouse.io", "Figure AI"),
+    ("agilityrobotics", "job-boards.greenhouse.io", "Agility Robotics"),
+    ("nuro", "job-boards.greenhouse.io", "Nuro"),
+    ("cambridgeconsultantslimited", "job-boards.eu.greenhouse.io", "Cambridge Consultants"),
+    ("samsara", "job-boards.greenhouse.io", "Samsara"),
+    ("verkada", "job-boards.greenhouse.io", "Verkada"),
+    # Biotech & Healthcare
+    ("recursionpharmaceuticals", "job-boards.greenhouse.io", "Recursion Pharma"),
+    # Finance, Business, Product & Tech (France / Europe / Global)
     ("doctolib", "job-boards.greenhouse.io", "Doctolib"),
     ("alan", "job-boards.eu.greenhouse.io", "Alan"),
     ("qonto", "job-boards.eu.greenhouse.io", "Qonto"),
+    ("dataiku", "job-boards.greenhouse.io", "Dataiku"),
+    ("artefact", "job-boards.greenhouse.io", "Artefact"),
     ("mirakl", "job-boards.greenhouse.io", "Mirakl"),
     ("contentsquare", "job-boards.greenhouse.io", "Contentsquare"),
     ("photoroom", "job-boards.greenhouse.io", "Photoroom"),
-    ("algolia", "job-boards.greenhouse.io", "Algolia"),
-    ("criteo", "job-boards.greenhouse.io", "Criteo"),
-    ("datadog", "job-boards.greenhouse.io", "Datadog"),
     ("ledger", "job-boards.greenhouse.io", "Ledger"),
     ("payfit", "job-boards.greenhouse.io", "PayFit"),
-    ("spendesk", "job-boards.greenhouse.io", "Spendesk"),
-    ("shifttechnology", "job-boards.greenhouse.io", "Shift Technology"),
-    ("stripe", "job-boards.greenhouse.io", "Stripe"),
-    ("databricks", "job-boards.greenhouse.io", "Databricks"),
-    ("anthropic", "job-boards.greenhouse.io", "Anthropic"),
-    ("deepmind", "job-boards.greenhouse.io", "Google DeepMind"),
-    ("scaleai", "job-boards.greenhouse.io", "Scale AI"),
-    ("wayve", "job-boards.greenhouse.io", "Wayve"),
-    ("synthesia", "job-boards.greenhouse.io", "Synthesia"),
     ("wise", "job-boards.greenhouse.io", "Wise"),
-    ("adyen", "job-boards.greenhouse.io", "Adyen"),
-    ("cloudflare", "job-boards.greenhouse.io", "Cloudflare"),
-    ("figma", "job-boards.greenhouse.io", "Figma"),
     ("monzo", "job-boards.greenhouse.io", "Monzo"),
-    ("optiver", "job-boards.greenhouse.io", "Optiver"),
-    ("janestreet", "job-boards.greenhouse.io", "Jane Street"),
-    ("quberesearchandtechnologies", "job-boards.greenhouse.io", "Qube Research & Technologies"),
+    ("n26", "job-boards.greenhouse.io", "N26"),
+    ("stripe", "job-boards.greenhouse.io", "Stripe"),
+    ("adyen", "job-boards.greenhouse.io", "Adyen"),
+    ("databricks", "job-boards.greenhouse.io", "Databricks"),
+    ("figma", "job-boards.greenhouse.io", "Figma"),
+)
+
+# Multi-industry industrial, automotive, materials, biotech, ops & corporate giants
+SMARTRECRUITERS_BOARDS: tuple[tuple[str, str], ...] = (
+    ("BoschGroup", "Bosch"),
+    ("Continental", "Continental"),
+    ("SaintGobain", "Saint-Gobain"),
+    ("AveryDennison", "Avery Dennison"),
+    ("Eurofins", "Eurofins"),
+    ("Sodexo", "Sodexo"),
+    ("NielsenIQ", "NielsenIQ"),
+    ("Airbus", "Airbus"),
+    ("Thales", "Thales"),
+    ("Ubisoft2", "Ubisoft"),
+    ("BlaBlaCar", "BlaBlaCar"),
+    ("BNPParibas", "BNP Paribas"),
+    ("SocieteGenerale", "Societe Generale"),
+    ("Natixis", "Natixis"),
+    ("Visa", "Visa"),
+    ("SAP", "SAP"),
+    ("ServiceNow", "ServiceNow"),
 )
 
 LEVER_BOARDS: tuple[tuple[str, str], ...] = (
+    ("zoox", "Zoox"),
+    ("verkor", "Verkor"),
+    ("owkin", "Owkin"),
     ("mistral", "Mistral AI"),
     ("huggingface", "Hugging Face"),
-    ("owkin", "Owkin"),
     ("palantir", "Palantir"),
     ("quantco", "QuantCo"),
     ("blablacar", "BlaBlaCar"),
     ("swile", "Swile"),
     ("brevo", "Brevo"),
     ("theodo", "Theodo"),
-    ("revolut", "Revolut"),
-    ("spotify", "Spotify"),
 )
 
 ASHBY_BOARDS: tuple[tuple[str, str], ...] = (
-    ("mistral", "Mistral AI"),
-    ("perplexity", "Perplexity"),
-    ("elevenlabs", "ElevenLabs"),
-    ("cohere", "Cohere"),
-    ("poolside", "Poolside"),
-    ("linear", "Linear"),
-    ("harvey", "Harvey"),
-    ("backmarket", "Back Market"),
-    ("trainline", "Trainline"),
-    ("sierra", "Sierra"),
-    ("keyrock", "Keyrock"),
-    ("vocca", "Vocca"),
+    ("harmattan-ai", "Harmattan AI"),
     ("wayve", "Wayve"),
-    ("synthesia", "Synthesia"),
-)
-
-SMARTRECRUITERS_BOARDS: tuple[tuple[str, str], ...] = (
-    ("Airbus", "Airbus"),
-    ("Thales", "Thales"),
-    ("Ubisoft2", "Ubisoft"),
-    ("BlaBlaCar", "BlaBlaCar"),
-    ("Natixis", "Natixis"),
-    ("SocieteGenerale", "Societe Generale"),
-    ("BNPParibas", "BNP Paribas"),
-    ("Visa", "Visa"),
-    ("SAP", "SAP"),
-    ("ServiceNow", "ServiceNow"),
+    ("physicalintelligence", "Physical Intelligence"),
+    ("backmarket", "Back Market"),
+    ("mistral", "Mistral AI"),
+    ("elevenlabs", "ElevenLabs"),
+    ("trainline", "Trainline"),
+    ("linear", "Linear"),
+    ("cohere", "Cohere"),
 )
 
 WORKABLE_BOARDS: tuple[tuple[str, str], ...] = (
@@ -113,8 +230,6 @@ WORKABLE_BOARDS: tuple[tuple[str, str], ...] = (
     ("gladia", "Gladia"),
     ("swile", "Swile"),
     ("backmarket", "Back Market"),
-    ("homa-games", "Homa Games"),
-    ("luminance-1", "Luminance"),
     ("la-javaness", "La Javaness"),
 )
 
@@ -128,9 +243,31 @@ EU_INTERNSHIP_MD_URLS: tuple[str, ...] = (
     "https://raw.githubusercontent.com/jordan-belfort-ai/European-Tech-Internships-2027/main/README.md",
 )
 
-INTERN_RE = re.compile(
-    r"\b(intern|internship|stage|stagiaire|alternance|apprentice(?:ship)?|co-?op|"
-    r"working student|werkstudent|fin d['’]?[eé]tudes|graduate program|early careers?)\b",
+MUSE_CATEGORIES_BY_FIELD: dict[str, tuple[str, ...]] = {
+    "all": ("Science and Engineering", "Accounting and Finance", "Business Operations", "Healthcare", "Marketing", "Software Engineering"),
+    "mechanical_industrial": ("Science and Engineering", "Manufacturing and Warehouse"),
+    "aerospace_hardware": ("Science and Engineering",),
+    "civil_energy": ("Science and Engineering", "Construction"),
+    "biotech_health": ("Healthcare", "Science and Engineering"),
+    "finance_consulting": ("Accounting and Finance", "Business Operations"),
+    "business_ops_marketing": ("Business Operations", "Marketing", "Human Resources and Recruitment", "Sales"),
+    "product_design": ("Design and UX", "Product Management"),
+    "software_data_ai": ("Software Engineering", "Data Science"),
+}
+
+INTERN_TITLE_RE = re.compile(
+    r"\b(intern|internship|stagiaire|alternance|apprentice(?:ship)?|co-?op|"
+    r"working student|werkstudent|fin d['’]?[eé]tudes|graduate program|early careers?|vie\b|v\.i\.e)\b"
+    r"|(?<!first\s)(?<!second\s)(?<!third\s)(?<!upper\s)(?<!lower\s)(?<!early\s)(?<!early-)(?<!two-)(?<!multi-)\bstage\b",
+    re.IGNORECASE,
+)
+INTERN_DESC_RE = re.compile(
+    r"\b(internship|stagiaire|alternance|apprenticeship|working student|werkstudent|"
+    r"fin d['’]?[eé]tudes|stage de fin|offre de stage|stage (?:de )?\d)\b",
+    re.IGNORECASE,
+)
+SENIOR_TITLE_RE = re.compile(
+    r"\b(senior|sr\.?|staff|principal|lead|manager|director|vp|head of|chief|architect)\b",
     re.IGNORECASE,
 )
 
@@ -178,6 +315,7 @@ class DiscoveredOffer:
     description: str
     contact_email: str = ""
     language: str = "en"
+    fields: list[str] = field(default_factory=list)
     tags: list[str] = field(default_factory=list)
 
 
@@ -221,7 +359,12 @@ def extract_verified_contact_email(text: str) -> str:
 
 
 def infer_contract_type(title: str, desc: str = "") -> str:
-    if INTERN_RE.search(title or "") or INTERN_RE.search((desc or "")[:450]):
+    t = title or ""
+    if INTERN_TITLE_RE.search(t):
+        return "internship"
+    if SENIOR_TITLE_RE.search(t):
+        return "full_time"
+    if INTERN_DESC_RE.search((desc or "")[:350]):
         return "internship"
     return "full_time"
 
@@ -230,30 +373,34 @@ def infer_language(title: str, desc: str = "") -> str:
     blob = f"{title} {(desc or '')[:500]}".lower()
     fr_hits = sum(
         1
-        for marker in ("stage", "stagiaire", "alternance", "h/f", "f/h", "fin d'études", "chez ", "nous ", "vous ", "compétences", "mission")
+        for marker in ("stage", "stagiaire", "alternance", "h/f", "f/h", "fin d'études", "chez ", "nous ", "vous ", "compétences", "mission", "ingénieur", "mécanique")
         if marker in blob
     )
     return "fr" if fr_hits >= 2 else "en"
 
 
-def infer_tags(title: str, desc: str = "") -> list[str]:
-    blob = f"{title} {(desc or '')[:1500]}".lower()
-    tags: list[str] = []
-    buckets = (
-        ("AI / ML", ("machine learning", "deep learning", "llm", "genai", "agentic", "nlp", "computer vision", "ai engineer", "mlops", "pytorch")),
-        ("Data", ("data scien", "data engineer", "data analyst", "analytics", "sql", "dbt", "spark", "bi ")),
-        ("Software", ("software engineer", "backend", "frontend", "full stack", "fullstack", "developer", "développeur", "platform engineer")),
-        ("Quant / FinTech", ("quant", "trading", "derivatives", "fintech", "risk", "pricing", "alpha")),
-        ("Product / Design", ("product manager", "product design", "ux", "ui ", "growth")),
-        ("Cloud / Security", ("devops", "sre", "kubernetes", "cloud", "cyber", "security")),
-    )
-    for label, terms in buckets:
-        if any(term in blob for term in terms):
-            tags.append(label)
-    return tags[:3]
+def classify_fields(text: str) -> tuple[list[str], list[str]]:
+    """Classify an offer or candidate profile into multi-industry field keys & display tags."""
+    blob = f" {(text or '')[:2600].lower()} "
+    scored: list[tuple[int, str, str]] = []
+    for key, label, terms in FIELD_DEFINITIONS:
+        hits = 0
+        for term in terms:
+            rx = _SHORT_TERM_REGEX.get(term)
+            if rx is not None:
+                if rx.search(blob):
+                    hits += 1
+            elif term in blob:
+                hits += 1
+        if hits > 0:
+            scored.append((hits, key, label))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    field_keys = [k for _, k, _ in scored[:3]]
+    labels = [lbl for _, _, lbl in scored[:3]]
+    return field_keys, labels
 
 
-def _fetch_json(url: str, timeout: int = 8) -> dict | list | None:
+def _fetch_json(url: str, timeout: int = 7) -> dict | list | None:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -262,7 +409,7 @@ def _fetch_json(url: str, timeout: int = 8) -> dict | list | None:
         return None
 
 
-def _fetch_text(url: str, timeout: int = 8) -> str:
+def _fetch_text(url: str, timeout: int = 7) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -271,7 +418,7 @@ def _fetch_text(url: str, timeout: int = 8) -> str:
         return ""
 
 
-def _post_json(url: str, body: dict, timeout: int = 8) -> dict | list | None:
+def _post_json(url: str, body: dict, timeout: int = 7) -> dict | list | None:
     data = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(
         url,
@@ -285,33 +432,56 @@ def _post_json(url: str, body: dict, timeout: int = 8) -> dict | list | None:
         return None
 
 
-def _fetch_greenhouse_board(slug: str, host: str, company_name: str) -> list[DiscoveredOffer]:
-    data = _fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true", timeout=7)
+def _make_offer(
+    offer_id: str,
+    title: str,
+    company: str,
+    location: str,
+    url: str,
+    source: str,
+    description: str,
+    contract_override: str = "",
+) -> DiscoveredOffer:
+    fields, tags = classify_fields(f"{title} {title} {company} {description}")
+    return DiscoveredOffer(
+        id=offer_id,
+        title=title,
+        company=company,
+        location=location or "Location TBD",
+        url=url,
+        source=source,
+        contract_type=contract_override or infer_contract_type(title, description),
+        description=description[:3600],
+        contact_email=extract_verified_contact_email(description),
+        language=infer_language(title, description),
+        fields=fields,
+        tags=tags,
+    )
+
+
+def _fetch_greenhouse_board(slug: str, host: str, company_name: str, cap: int = 160) -> list[DiscoveredOffer]:
+    # Lightweight listing endpoint (no huge HTML content payload for giant 3000-job boards like SpaceX)
+    use_content = slug not in ("spacex", "andurilindustries", "rocketlab")
+    qs = "?content=true" if use_content else ""
+    data = _fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs{qs}", timeout=7)
     if not isinstance(data, dict):
         return []
     out: list[DiscoveredOffer] = []
-    for job in data.get("jobs", [])[:120]:
+    jobs = data.get("jobs", [])
+    # For very large boards, sample across departments so mechanical, ops, finance, AND software are all represented
+    if len(jobs) > cap:
+        step = max(1, len(jobs) // cap)
+        jobs = jobs[::step][:cap]
+    for job in jobs:
         title = (job.get("title") or "").strip()
         if not title:
             continue
         loc = ((job.get("location") or {}).get("name") or "").strip()
-        desc = strip_html_clean(job.get("content") or "")[:3600]
+        depts = ", ".join(d.get("name", "") for d in (job.get("departments") or []) if isinstance(d, dict) and d.get("name"))
+        raw_desc = strip_html_clean(job.get("content") or "") if use_content else ""
+        desc = raw_desc or " | ".join(x for x in (title, company_name, depts, loc) if x)
         url = job.get("absolute_url") or f"https://{host}/{slug}/jobs/{job.get('id')}"
-        out.append(
-            DiscoveredOffer(
-                id=f"gh:{slug}:{job.get('id')}",
-                title=title,
-                company=company_name,
-                location=loc or "Location TBD",
-                url=url,
-                source="Greenhouse",
-                contract_type=infer_contract_type(title, desc),
-                description=desc,
-                contact_email=extract_verified_contact_email(desc),
-                language=infer_language(title, desc),
-                tags=infer_tags(title, desc),
-            )
-        )
+        out.append(_make_offer(f"gh:{slug}:{job.get('id')}", title, company_name, loc, url, "Greenhouse", desc))
     return out
 
 
@@ -326,25 +496,14 @@ def _fetch_lever_board(slug: str, company_name: str) -> list[DiscoveredOffer]:
             continue
         cats = job.get("categories") or {}
         loc = (cats.get("location") or "").strip()
-        desc = strip_html_clean(job.get("descriptionPlain") or job.get("description") or "")[:3600]
+        team = " ".join(x for x in (cats.get("department", ""), cats.get("team", "")) if x)
+        desc = strip_html_clean(job.get("descriptionPlain") or job.get("description") or "")
+        if team and team.lower() not in desc[:300].lower():
+            desc = f"{team}. {desc}".strip()
         url = job.get("hostedUrl") or job.get("applyUrl") or ""
         if not url:
             continue
-        out.append(
-            DiscoveredOffer(
-                id=f"lever:{slug}:{job.get('id')}",
-                title=title,
-                company=company_name,
-                location=loc or "Location TBD",
-                url=url,
-                source="Lever",
-                contract_type=infer_contract_type(title, desc),
-                description=desc,
-                contact_email=extract_verified_contact_email(desc),
-                language=infer_language(title, desc),
-                tags=infer_tags(title, desc),
-            )
-        )
+        out.append(_make_offer(f"lever:{slug}:{job.get('id')}", title, company_name, loc, url, "Lever", desc))
     return out
 
 
@@ -362,28 +521,21 @@ def _fetch_ashby_board(slug: str, company_name: str) -> list[DiscoveredOffer]:
             loc = "; ".join(
                 s.get("location", "") for s in job["secondaryLocations"] if isinstance(s, dict) and s.get("location")
             )
-        desc = strip_html_clean(job.get("descriptionPlain") or job.get("descriptionHtml") or "")[:3600]
+        dept = (job.get("department") or "").strip()
+        desc = strip_html_clean(job.get("descriptionPlain") or job.get("descriptionHtml") or "")
+        if dept and dept.lower() not in desc[:300].lower():
+            desc = f"{dept}. {desc}".strip()
         url = job.get("jobUrl") or job.get("applyUrl") or f"https://jobs.ashbyhq.com/{slug}/{job.get('id')}"
-        out.append(
-            DiscoveredOffer(
-                id=f"ashby:{slug}:{job.get('id')}",
-                title=title,
-                company=company_name,
-                location=loc or "Location TBD",
-                url=url,
-                source="Ashby",
-                contract_type=infer_contract_type(title, desc),
-                description=desc,
-                contact_email=extract_verified_contact_email(desc),
-                language=infer_language(title, desc),
-                tags=infer_tags(title, desc),
-            )
-        )
+        out.append(_make_offer(f"ashby:{slug}:{job.get('id')}", title, company_name, loc, url, "Ashby", desc))
     return out
 
 
-def _fetch_smartrecruiters_board(slug: str, company_name: str) -> list[DiscoveredOffer]:
-    data = _fetch_json(f"https://api.smartrecruiters.com/v1/companies/{slug}/postings?limit=80", timeout=7)
+def _fetch_smartrecruiters_board(slug: str, company_name: str, query_term: str = "") -> list[DiscoveredOffer]:
+    params: dict[str, Any] = {"limit": 80}
+    if query_term.strip():
+        params["q"] = query_term.strip()[:80]
+    qs = urllib.parse.urlencode(params)
+    data = _fetch_json(f"https://api.smartrecruiters.com/v1/companies/{slug}/postings?{qs}", timeout=7)
     if not isinstance(data, dict):
         return []
     out: list[DiscoveredOffer] = []
@@ -397,20 +549,18 @@ def _fetch_smartrecruiters_board(slug: str, company_name: str) -> list[Discovere
         if not jid:
             continue
         dept = (job.get("department") or {}).get("label", "")
+        func = (job.get("function") or {}).get("label", "")
         exp = (job.get("experienceLevel") or {}).get("label", "")
-        desc = " | ".join(x for x in (title, company_name, dept, exp, loc) if x)
+        desc = " | ".join(x for x in (title, company_name, func, dept, exp, loc) if x)
         out.append(
-            DiscoveredOffer(
-                id=f"sr:{slug.lower()}:{jid}",
-                title=title,
-                company=company_name,
-                location=loc or "Location TBD",
-                url=f"https://jobs.smartrecruiters.com/{slug}/{jid}",
-                source="SmartRecruiters",
-                contract_type=infer_contract_type(title, exp),
-                description=desc,
-                language=infer_language(title, desc),
-                tags=infer_tags(title, desc),
+            _make_offer(
+                f"sr:{slug.lower()}:{jid}",
+                title,
+                company_name,
+                loc,
+                f"https://jobs.smartrecruiters.com/{slug}/{jid}",
+                "SmartRecruiters",
+                desc,
             )
         )
     return out
@@ -438,17 +588,14 @@ def _fetch_workable_board(slug: str, company_name: str) -> list[DiscoveredOffer]
         worktype = job.get("type") or ""
         desc = " | ".join(x for x in (title, company_name, dept, worktype, loc) if x)
         out.append(
-            DiscoveredOffer(
-                id=f"workable:{slug}:{shortcode}",
-                title=title,
-                company=company_name,
-                location=loc or "Location TBD",
-                url=f"https://apply.workable.com/{slug}/j/{shortcode}/",
-                source="Workable",
-                contract_type=infer_contract_type(title, worktype),
-                description=desc,
-                language=infer_language(title, desc),
-                tags=infer_tags(title, desc),
+            _make_offer(
+                f"workable:{slug}:{shortcode}",
+                title,
+                company_name,
+                loc,
+                f"https://apply.workable.com/{slug}/j/{shortcode}/",
+                "Workable",
+                desc,
             )
         )
     return out
@@ -456,8 +603,8 @@ def _fetch_workable_board(slug: str, company_name: str) -> list[DiscoveredOffer]
 
 def _fetch_arbeitnow() -> list[DiscoveredOffer]:
     out: list[DiscoveredOffer] = []
-    for pg in (1, 2):
-        data = _fetch_json(f"https://www.arbeitnow.com/api/job-board-api?page={pg}", timeout=8)
+    for pg in (1, 2, 3):
+        data = _fetch_json(f"https://www.arbeitnow.com/api/job-board-api?page={pg}", timeout=7)
         if not isinstance(data, dict):
             continue
         for job in data.get("data", []):
@@ -468,58 +615,47 @@ def _fetch_arbeitnow() -> list[DiscoveredOffer]:
             loc = (job.get("location") or "").strip()
             if job.get("remote"):
                 loc = f"{loc} (Remote)".strip() if loc else "Remote"
-            desc = strip_html_clean(job.get("description") or "")[:3600]
-            out.append(
-                DiscoveredOffer(
-                    id=f"arbeitnow:{job.get('slug', url)}",
-                    title=title,
-                    company=(job.get("company_name") or "Company").strip(),
-                    location=loc or "Europe",
-                    url=url,
-                    source="Arbeitnow",
-                    contract_type=infer_contract_type(title, desc),
-                    description=desc,
-                    contact_email=extract_verified_contact_email(desc),
-                    language=infer_language(title, desc),
-                    tags=infer_tags(title, desc),
-                )
-            )
+            desc = strip_html_clean(job.get("description") or "")
+            out.append(_make_offer(f"arbeitnow:{job.get('slug', url)}", title, (job.get("company_name") or "Company").strip(), loc or "Europe", url, "Arbeitnow", desc))
     return out
 
 
 def _fetch_remotive() -> list[DiscoveredOffer]:
+    # Fetch across ALL Remotive categories (Engineering, Finance, Marketing, HR, Design, Product, Ops, Tech)
+    data = _fetch_json("https://remotive.com/api/remote-jobs?limit=90", timeout=7)
+    if not isinstance(data, dict):
+        return []
     out: list[DiscoveredOffer] = []
-    for cat in ("software-dev", "data"):
-        data = _fetch_json(f"https://remotive.com/api/remote-jobs?category={cat}&limit=45", timeout=8)
-        if not isinstance(data, dict):
+    for job in data.get("jobs", []):
+        title = (job.get("title") or "").strip()
+        url = (job.get("url") or "").strip()
+        if not title or not url:
             continue
-        for job in data.get("jobs", []):
-            title = (job.get("title") or "").strip()
-            url = (job.get("url") or "").strip()
-            if not title or not url:
-                continue
-            loc = (job.get("candidate_required_location") or "Remote").strip()
-            desc = strip_html_clean(job.get("description") or "")[:3600]
-            out.append(
-                DiscoveredOffer(
-                    id=f"remotive:{job.get('id', url)}",
-                    title=title,
-                    company=(job.get("company_name") or "Company").strip(),
-                    location=f"Remote ({loc})" if "remote" not in loc.lower() else loc,
-                    url=url,
-                    source="Remotive",
-                    contract_type=infer_contract_type(title, desc),
-                    description=desc,
-                    contact_email=extract_verified_contact_email(desc),
-                    language=infer_language(title, desc),
-                    tags=infer_tags(title, desc),
-                )
+        loc = (job.get("candidate_required_location") or "Remote").strip()
+        cat = (job.get("category") or "").strip()
+        desc = strip_html_clean(job.get("description") or "")
+        if cat:
+            desc = f"{cat}. {desc}"
+        out.append(
+            _make_offer(
+                f"remotive:{job.get('id', url)}",
+                title,
+                (job.get("company_name") or "Company").strip(),
+                f"Remote ({loc})" if "remote" not in loc.lower() else loc,
+                url,
+                "Remotive",
+                desc,
             )
+        )
     return out
 
 
-def _fetch_jobicy() -> list[DiscoveredOffer]:
-    data = _fetch_json("https://jobicy.com/api/v2/remote-jobs?count=50", timeout=8)
+def _fetch_jobicy(query_term: str = "") -> list[DiscoveredOffer]:
+    params: dict[str, Any] = {"count": 50}
+    if query_term.strip():
+        params["tag"] = query_term.strip().split()[0][:40]
+    qs = urllib.parse.urlencode(params)
+    data = _fetch_json(f"https://jobicy.com/api/v2/remote-jobs?{qs}", timeout=7)
     if not isinstance(data, dict):
         return []
     out: list[DiscoveredOffer] = []
@@ -529,67 +665,71 @@ def _fetch_jobicy() -> list[DiscoveredOffer]:
         if not title or not url:
             continue
         loc = (job.get("jobGeo") or "Remote").strip()
-        desc = strip_html_clean(job.get("jobDescription") or job.get("jobExcerpt") or "")[:3600]
+        ind = ", ".join(job.get("jobIndustry") or []) if isinstance(job.get("jobIndustry"), list) else ""
+        desc = strip_html_clean(job.get("jobDescription") or job.get("jobExcerpt") or "")
+        if ind:
+            desc = f"{ind}. {desc}"
         out.append(
-            DiscoveredOffer(
-                id=f"jobicy:{job.get('id', url)}",
-                title=title,
-                company=(job.get("companyName") or "Company").strip(),
-                location=f"Remote ({loc})" if "remote" not in loc.lower() else loc,
-                url=url,
-                source="Jobicy",
-                contract_type=infer_contract_type(title, desc),
-                description=desc,
-                contact_email=extract_verified_contact_email(desc),
-                language=infer_language(title, desc),
-                tags=infer_tags(title, desc),
+            _make_offer(
+                f"jobicy:{job.get('id', url)}",
+                title,
+                (job.get("companyName") or "Company").strip(),
+                f"Remote ({loc})" if "remote" not in loc.lower() else loc,
+                url,
+                "Jobicy",
+                desc,
             )
         )
     return out
 
 
-def _fetch_themuse() -> list[DiscoveredOffer]:
+def _fetch_himalayas() -> list[DiscoveredOffer]:
+    data = _fetch_json("https://himalayas.app/jobs/api?limit=50", timeout=7)
+    if not isinstance(data, dict):
+        return []
     out: list[DiscoveredOffer] = []
-    for level in ("Internship", "Entry Level"):
-        qs = urllib.parse.urlencode({"level": level, "page": 1})
-        data = _fetch_json(f"https://www.themuse.com/api/public/jobs?{qs}", timeout=8)
-        if not isinstance(data, dict):
+    for job in data.get("jobs", []):
+        title = (job.get("title") or "").strip()
+        url = (job.get("applicationLink") or job.get("guid") or "").strip()
+        if not title or not url:
             continue
-        for job in data.get("results", []):
-            title = (job.get("name") or "").strip()
-            url = ((job.get("refs") or {}).get("landing_page") or "").strip()
-            if not title or not url:
-                continue
-            locs = [l.get("name", "") for l in (job.get("locations") or []) if isinstance(l, dict) and l.get("name")]
-            loc = "; ".join(locs[:3]) or "Flexible"
-            company = ((job.get("company") or {}).get("name") or "Company").strip()
-            desc = strip_html_clean(job.get("contents") or "")[:3600]
-            out.append(
-                DiscoveredOffer(
-                    id=f"muse:{job.get('id', url)}",
-                    title=title,
-                    company=company,
-                    location=loc,
-                    url=url,
-                    source="The Muse",
-                    contract_type="internship" if level == "Internship" else infer_contract_type(title, desc),
-                    description=desc,
-                    contact_email=extract_verified_contact_email(desc),
-                    language=infer_language(title, desc),
-                    tags=infer_tags(title, desc),
-                )
-            )
+        locs = job.get("locationRestrictions") or []
+        loc = ", ".join(str(x) for x in locs[:3] if x) or "Remote"
+        cats = ", ".join(str(x) for x in (job.get("categories") or [])[:4] if x)
+        desc = strip_html_clean(job.get("excerpt") or job.get("description") or "")
+        if cats:
+            desc = f"{cats}. {desc}"
+        out.append(_make_offer(f"himalayas:{job.get('guid', url)}", title, (job.get("companyName") or "Company").strip(), loc, url, "Himalayas", desc))
+    return out
+
+
+def _fetch_themuse_category(category: str) -> list[DiscoveredOffer]:
+    out: list[DiscoveredOffer] = []
+    qs = urllib.parse.urlencode({"category": category, "page": 1})
+    data = _fetch_json(f"https://www.themuse.com/api/public/jobs?{qs}", timeout=7)
+    if not isinstance(data, dict):
+        return []
+    for job in data.get("results", []):
+        title = (job.get("name") or "").strip()
+        url = ((job.get("refs") or {}).get("landing_page") or "").strip()
+        if not title or not url:
+            continue
+        locs = [l.get("name", "") for l in (job.get("locations") or []) if isinstance(l, dict) and l.get("name")]
+        loc = "; ".join(locs[:3]) or "Flexible"
+        company = ((job.get("company") or {}).get("name") or "Company").strip()
+        desc = f"{category}. {strip_html_clean(job.get('contents') or '')}"
+        out.append(_make_offer(f"muse:{job.get('id', url)}", title, company, loc, url, "The Muse", desc))
     return out
 
 
 def _fetch_simplify_feeds() -> list[DiscoveredOffer]:
     out: list[DiscoveredOffer] = []
     for feed_url in SIMPLIFY_JSON_URLS:
-        data = _fetch_json(feed_url, timeout=9)
+        data = _fetch_json(feed_url, timeout=8)
         if not isinstance(data, list):
             continue
         active_items = [item for item in data if isinstance(item, dict) and item.get("active") and item.get("is_visible", True)]
-        for item in active_items[:250]:
+        for item in active_items[:160]:
             title = (item.get("title") or "").strip()
             company = (item.get("company_name") or "").strip()
             url = (item.get("url") or "").strip()
@@ -599,20 +739,7 @@ def _fetch_simplify_feeds() -> list[DiscoveredOffer]:
             loc = ", ".join(str(x).strip() for x in locs[:3] if str(x).strip()) or "International"
             terms = ", ".join(str(x) for x in (item.get("terms") or []) if x)
             desc = f"{title} at {company}. Locations: {loc}." + (f" Terms: {terms}." if terms else "")
-            out.append(
-                DiscoveredOffer(
-                    id=f"simplify:{item.get('id', url)}",
-                    title=title,
-                    company=company,
-                    location=loc,
-                    url=url,
-                    source="GitHub Internships",
-                    contract_type="internship",
-                    description=desc,
-                    language="en",
-                    tags=infer_tags(title, desc),
-                )
-            )
+            out.append(_make_offer(f"simplify:{item.get('id', url)}", title, company, loc, url, "GitHub Internships", desc, contract_override="internship"))
     return out
 
 
@@ -621,7 +748,7 @@ def _fetch_eu_markdown_feeds() -> list[DiscoveredOffer]:
     link_re = re.compile(r"\[[^\]]*\]\((https?://[^)\s]+)\)")
     href_re = re.compile(r'href="(https?://[^"]+)"')
     for feed_url in EU_INTERNSHIP_MD_URLS:
-        raw = _fetch_text(feed_url, timeout=9)
+        raw = _fetch_text(feed_url, timeout=8)
         if not raw:
             continue
         last_company = ""
@@ -647,22 +774,9 @@ def _fetch_eu_markdown_feeds() -> list[DiscoveredOffer]:
                 continue
             url = m.group(1).strip()
             desc = f"{role} internship at {comp} ({loc})."
-            out.append(
-                DiscoveredOffer(
-                    id=f"eutech:{comp.lower()}:{role.lower()[:32]}:{count}",
-                    title=role,
-                    company=comp,
-                    location=loc or "Europe",
-                    url=url,
-                    source="EU Tech Internships",
-                    contract_type="internship",
-                    description=desc,
-                    language=infer_language(role, desc),
-                    tags=infer_tags(role, desc),
-                )
-            )
+            out.append(_make_offer(f"eutech:{comp.lower()}:{role.lower()[:32]}:{count}", role, comp, loc or "Europe", url, "EU Tech Internships", desc, contract_override="internship"))
             count += 1
-            if count >= 200:
+            if count >= 140:
                 break
     return out
 
@@ -708,19 +822,39 @@ def fetch_custom_board(board_spec: str) -> list[DiscoveredOffer]:
 
 def collect_all_offers(
     sources_filter: str = "all",
+    field_filter: str = "all",
+    query_hint: str = "",
     custom_board: str = "",
     force_refresh: bool = False,
 ) -> tuple[list[DiscoveredOffer], dict[str, int]]:
-    """Fetch offers concurrently across all enabled public sources."""
+    """Fetch offers concurrently across all enabled multi-industry public sources."""
     if force_refresh:
         with _CACHE_LOCK:
             _SOURCE_CACHE.clear()
 
     tasks: list[tuple[str, Any]] = []
     sf = (sources_filter or "all").strip().lower()
+    ff = (field_filter or "all").strip().lower()
+    q_clean = re.sub(r"[^A-Za-z0-9À-ÿ +#-]", " ", (query_hint or "").strip()).strip()[:60]
 
     def want(name: str) -> bool:
         return sf in ("", "all") or sf == name.lower()
+
+    # SmartRecruiters multi-industry giants (also supports live server-side ?q= search!)
+    if want("smartrecruiters"):
+        sr_query = q_clean or (
+            "mechanical" if ff == "mechanical_industrial"
+            else "electrical" if ff == "aerospace_hardware"
+            else "civil" if ff == "civil_energy"
+            else "biotech" if ff == "biotech_health"
+            else "finance" if ff == "finance_consulting"
+            else "marketing" if ff == "business_ops_marketing"
+            else ""
+        )
+        for slug, name in SMARTRECRUITERS_BOARDS:
+            tasks.append((f"sr:{slug}", lambda s=slug, n=name: _fetch_smartrecruiters_board(s, n)))
+            if sr_query and slug in ("BoschGroup", "Continental", "SaintGobain", "Eurofins", "Sodexo", "AveryDennison", "NielsenIQ", "Airbus", "Thales"):
+                tasks.append((f"sr:{slug}:q:{sr_query.lower()}", lambda s=slug, n=name, q=sr_query: _fetch_smartrecruiters_board(s, n, q)))
 
     if want("greenhouse"):
         for slug, host, name in GREENHOUSE_BOARDS:
@@ -731,9 +865,6 @@ def collect_all_offers(
     if want("ashby"):
         for slug, name in ASHBY_BOARDS:
             tasks.append((f"ashby:{slug}", lambda s=slug, n=name: _fetch_ashby_board(s, n)))
-    if want("smartrecruiters"):
-        for slug, name in SMARTRECRUITERS_BOARDS:
-            tasks.append((f"sr:{slug}", lambda s=slug, n=name: _fetch_smartrecruiters_board(s, n)))
     if want("workable"):
         for slug, name in WORKABLE_BOARDS:
             tasks.append((f"workable:{slug}", lambda s=slug, n=name: _fetch_workable_board(s, n)))
@@ -743,18 +874,23 @@ def collect_all_offers(
         tasks.append(("remotive", _fetch_remotive))
     if want("jobicy"):
         tasks.append(("jobicy", _fetch_jobicy))
+        if q_clean:
+            tasks.append((f"jobicy:q:{q_clean.lower()}", lambda q=q_clean: _fetch_jobicy(q)))
+    if want("himalayas"):
+        tasks.append(("himalayas", _fetch_himalayas))
     if want("the muse"):
-        tasks.append(("themuse", _fetch_themuse))
-    if want("github internships"):
+        for cat in MUSE_CATEGORIES_BY_FIELD.get(ff, MUSE_CATEGORIES_BY_FIELD["all"]):
+            tasks.append((f"muse:{cat}", lambda c=cat: _fetch_themuse_category(c)))
+    if want("github internships") and ff in ("all", "software_data_ai", "finance_consulting", "aerospace_hardware", "mechanical_industrial", "product_design"):
         tasks.append(("simplify", _fetch_simplify_feeds))
-    if want("eu tech internships"):
+    if want("eu tech internships") and ff in ("all", "software_data_ai", "finance_consulting", "aerospace_hardware", "mechanical_industrial"):
         tasks.append(("eutech", _fetch_eu_markdown_feeds))
     if custom_board.strip():
         cb = custom_board.strip()
         tasks.append((f"custom:{cb}", lambda c=cb: fetch_custom_board(c)))
 
     raw_offers: list[DiscoveredOffer] = []
-    pool = concurrent.futures.ThreadPoolExecutor(max_workers=32)
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=36)
     try:
         future_map = {pool.submit(_get_cached_source, key, fn): key for key, fn in tasks}
         try:
@@ -768,7 +904,6 @@ def collect_all_offers(
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
 
-    # Deduplicate by normalized URL and (company, title)
     deduped: list[DiscoveredOffer] = []
     seen_urls: set[str] = set()
     seen_pairs: set[tuple[str, str]] = set()
@@ -791,9 +926,31 @@ def collect_all_offers(
     return deduped, source_counts
 
 
-def score_offer_against_profile(offer: DiscoveredOffer, profile: dict[str, Any]) -> tuple[int, list[str]]:
-    """Compute a fast, honest 0-100 compatibility score against the user's profile."""
-    blob = f"{offer.title} {offer.company} {offer.location} {offer.description}".lower()
+def infer_profile_fields(profile: dict[str, Any]) -> list[str]:
+    """Detect the candidate's primary discipline(s) from their full profile & CV."""
+    edu_text = ""
+    raw_edu = profile.get("education_entries")
+    if isinstance(raw_edu, list):
+        edu_text = " ".join(
+            f"{e.get('school', '')} {e.get('degree', '')} {e.get('details', '')}"
+            for e in raw_edu
+            if isinstance(e, dict)
+        )
+    blob = " ".join(
+        str(profile.get(k) or "")
+        for k in ("degree", "university", "profile_summary", "skills", "projects", "achievements", "cv_text")
+    ) + " " + edu_text
+    field_keys, _ = classify_fields(blob)
+    return field_keys
+
+
+def score_offer_against_profile(
+    offer: DiscoveredOffer,
+    profile: dict[str, Any],
+    profile_fields: list[str] | None = None,
+) -> tuple[int, list[str]]:
+    """Compute a fast, honest 0-100 compatibility score across ANY discipline."""
+    blob = f"{offer.title} {offer.company} {offer.location} {' '.join(offer.tags)} {offer.description}".lower()
     raw_skills = [s.strip() for s in (profile.get("skills") or "").split(",") if s.strip()]
     matched: list[str] = []
     for skill in raw_skills:
@@ -804,21 +961,53 @@ def score_offer_against_profile(offer: DiscoveredOffer, profile: dict[str, Any])
         elif sk_low in blob:
             matched.append(skill)
 
-    # Overlap with profile degree, summary, projects
-    profile_blob = " ".join(
-        str(profile.get(k) or "") for k in ("degree", "profile_summary", "projects", "achievements")
+    edu_text = ""
+    raw_edu = profile.get("education_entries")
+    if isinstance(raw_edu, list):
+        edu_text = " ".join(
+            f"{e.get('degree', '')} {e.get('details', '')}"
+            for e in raw_edu
+            if isinstance(e, dict)
+        )
+    profile_blob = (
+        " ".join(
+            str(profile.get(k) or "")
+            for k in ("degree", "university", "profile_summary", "projects", "achievements")
+        )
+        + " "
+        + edu_text
+        + " "
+        + str(profile.get("cv_text") or "")[:3000]
     ).lower()
-    title_tokens = {tok for tok in re.findall(r"[a-z0-9+]{3,}", offer.title.lower()) if tok not in {"and", "the", "for", "with", "intern", "internship", "stage", "engineer", "senior", "junior"}}
+
+    stop_title = {
+        "and", "the", "for", "with", "intern", "internship", "stage", "stagiaire",
+        "engineer", "engineering", "senior", "junior", "lead", "staff", "manager",
+        "specialist", "associate", "analyst", "full", "time", "remote", "hybrid",
+    }
+    title_tokens = {
+        tok for tok in re.findall(r"[a-zà-ÿ0-9+#]{3,}", offer.title.lower()) if tok not in stop_title
+    }
     title_hits = sum(1 for tok in title_tokens if tok in profile_blob)
 
     if not raw_skills and not profile_blob.strip():
         return 50, []
 
-    skill_score = min(62, len(matched) * 14)
+    p_fields = profile_fields if profile_fields is not None else infer_profile_fields(profile)
+    field_bonus = 0
+    if p_fields and offer.fields:
+        if p_fields[0] in offer.fields:
+            field_bonus = 24
+        elif any(f in offer.fields for f in p_fields):
+            field_bonus = 14
+        else:
+            field_bonus = -10
+
+    skill_score = min(48, len(matched) * 13)
     title_score = min(26, title_hits * 9)
-    direct_bonus = 7 if offer.contact_email else 0
-    base = 12 if (matched or title_hits) else 8
-    total = max(12, min(98, base + skill_score + title_score + direct_bonus))
+    direct_bonus = 6 if offer.contact_email else 0
+    base = 12 if (matched or title_hits or field_bonus > 0) else 8
+    total = max(8, min(98, base + field_bonus + skill_score + title_score + direct_bonus))
     return total, matched[:6]
 
 
@@ -828,15 +1017,34 @@ def search_discovered_offers(
     query: str = "",
     location: str = "",
     contract: str = "all",
+    field_filter: str = "all",
     source: str = "all",
     direct_email_only: bool = False,
     hide_saved: bool = False,
     custom_board: str = "",
     force_refresh: bool = False,
-    limit: int = 60,
+    offset: int = 0,
+    limit: int = 36,
 ) -> dict[str, Any]:
+    profile_fields = infer_profile_fields(profile)
+    effective_field = (field_filter or "all").strip().lower()
+    # When user hasn't typed a query or chosen a field, still scan their inferred discipline's SmartRecruiters search too!
+    query_hint = (query or "").strip()
+    if not query_hint and effective_field == "all" and profile_fields:
+        hint_map = {
+            "mechanical_industrial": "mechanical",
+            "aerospace_hardware": "hardware",
+            "civil_energy": "civil",
+            "biotech_health": "biotech",
+            "finance_consulting": "finance",
+            "business_ops_marketing": "marketing",
+        }
+        query_hint = hint_map.get(profile_fields[0], "")
+
     all_offers, source_counts = collect_all_offers(
         sources_filter=source,
+        field_filter=effective_field,
+        query_hint=query_hint,
         custom_board=custom_board,
         force_refresh=force_refresh,
     )
@@ -858,8 +1066,14 @@ def search_discovered_offers(
     loc_terms = [t.lower() for t in re.split(r"[\s,;]+", (location or "").strip()) if len(t) >= 2]
     contract_clean = (contract or "all").strip().lower()
 
+    field_counts: dict[str, int] = {}
     results: list[dict[str, Any]] = []
     for offer in all_offers:
+        for fk in offer.fields:
+            field_counts[fk] = field_counts.get(fk, 0) + 1
+
+        if effective_field not in ("", "all") and effective_field not in offer.fields:
+            continue
         if contract_clean in ("internship", "full_time") and offer.contract_type != contract_clean:
             continue
         if direct_email_only and not offer.contact_email:
@@ -882,7 +1096,7 @@ def search_discovered_offers(
         if hide_saved and already_saved:
             continue
 
-        match_score, matched_skills = score_offer_against_profile(offer, profile)
+        match_score, matched_skills = score_offer_against_profile(offer, profile, profile_fields=profile_fields)
         item = asdict(offer)
         item["match_score"] = match_score
         item["matched_skills"] = matched_skills
@@ -900,10 +1114,21 @@ def search_discovered_offers(
         reverse=True,
     )
 
+    safe_limit = max(1, min(int(limit or 36), 120))
+    safe_offset = max(0, int(offset or 0))
+    page = results[safe_offset : safe_offset + safe_limit]
+    next_offset = safe_offset + len(page)
+
     return {
-        "offers": results[: max(1, min(limit, 120))],
+        "offers": page,
+        "offset": safe_offset,
+        "limit": safe_limit,
+        "next_offset": next_offset,
+        "has_more": next_offset < len(results),
         "total_matched": len(results),
         "total_scanned": len(all_offers),
         "source_counts": source_counts,
+        "field_counts": field_counts,
+        "detected_profile_fields": [FIELD_LABELS.get(f, f) for f in profile_fields],
         "available_sources": sorted(source_counts.keys()),
     }
