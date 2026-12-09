@@ -9,7 +9,11 @@ create table if not exists users (
     university text not null default '',
     degree text not null default '',
     skills text not null default '',
+    projects text not null default '',
     achievements text not null default '',
+    cv_text text not null default '',
+    cv_filename text not null default '',
+    cv_updated_at text not null default '',
     created_at timestamptz not null default current_timestamp
 );
 
@@ -29,6 +33,7 @@ create table if not exists jobs (
     applied_on text not null default '',
     notes text not null default '',
     cover_letter text not null default '',
+    cv_score_json text not null default '',
     created_at timestamptz not null default current_timestamp,
     updated_at timestamptz not null default current_timestamp
 );
@@ -90,6 +95,19 @@ create index if not exists button_click_events_session_time
 alter table tracking_sessions enable row level security;
 alter table tracked_buttons enable row level security;
 alter table button_click_events enable row level security;
+
+-- Per-user AI usage log for abuse protection and rate limiting
+create table if not exists ai_usage_events (
+    id serial primary key,
+    user_id integer not null references users(id) on delete cascade,
+    action text not null,
+    created_at timestamptz not null default current_timestamp
+);
+
+create index if not exists ai_usage_events_user_time
+    on ai_usage_events (user_id, created_at desc);
+
+alter table ai_usage_events enable row level security;
 
 -- Convenience relational views for inspecting per-user clicks in Supabase
 create or replace view user_button_clicks_summary

@@ -2136,6 +2136,472 @@
       min-height: 42px;
       margin-top: auto;
     }
+    /* =========================================
+       Guided CV Onboarding, CV Studio & ATS Match UI
+       ========================================= */
+    .onboarding-banner {
+      margin-bottom: 22px;
+      padding: 20px 22px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--spruce-line);
+      background: linear-gradient(135deg, var(--spruce-tint) 0%, var(--bg-surface) 62%);
+      display: grid;
+      gap: 16px;
+    }
+    :root[data-theme="dark"] .onboarding-banner {
+      background: linear-gradient(135deg, #1A2F27 0%, var(--bg-surface) 68%);
+    }
+    .onboarding-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .onboarding-head h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .onboarding-head p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--ink-2);
+    }
+    .onboarding-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .onboarding-step {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .onboarding-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--spruce-action);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin-top: 1px;
+    }
+    .onboarding-step > div > strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .onboarding-step > div > span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.4;
+    }
+    .onboarding-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cv-drop-zone {
+      padding: 16px;
+      border: 1.5px dashed var(--spruce-line);
+      border-radius: var(--radius-md);
+      background: var(--bg-inset);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      overflow: hidden;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .cv-drop-zone.drag-over {
+      border-color: var(--spruce);
+      background: var(--spruce-tint);
+    }
+    .cv-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .cv-pill.loaded {
+      background: var(--spruce-tint);
+      color: var(--spruce);
+    }
+    .cv-file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .cv-file-row input[type="file"] {
+      max-width: 100%;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .checkbox-inline {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink-2);
+      cursor: pointer;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .checkbox-inline span {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow-wrap: break-word;
+    }
+    .checkbox-inline input {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--spruce);
+      flex: none;
+    }
+
+    /* Extra letter instructions + language selector */
+    .letter-controls-card {
+      margin-bottom: 14px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      display: grid;
+      gap: 10px;
+    }
+    .letter-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+    .letter-controls-row label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .letter-lang-select {
+      min-height: 34px;
+      padding: 4px 28px 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .extra-instructions-input {
+      width: 100%;
+      min-height: 58px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 13.5px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+    .extra-instructions-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* Per-Job CV Match / ATS Score Tab */
+    .cv-score-hero {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .cv-score-ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: none;
+      border: 4px solid var(--spruce);
+      background: var(--bg-surface);
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .cv-score-ring.score-mid { border-color: var(--ochre); }
+    .cv-score-ring.score-low { border-color: var(--crimson); }
+    .cv-score-ring.score-empty { border-color: var(--border-strong); color: var(--ink-3); font-size: 18px; }
+    .cv-score-copy { flex: 1; min-width: 190px; }
+    .cv-score-copy strong { display: block; font-size: 15.5px; color: var(--ink); margin-bottom: 4px; }
+    .cv-score-copy p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+    .cv-score-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .cv-kw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .cv-kw-card {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+    .cv-kw-card h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .skill-chip.missing {
+      background: var(--ochre-tint);
+      color: var(--ochre);
+    }
+    .cv-suggestions-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+    .cv-suggestion-item {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink);
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .cv-suggestion-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--spruce-tint);
+      color: var(--spruce);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin-top: 2px;
+    }
+    .stage-hint-text {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-3);
+      line-height: 1.35;
+    }
+    .gdpr-callout {
+      margin: 0 0 14px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-inset);
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+
+    /* =========================================
+       Mobile-First Presentation & Scroll Fixes
+       ========================================= */
+    html, body {
+      overflow-x: clip;
+      -webkit-overflow-scrolling: touch;
+    }
+    .main, .overview-primary, .overview-rail, .profile-layout, .profile-side, .panel, .drawer-panel {
+      min-width: 0;
+    }
+    .drawer-body, .modal, .capture-modal {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .modal-footer, .drawer-footer {
+      flex-wrap: wrap;
+    }
+    @media (max-width: 600px) {
+      .main {
+        padding: 16px 12px 32px;
+      }
+      .auth-studio {
+        padding: 24px 16px 20px;
+      }
+      .auth-panel {
+        padding: 20px 14px 36px;
+      }
+      .auth-card {
+        padding: 20px 16px;
+      }
+      .page-header {
+        margin-bottom: 16px;
+        gap: 10px;
+      }
+      .page-actions {
+        width: 100%;
+      }
+      .page-actions .btn,
+      .page-actions .view-toggle {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+      .mobile-topbar {
+        padding: 0 10px;
+      }
+      .mobile-topbar .brand span:last-child {
+        font-size: 16px;
+      }
+      .panel-head {
+        padding: 14px;
+        flex-wrap: wrap;
+      }
+      .panel-body {
+        padding: 14px;
+      }
+      .onboarding-banner {
+        padding: 16px 14px;
+      }
+      .drawer {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+      }
+      .drawer-header {
+        padding: 12px 14px 0;
+      }
+      .drawer-title-row {
+        margin-bottom: 10px;
+      }
+      .drawer-body {
+        padding: 14px 14px 24px;
+      }
+      .drawer-footer {
+        padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        gap: 8px;
+      }
+      .drawer-footer-right {
+        flex: 1 1 auto;
+        justify-content: flex-end;
+      }
+      .stage-stepper {
+        display: flex;
+        overflow-x: auto;
+        gap: 6px;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .stage-stepper::-webkit-scrollbar { display: none; }
+      .step-btn {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 6px 12px;
+        white-space: nowrap;
+        font-size: 12.5px;
+      }
+      .drawer-tab {
+        padding: 8px 11px;
+        font-size: 13px;
+      }
+      .modal-overlay {
+        padding: 10px;
+        align-items: flex-end;
+      }
+      .modal {
+        width: 100%;
+        max-height: calc(100dvh - 20px);
+        padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+        border-radius: var(--radius-lg);
+      }
+      .capture-overlay {
+        padding: 0;
+      }
+      .capture-modal {
+        width: 100vw;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+      .modal-footer {
+        justify-content: stretch;
+        gap: 8px;
+      }
+      .modal-footer .btn {
+        flex: 1 1 calc(50% - 4px);
+      }
+      .letter-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .letter-toolbar-group {
+        width: 100%;
+      }
+      .letter-toolbar-group .btn {
+        flex: 1 1 auto;
+      }
+      .extract-options {
+        grid-template-columns: 1fr;
+      }
+      .filter-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .sort-select {
+        width: 100%;
+      }
+    }
+
     @media (max-width: 560px) {
       .extract-options { grid-template-columns: 1fr; }
     }
@@ -2660,8 +3126,8 @@
       </a>
 
       <div class="studio-copy">
-        <h1>Track every internship application from saved posting to signed offer.</h1>
-        <p>Preserve job descriptions before listings close, manage follow-up deadlines, and draft tailored cover letters grounded in your actual projects.</p>
+        <h1>Track every internship and job application from saved posting to signed offer.</h1>
+        <p><strong>Upload your CV once</strong> to auto-fill your profile, save job offers before links expire, score your CV against each role, and draft tailored cover letters grounded in your real projects.</p>
       </div>
 
       <div class="studio-specimen" aria-hidden="true">
@@ -2692,7 +3158,7 @@
       </div>
 
       <div class="studio-foot">
-        Private by default. Offer text is sent to AI only when you click Extract with AI; AI letter writing runs only after you confirm each draft.
+        Private by default. Powered by Cloudflare Workers AI only when you choose it; your real name is anonymized before AI drafting and your data is never used for training.
       </div>
     </div>
 
@@ -2725,6 +3191,10 @@
               </button>
             </div>
             <p class="field-hint" id="passwordHint">Use the password you set when you signed up.</p>
+          </div>
+          <div class="field hidden" id="authConfirmPasswordField">
+            <label for="authConfirmPassword">Confirm password</label>
+            <input id="authConfirmPassword" name="confirm_password" type="password" autocomplete="new-password" minlength="10" maxlength="256" placeholder="Repeat your password">
           </div>
           <button class="btn btn-primary full-width" id="authSubmit" type="submit">Sign in</button>
           <p id="authMessage" class="field-error" role="alert"></p>
@@ -2828,7 +3298,7 @@
         <header class="page-header">
           <div>
             <h1 id="welcomeTitle">Good morning</h1>
-            <p class="page-subtitle" id="overviewPulse">Your internship pipeline at a glance.</p>
+            <p class="page-subtitle" id="overviewPulse">Your application pipeline at a glance.</p>
           </div>
           <div class="page-actions">
             <button id="overviewBoardBtn" class="btn btn-secondary" type="button">Open pipeline board</button>
@@ -2838,6 +3308,36 @@
             </button>
           </div>
         </header>
+
+        <!-- Guided CV Setup & Quick Start Banner -->
+        <section id="cvOnboardingBanner" class="onboarding-banner hidden" aria-labelledby="onboardingHeading">
+          <div class="onboarding-head">
+            <div>
+              <h2 id="onboardingHeading">Start by uploading your CV (30 seconds)</h2>
+              <p>EasyPly extracts your education, skills, projects, and experience automatically so your CV match scores and cover letters are grounded in real work.</p>
+            </div>
+            <button type="button" class="btn btn-quiet btn-sm" id="dismissOnboardingBtn">Skip for now</button>
+          </div>
+          <div class="onboarding-steps">
+            <div class="onboarding-step">
+              <span class="onboarding-step-num">1</span>
+              <div><strong>Upload your CV</strong><span>Drop a PDF or TXT CV to auto-fill education, skills, and projects.</span></div>
+            </div>
+            <div class="onboarding-step">
+              <span class="onboarding-step-num">2</span>
+              <div><strong>Save an offer</strong><span>Paste a link or job text to archive and summarize it cleanly.</span></div>
+            </div>
+            <div class="onboarding-step">
+              <span class="onboarding-step-num">3</span>
+              <div><strong>Score CV &amp; draft letter</strong><span>Check your ATS match score /100 and tailor your letter with optional focus notes.</span></div>
+            </div>
+          </div>
+          <div class="onboarding-actions">
+            <input type="file" id="onboardingCvInput" accept=".pdf,.txt,.md" class="hidden">
+            <button type="button" class="btn btn-primary" id="onboardingUploadCvBtn">Upload my CV (PDF)</button>
+            <button type="button" class="btn btn-secondary" id="onboardingOpenProfileBtn">Review CV &amp; profile</button>
+          </div>
+        </section>
 
         <!-- Proportional Pipeline Ledger Strip -->
         <section class="pipeline-ledger" aria-label="Pipeline distribution">
@@ -3003,43 +3503,86 @@
         </header>
 
         <div class="profile-layout">
-          <section class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>Application profile</h2>
-                <p>Used to draft tailored cover letters and match skills against offers. Your email is never shared.</p>
+          <div style="display:grid;gap:20px;min-width:0;">
+            <!-- CV Upload & Auto-Extraction Studio -->
+            <section class="panel" id="cvImportCard" aria-labelledby="cvImportHeading">
+              <div class="panel-head">
+                <div>
+                  <h2 id="cvImportHeading">Your CV &amp; automatic profile extraction</h2>
+                  <p>Upload your CV once to fill education, skills, projects, and experience, and unlock per-job CV match scoring.</p>
+                </div>
+                <span class="cv-pill" id="cvStatusPill">No CV uploaded</span>
               </div>
-            </div>
-            <div class="panel-body">
-              <form id="profileForm">
-                <div class="field">
-                  <label for="profileName">Full name</label>
-                  <input id="profileName" required maxlength="100">
+              <div class="panel-body">
+                <div class="cv-drop-zone" id="cvDropZone">
+                  <div class="cv-status-row">
+                    <span id="cvFileMeta" style="font-size:13.5px;color:var(--ink-2);">Supported formats: PDF, TXT, or Markdown (max 5 MB).</span>
+                    <button type="button" class="btn btn-quiet btn-sm hidden" id="removeCvBtn">Remove CV</button>
+                  </div>
+                  <div class="cv-file-row">
+                    <input type="file" id="cvFileInput" accept=".pdf,.txt,.md" aria-label="Upload CV file">
+                  </div>
+                  <details id="cvPasteDetails">
+                    <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--spruce);">Or paste CV text instead</summary>
+                    <div class="field" style="margin:10px 0 0;">
+                      <label for="cvPasteText" class="sr-only">Paste CV text</label>
+                      <textarea id="cvPasteText" maxlength="20000" style="min-height:110px;" placeholder="Paste your CV text here if you have a scanned PDF or want a quick import…"></textarea>
+                    </div>
+                  </details>
+                  <label class="checkbox-inline">
+                    <input type="checkbox" id="cvUseAICheck" checked>
+                    <span>Extract education, skills, projects, and experience with Cloudflare Workers AI (your real name and email are anonymized before sending). Uncheck to parse locally.</span>
+                  </label>
+                  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                    <button type="button" class="btn btn-primary" id="importCvBtn">Upload and extract profile</button>
+                    <span id="cvImportStatus" class="field-hint" role="status" style="margin:0;"></span>
+                  </div>
                 </div>
-                <div class="modal-grid">
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Application profile</h2>
+                  <p>Used to score your CV against offers and draft tailored cover letters. Your email is never shared.</p>
+                </div>
+              </div>
+              <div class="panel-body">
+                <form id="profileForm">
                   <div class="field">
-                    <label for="profileUniversity">University or school</label>
-                    <input id="profileUniversity" maxlength="160" placeholder="e.g. ENSIIE">
+                    <label for="profileName">Full name</label>
+                    <input id="profileName" required maxlength="100">
+                  </div>
+                  <div class="modal-grid">
+                    <div class="field">
+                      <label for="profileUniversity">University or school</label>
+                      <input id="profileUniversity" maxlength="160" placeholder="e.g. ENSIIE">
+                    </div>
+                    <div class="field">
+                      <label for="profileDegree">Degree and year</label>
+                      <input id="profileDegree" maxlength="160" placeholder="e.g. M2 Data Science">
+                    </div>
                   </div>
                   <div class="field">
-                    <label for="profileDegree">Degree and year</label>
-                    <input id="profileDegree" maxlength="160" placeholder="e.g. M2 Data Science">
+                    <label for="profileSkills">Skills and tools</label>
+                    <textarea id="profileSkills" maxlength="3000" placeholder="Python, SQL, React, data analysis, statistics, communication…"></textarea>
+                    <div class="skill-quick-row" id="skillQuickRow" aria-label="Quick-add common skills"></div>
+                    <p class="field-hint">Comma-separated skills help match your profile against saved job offers.</p>
                   </div>
-                </div>
-                <div class="field">
-                  <label for="profileSkills">Skills and tools</label>
-                  <textarea id="profileSkills" maxlength="3000" placeholder="Python, SQL, React, data analysis, statistics, communication…"></textarea>
-                  <div class="skill-quick-row" id="skillQuickRow" aria-label="Quick-add common skills"></div>
-                  <p class="field-hint">Comma-separated skills help match your profile against saved job offers.</p>
-                </div>
-                <div class="field">
-                  <label for="profileAchievements">Projects or achievements to highlight</label>
-                  <textarea id="profileAchievements" maxlength="3000" placeholder="Describe 1 to 2 projects, measurable results, or experiences you want cited in letters…"></textarea>
-                </div>
-                <button class="btn btn-primary" type="submit">Save profile</button>
-              </form>
-            </div>
-          </section>
+                  <div class="field">
+                    <label for="profileProjects">Projects (extracted from CV or added manually)</label>
+                    <textarea id="profileProjects" maxlength="5000" style="min-height:110px;" placeholder="Key academic, personal, or technical projects with tools and concrete outcomes…"></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="profileAchievements">Experience and achievements</label>
+                    <textarea id="profileAchievements" maxlength="3000" placeholder="Internships, work experience, awards, or measurable results you want highlighted…"></textarea>
+                  </div>
+                  <button class="btn btn-primary" type="submit">Save profile</button>
+                </form>
+              </div>
+            </section>
+          </div>
 
           <div class="profile-side">
             <section class="panel">
@@ -3054,8 +3597,8 @@
                 <p style="margin:12px 0 0;font-size:14px;color:var(--ink-2);line-height:1.55;">
                   Draft a cover letter directly inside any application's Cover Letter tab. You can create a private starter draft or request an AI-tailored draft.
                 </p>
-                <div class="privacy-callout">
-                  AI offer extraction sends the pasted or fetched offer text to Cloudflare only when you click the AI extraction button. AI letter drafts require confirmation and share your name, education, skills, achievements, and offer details. Your email, password, and private notes are never shared.
+                <div class="privacy-callout" id="aiPrivacyDetails">
+                  AI features run on Cloudflare Workers AI (<span id="aiModelDisplay">@cf/openai/gpt-oss-20b</span>) only when you click an AI action. Your real name and email are replaced with an alias before CV extraction, CV scoring, and cover letter drafting, and restored locally. Your password and private notes are never shared.
                 </div>
               </div>
             </section>
@@ -3122,6 +3665,7 @@
         <!-- Instant 1-Click Stage Stepper -->
         <div class="stage-stepper-wrap">
           <div class="stage-stepper" id="drawerStepper" role="group" aria-label="Application stage"></div>
+          <p class="stage-hint-text" id="drawerStageHint"></p>
           <div class="stage-closed-row">
             <span id="drawerAppliedOnLabel">Not submitted yet</span>
             <div class="stage-closed-actions">
@@ -3135,6 +3679,10 @@
         <div class="drawer-tabs" role="tablist" aria-label="Application workspace sections">
           <button class="drawer-tab active" type="button" role="tab" aria-selected="true" data-drawer-tab="details">Details &amp; notes</button>
           <button class="drawer-tab" type="button" role="tab" aria-selected="false" data-drawer-tab="offer">Saved offer</button>
+          <button class="drawer-tab" type="button" role="tab" aria-selected="false" data-drawer-tab="cvscore">
+            CV Match
+            <span class="tab-dot hidden" id="cvScoreTabDot" aria-hidden="true"></span>
+          </button>
           <button class="drawer-tab" type="button" role="tab" aria-selected="false" data-drawer-tab="letter">
             Cover letter
             <span class="tab-dot hidden" id="letterTabDot" aria-hidden="true"></span>
@@ -3202,14 +3750,69 @@
           </div>
         </div>
 
+        <!-- Drawer Panel 2.5: CV Match & ATS Suggestions -->
+        <div id="drawerPanel-cvscore" class="drawer-panel hidden">
+          <div class="cv-score-hero">
+            <div class="cv-score-ring score-empty" id="cvScoreRing">--</div>
+            <div class="cv-score-copy">
+              <strong id="cvScoreHeadline">Score your CV against this offer</strong>
+              <p id="cvScoreSummary">Compare your uploaded CV, skills, and projects with this role to see matched keywords, gaps, and concrete tailoring tips.</p>
+            </div>
+          </div>
+
+          <div class="cv-score-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="scoreCvAiBtn">Analyze CV with AI</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="scoreCvLocalBtn">Quick local score</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="jumpCvFromScoreBtn">Upload or update CV</button>
+          </div>
+
+          <div id="cvScoreNotice" class="letter-notice-banner hidden" role="status" style="margin:0 0 14px;"></div>
+
+          <div id="cvScoreDetails" class="hidden">
+            <div class="cv-kw-grid">
+              <div class="cv-kw-card">
+                <h4>Matched keywords</h4>
+                <div class="skill-chips" id="cvMatchedKeywords"></div>
+              </div>
+              <div class="cv-kw-card">
+                <h4>Missing from your CV</h4>
+                <div class="skill-chips" id="cvMissingKeywords"></div>
+              </div>
+            </div>
+            <div class="cv-kw-card">
+              <h4>Suggestions to tailor your CV for this role</h4>
+              <ol class="cv-suggestions-list" id="cvSuggestionsList"></ol>
+            </div>
+          </div>
+        </div>
+
         <!-- Drawer Panel 3: Cover Letter Studio -->
         <div id="drawerPanel-letter" class="drawer-panel hidden">
           <div class="skills-match-bar" id="skillsMatchBar">
             <div class="skills-match-label">
-              <span>Profile skills matched in this offer</span>
-              <button type="button" class="btn btn-quiet btn-sm" id="jumpProfileFromLetterBtn" style="min-height:26px;padding:2px 8px;font-size:12.5px;">Update skills</button>
+              <span id="letterCvBackingLabel">Profile skills matched in this offer</span>
+              <button type="button" class="btn btn-quiet btn-sm" id="jumpProfileFromLetterBtn" style="min-height:26px;padding:2px 8px;font-size:12.5px;">Update CV &amp; profile</button>
             </div>
             <div class="skill-chips" id="matchedSkillChips"></div>
+          </div>
+
+          <div class="letter-controls-card">
+            <div class="letter-controls-row">
+              <label for="letterLangSelect">Letter language</label>
+              <select id="letterLangSelect" class="letter-lang-select">
+                <option value="auto">Match offer language (Auto)</option>
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div>
+              <label for="letterExtraInstructions" style="display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:5px;">Optional extra instructions for AI</label>
+              <textarea id="letterExtraInstructions" class="extra-instructions-input" maxlength="240" placeholder="Optional: e.g. Emphasize my Python project, keep a concise tone, mention 6-month availability…"></textarea>
+              <div class="extra-instructions-foot">
+                <span>Style, length, or project focus only. Prompt-override commands are blocked.</span>
+                <span id="extraInstructionsCounter" class="tabular">0 / 240</span>
+              </div>
+            </div>
           </div>
 
           <div class="letter-toolbar">
@@ -3371,10 +3974,10 @@
         </button>
       </div>
       <ul class="consent-list">
-        <li>Your name, university, degree, skills, and highlighted achievements</li>
-        <li>This role title, company, location, and saved offer description</li>
+        <li>Your university, degree, skills, projects, achievements, and relevant CV excerpts (your real name and email are anonymized to an alias before sending, then restored locally)</li>
+        <li>This role title, company, location, saved offer description, and any optional style instruction you entered</li>
       </ul>
-      <p class="field-hint">Your email, password, and private notes are never shared. You can cancel and create a private starter draft instead.</p>
+      <p class="field-hint">Powered by Cloudflare Workers AI (<strong id="aiConsentModelName">@cf/openai/gpt-oss-20b</strong>). Your password, email, and private notes are never shared and your data is never used for training.</p>
       <div class="modal-footer">
         <button class="btn btn-secondary" data-close="aiConsentOverlay" type="button">Cancel</button>
         <button class="btn btn-primary" id="confirmAIConsentButton" type="button">Continue with AI</button>
@@ -3416,6 +4019,9 @@
         <button class="btn-icon" data-close="accountDeleteOverlay" type="button" aria-label="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
+      </div>
+      <div class="gdpr-callout">
+        <strong>GDPR / RGPD Notice (Right to Erasure, Article 17):</strong> Deleting your account immediately and permanently erases your profile, uploaded CV text, saved job offers, cover letters, notes, and interaction logs from our database. No copy is retained.
       </div>
       <form id="accountDeleteForm">
         <div class="field">
@@ -3870,6 +4476,46 @@
       "Record why you withdrew so you can apply that preference to future searches.": "Notez la raison de votre retrait pour en tenir compte dans vos prochaines recherches.",
       "Thank the contact if appropriate and keep the saved offer for future reference.": "Remerciez votre interlocuteur si cela convient et conservez l’offre pour référence.",
       "Close any pending reminders for this application.": "Désactivez les rappels en attente pour cette candidature.",
+      "Confirm password": "Confirmer le mot de passe",
+      "Repeat your password": "Répétez votre mot de passe",
+      "Passwords do not match.": "Les mots de passe ne correspondent pas.",
+      "Start by uploading your CV (30 seconds)": "Commencez par importer votre CV (30 secondes)",
+      "EasyPly extracts your education, skills, projects, and experience automatically so your CV match scores and cover letters are grounded in real work.": "EasyPly extrait automatiquement votre formation, vos compétences, vos projets et expériences pour calculer vos scores CV et rédiger des lettres basées sur votre vrai parcours.",
+      "Skip for now": "Passer pour le moment",
+      "Upload your CV": "Importer votre CV",
+      "Drop a PDF or TXT CV to auto-fill education, skills, and projects.": "Déposez un CV PDF ou TXT pour pré-remplir formation, compétences et projets.",
+      "Save an offer": "Enregistrer une offre",
+      "Paste a link or job text to archive and summarize it cleanly.": "Collez un lien ou le texte d’une offre pour l’archiver et la résumer.",
+      "Score CV & draft letter": "Scorer le CV et rédiger",
+      "Check your ATS match score /100 and tailor your letter with optional focus notes.": "Obtenez un score ATS /100 et adaptez votre lettre avec vos consignes.",
+      "Upload my CV (PDF)": "Importer mon CV (PDF)",
+      "Review CV & profile": "Voir mon CV et profil",
+      "Your CV & automatic profile extraction": "Votre CV et extraction automatique du profil",
+      "Upload your CV once to fill education, skills, projects, and experience, and unlock per-job CV match scoring.": "Importez votre CV une seule fois pour remplir formation, compétences, projets et expériences, et débloquer le score CV par offre.",
+      "No CV uploaded": "Aucun CV importé",
+      "Remove CV": "Supprimer le CV",
+      "Or paste CV text instead": "Ou coller le texte du CV",
+      "Upload and extract profile": "Importer et extraire le profil",
+      "Projects (extracted from CV or added manually)": "Projets (extraits du CV ou ajoutés manuellement)",
+      "Experience and achievements": "Expériences et réalisations",
+      "CV Match": "Score CV",
+      "Score your CV against this offer": "Évaluez votre CV face à cette offre",
+      "Compare your uploaded CV, skills, and projects with this role to see matched keywords, gaps, and concrete tailoring tips.": "Comparez votre CV, vos compétences et vos projets à cette offre pour voir les mots-clés présents, manquants et nos conseils d’adaptation.",
+      "Analyze CV with AI": "Analyser le CV avec l’IA",
+      "Quick local score": "Score local rapide",
+      "Upload or update CV": "Importer ou mettre à jour le CV",
+      "Matched keywords": "Mots-clés présents",
+      "Missing from your CV": "Absents de votre CV",
+      "Suggestions to tailor your CV for this role": "Conseils pour adapter votre CV à ce poste",
+      "Letter language": "Langue de la lettre",
+      "Match offer language (Auto)": "Langue de l’offre (Auto)",
+      "Optional extra instructions for AI": "Consignes supplémentaires pour l’IA (optionnel)",
+      "Style, length, or project focus only. Prompt-override commands are blocked.": "Style, longueur ou projet à mettre en avant uniquement. Les tentatives de détournement sont bloquées.",
+      "Update CV & profile": "Mettre à jour CV & profil",
+      "CV uploaded": "CV importé",
+      "Experience": "Expériences",
+      "Your application pipeline at a glance.": "Votre suivi de candidatures en un coup d’œil.",
+      "Track every internship and job application from saved posting to signed offer.": "Suivez chaque candidature de stage, alternance ou emploi jusqu’à l’offre signée."
     };
 
     const state = {
@@ -3973,11 +4619,31 @@
       save_job: {
         en: {
           title: "Saving application",
-          steps: ["Storing your offer details and notes", "Updating your internship pipeline"]
+          steps: ["Storing your offer details and notes", "Updating your application pipeline"]
         },
         fr: {
           title: "Enregistrement de la candidature",
           steps: ["Sauvegarde de l’offre et de vos notes", "Mise à jour de votre suivi de candidatures"]
+        }
+      },
+      cv_import: {
+        en: {
+          title: "Analyzing your CV",
+          steps: ["Reading your uploaded CV", "Extracting education, skills, projects, and experience", "Updating your private application profile"]
+        },
+        fr: {
+          title: "Analyse de votre CV",
+          steps: ["Lecture de votre CV importé", "Extraction de la formation, des compétences, projets et expériences", "Mise à jour de votre profil privé"]
+        }
+      },
+      cv_score: {
+        en: {
+          title: "Scoring CV match",
+          steps: ["Comparing your CV and projects against the offer", "Checking matched and missing keywords", "Preparing concrete CV tailoring tips"]
+        },
+        fr: {
+          title: "Calcul du score CV",
+          steps: ["Comparaison de votre CV et projets avec l’offre", "Vérification des mots-clés présents et manquants", "Préparation de conseils d’adaptation concrets"]
         }
       },
       update_job: {
@@ -4411,7 +5077,15 @@
       extractLocalButton: { key: "extract_offer_local", category: "capture" },
       createAndDraftBtn: { key: "save_application_and_draft", category: "capture" },
       createJobSubmitBtn: { key: "save_application", category: "capture" },
-      confirmAIConsentButton: { key: "confirm_ai_consent", category: "ai" }
+      confirmAIConsentButton: { key: "confirm_ai_consent", category: "ai" },
+      onboardingUploadCvBtn: { key: "onboarding_upload_cv", category: "profile" },
+      onboardingOpenProfileBtn: { key: "onboarding_open_profile", category: "navigation" },
+      dismissOnboardingBtn: { key: "dismiss_onboarding", category: "navigation" },
+      importCvBtn: { key: "import_cv_profile", category: "profile" },
+      removeCvBtn: { key: "remove_cv", category: "profile" },
+      scoreCvAiBtn: { key: "score_cv_ai", category: "ai" },
+      scoreCvLocalBtn: { key: "score_cv_local", category: "pipeline" },
+      jumpCvFromScoreBtn: { key: "jump_cv_from_score", category: "navigation" }
     };
 
     function describeTrackedButton(btn) {
@@ -4559,10 +5233,13 @@
       const reg = mode === "register";
       $("#authTitle").textContent = translateText(reg ? "Create your account" : "Sign in");
       $("#authSubtitle").textContent = translateText(reg
-        ? "Set up a private workspace for your internship applications."
+        ? "Set up a private workspace for your internship and job applications."
         : "Access your saved offers, pipeline, and cover letters.");
       $("#authNameField").classList.toggle("hidden", !reg);
       $("#authName").required = reg;
+      $("#authConfirmPasswordField").classList.toggle("hidden", !reg);
+      $("#authConfirmPassword").required = reg;
+      $("#authConfirmPassword").value = "";
       $("#authPassword").autocomplete = reg ? "new-password" : "current-password";
       $("#passwordHint").textContent = translateText(reg
         ? "Use at least 10 characters."
@@ -4579,6 +5256,43 @@
     /* =========================================
        Navigation & Dashboard State
        ========================================= */
+    function onboardingDismissKey() {
+      return `easyply_onboarding_dismissed_${state.user ? state.user.id : "0"}`;
+    }
+
+    function renderOnboardingBanner() {
+      const banner = $("#cvOnboardingBanner");
+      if (!banner || !state.user) return;
+      const dismissed = localStorage.getItem(onboardingDismissKey()) === "1";
+      const show = !state.user.has_cv && !dismissed;
+      banner.classList.toggle("hidden", !show);
+    }
+
+    function renderCvStatus() {
+      if (!state.user) return;
+      const pill = $("#cvStatusPill");
+      const meta = $("#cvFileMeta");
+      const removeBtn = $("#removeCvBtn");
+      if (!pill || !meta || !removeBtn) return;
+      if (state.user.has_cv) {
+        pill.textContent = currentLanguage === "fr" ? "CV importé" : "CV uploaded";
+        pill.classList.add("loaded");
+        const fname = state.user.cv_filename || "CV";
+        const updated = state.user.cv_updated_at ? ` (${state.user.cv_updated_at})` : "";
+        meta.textContent = currentLanguage === "fr"
+          ? `Fichier actif : ${fname}${updated}. Votre CV alimente vos scores ATS et lettres de motivation.`
+          : `Active file: ${fname}${updated}. Used for per-job CV scores and tailored cover letters.`;
+        removeBtn.classList.remove("hidden");
+      } else {
+        pill.textContent = translateText("No CV uploaded");
+        pill.classList.remove("loaded");
+        meta.textContent = currentLanguage === "fr"
+          ? "Formats acceptés : PDF, TXT ou Markdown (max 5 Mo)."
+          : "Supported formats: PDF, TXT, or Markdown (max 5 MB).";
+        removeBtn.classList.add("hidden");
+      }
+    }
+
     function setUser(user) {
       state.user = user;
       const initials = (user.name || user.email || "E").trim().charAt(0).toUpperCase();
@@ -4587,12 +5301,20 @@
       $("#userEmail").textContent = user.email || "";
       $("#welcomeTitle").textContent = timeGreeting(user.name);
       renderProfileReadiness();
+      renderOnboardingBanner();
+      renderCvStatus();
     }
 
-    function updateAIStatus(available) {
+    function updateAIStatus(available, modelName = "") {
       state.aiAvailable = available;
+      if (modelName) {
+        const displayEl = $("#aiModelDisplay");
+        const consentModelEl = $("#aiConsentModelName");
+        if (displayEl) displayEl.textContent = modelName;
+        if (consentModelEl) consentModelEl.textContent = modelName;
+      }
       $("#aiStatus").textContent = translateText(available
-        ? "AI writing help is ready. EasyPly asks before each draft."
+        ? "Cloudflare Workers AI is ready. EasyPly asks before each draft and anonymizes your name."
         : "AI writing help isn't available right now. Editable starter drafts are always available.");
       $("#aiStatusBadge").textContent = translateText(available ? "AI writing ready" : "Starter drafts available");
       $("#aiStatusBadge").classList.toggle("ready", available);
@@ -4602,6 +5324,11 @@
       if (sumBtn) {
         sumBtn.disabled = !available;
         sumBtn.title = available ? "" : translateText("AI writing isn't available right now");
+      }
+      const cvAiBtn = $("#scoreCvAiBtn");
+      if (cvAiBtn) {
+        cvAiBtn.disabled = !available;
+        cvAiBtn.title = available ? "" : translateText("AI writing isn't available right now");
       }
     }
 
@@ -4635,9 +5362,9 @@
       renderApplications();
     }
 
-    async function showDashboard(user, aiAvailable) {
+    async function showDashboard(user, aiAvailable, aiModel = "") {
       setUser(user);
-      updateAIStatus(aiAvailable);
+      updateAIStatus(aiAvailable, aiModel);
       $("#authView").classList.add("hidden");
       $("#appView").classList.remove("hidden");
       setViewMode(state.viewMode);
@@ -4654,7 +5381,9 @@
       $("#profileUniversity").value = profile.university || "";
       $("#profileDegree").value = profile.degree || "";
       $("#profileSkills").value = profile.skills || "";
+      $("#profileProjects").value = profile.projects || "";
       $("#profileAchievements").value = profile.achievements || "";
+      renderCvStatus();
     }
 
     /* =========================================
@@ -4663,20 +5392,21 @@
     function renderProfileReadiness() {
       if (!state.user) return;
       const checks = [
+        { label: translateText("CV uploaded"), ok: Boolean(state.user.has_cv) },
         { label: translateText("University"), ok: Boolean((state.user.university || "").trim()) },
         { label: translateText("Degree"), ok: Boolean((state.user.degree || "").trim()) },
         { label: translateText("Skills"), ok: Boolean((state.user.skills || "").trim()) },
-        { label: translateText("Projects"), ok: Boolean((state.user.achievements || "").trim()) }
+        { label: translateText("Projects"), ok: Boolean((state.user.projects || state.user.achievements || "").trim()) }
       ];
       const done = checks.filter((c) => c.ok).length;
       const pct = Math.round((done / checks.length) * 100);
       $("#readinessPercent").textContent = `${pct}%`;
       $("#readinessFill").style.width = `${pct}%`;
-      $("#readinessSubtitle").textContent = done === 4
-        ? translateText("Ready for specific, honest cover letters.")
+      $("#readinessSubtitle").textContent = done === checks.length
+        ? translateText("Ready for CV scoring and specific, honest cover letters.")
         : currentLanguage === "fr"
-          ? `Ajoutez encore ${4 - done} élément${4 - done > 1 ? "s" : ""} pour améliorer vos lettres.`
-          : `Add ${4 - done} more detail${4 - done === 1 ? "" : "s"} for stronger letter drafts.`;
+          ? `Ajoutez encore ${checks.length - done} élément${checks.length - done > 1 ? "s" : ""} (ou importez votre CV) pour améliorer vos lettres.`
+          : `Add ${checks.length - done} more detail${checks.length - done === 1 ? "" : "s"} (or upload your CV) for stronger drafts.`;
       const list = $("#readinessChecklist");
       list.replaceChildren();
       checks.forEach((item) => {
@@ -5260,7 +5990,9 @@
       }
 
       const optimistic = { ...current, ...payload };
-      if (payload.status && payload.status !== "to_apply" && !optimistic.applied_on) {
+      if (payload.status === "to_apply" && payload.applied_on === undefined) {
+        optimistic.applied_on = "";
+      } else if (payload.status && payload.status !== "to_apply" && !optimistic.applied_on && payload.applied_on === undefined) {
         optimistic.applied_on = todayISO();
       }
       state.jobs = state.jobs.map((job) => (job.id === jobId ? optimistic : job));
@@ -5376,11 +6108,38 @@
         linkEl.classList.add("hidden");
       }
 
+      const STAGE_HINTS = {
+        en: {
+          to_apply: "Saved offer you haven't submitted yet. Review CV match and draft your letter.",
+          applied: "Application sent. Set a follow-up reminder 7 days out.",
+          phone_screen: "Recruiter intro call scheduled or completed.",
+          interview: "Technical or hiring-team interviews in progress.",
+          offer: "Offer received! Review terms, dates, and response deadline.",
+          rejected: "Application closed by the employer. Keep notes for next time.",
+          withdrawn: "You chose to withdraw from this process."
+        },
+        fr: {
+          to_apply: "Offre enregistrée, pas encore envoyée. Vérifiez votre score CV et préparez votre lettre.",
+          applied: "Candidature envoyée. Planifiez une relance sous 7 jours.",
+          phone_screen: "Premier échange recruteur prévu ou réalisé.",
+          interview: "Entretiens techniques ou équipe en cours.",
+          offer: "Offre reçue ! Vérifiez les conditions, dates et délai de réponse.",
+          rejected: "Candidature non retenue. Gardez vos notes pour la suite.",
+          withdrawn: "Vous avez choisi de retirer votre candidature."
+        }
+      };
+      const hintEl = $("#drawerStageHint");
+      if (hintEl) {
+        const lang = currentLanguage === "fr" ? "fr" : "en";
+        hintEl.textContent = (STAGE_HINTS[lang] && STAGE_HINTS[lang][job.status]) || "";
+      }
+
       $("#drawerAppliedOnLabel").textContent = job.applied_on
         ? (currentLanguage === "fr" ? `Envoyée le ${formatDateShort(job.applied_on)}` : `Applied on ${formatDateShort(job.applied_on)}`)
         : translateText("Not marked applied yet");
 
       $("#letterTabDot").classList.toggle("hidden", !(job.cover_letter || "").trim());
+      $("#cvScoreTabDot").classList.toggle("hidden", !(job.cv_score_json || "").trim());
 
       // Update 5-step active stage stepper in place when possible for smooth transitions
       const stepper = $("#drawerStepper");
@@ -5447,8 +6206,23 @@
       $("#peekOfferBox").classList.add("hidden");
       $("#peekOfferToggleBtn").setAttribute("aria-pressed", "false");
       $("#letterNotice").classList.add("hidden");
+      $("#cvScoreNotice").classList.add("hidden");
+      $("#letterExtraInstructions").value = "";
+      $("#extraInstructionsCounter").textContent = "0 / 240";
+      $("#letterLangSelect").value = "auto";
 
       syncDrawerHeader(job);
+
+      const backingLabel = $("#letterCvBackingLabel");
+      if (backingLabel && state.user) {
+        if (state.user.has_cv) {
+          backingLabel.textContent = currentLanguage === "fr"
+            ? `Appuyé sur votre CV (${state.user.cv_filename || "CV"}) et vos projets`
+            : `Backed by your CV (${state.user.cv_filename || "CV"}) and profile projects`;
+        } else {
+          backingLabel.textContent = translateText("Profile skills matched in this offer");
+        }
+      }
 
       $("#editCompany").value = job.company || "";
       $("#editTitle").value = job.title || "";
@@ -5464,6 +6238,7 @@
 
       updateOfferReader(job.description);
       updateWordCount();
+      renderJobCvScore(job);
       setDrawerDirty(false);
       setDrawerTab(initialTab);
 
@@ -5545,10 +6320,159 @@
       }
     }
 
+    function renderJobCvScore(job) {
+      const ring = $("#cvScoreRing");
+      const headline = $("#cvScoreHeadline");
+      const summary = $("#cvScoreSummary");
+      const details = $("#cvScoreDetails");
+      const matchedEl = $("#cvMatchedKeywords");
+      const missingEl = $("#cvMissingKeywords");
+      const suggestionsEl = $("#cvSuggestionsList");
+      if (!ring || !details) return;
+
+      let parsed = null;
+      if (job && job.cv_score_json) {
+        try { parsed = JSON.parse(job.cv_score_json); } catch {}
+      }
+      if (!parsed || typeof parsed.score !== "number") {
+        ring.textContent = "--";
+        ring.className = "cv-score-ring score-empty";
+        headline.textContent = translateText("Score your CV against this offer");
+        summary.textContent = translateText(
+          "Compare your uploaded CV, skills, and projects with this role to see matched keywords, gaps, and concrete tailoring tips."
+        );
+        details.classList.add("hidden");
+        return;
+      }
+
+      const sc = Math.max(0, Math.min(100, Math.round(parsed.score)));
+      ring.textContent = `${sc}`;
+      ring.className = `cv-score-ring${sc >= 75 ? "" : sc >= 50 ? " score-mid" : " score-low"}`;
+      headline.textContent = currentLanguage === "fr"
+        ? `Compatibilité CV : ${sc} / 100`
+        : `CV Match Score: ${sc} / 100`;
+      summary.textContent = parsed.summary || "";
+
+      matchedEl.replaceChildren();
+      const matched = Array.isArray(parsed.matched_keywords) ? parsed.matched_keywords : [];
+      if (matched.length) {
+        matched.forEach((kw) => matchedEl.append(makeEl("span", "skill-chip", kw, true)));
+      } else {
+        matchedEl.append(makeEl("span", "field-hint", currentLanguage === "fr" ? "Aucun mot-clé détecté pour l’instant." : "No direct keyword matches found yet."));
+      }
+
+      missingEl.replaceChildren();
+      const missing = Array.isArray(parsed.missing_keywords) ? parsed.missing_keywords : [];
+      if (missing.length) {
+        missing.forEach((kw) => missingEl.append(makeEl("span", "skill-chip missing", kw, true)));
+      } else {
+        missingEl.append(makeEl("span", "field-hint", currentLanguage === "fr" ? "Aucun manque majeur détecté." : "No major keyword gaps flagged."));
+      }
+
+      suggestionsEl.replaceChildren();
+      const tips = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
+      tips.forEach((tip, i) => {
+        const li = makeEl("li", "cv-suggestion-item");
+        li.append(makeEl("span", "cv-suggestion-num", String(i + 1)), makeEl("span", "", tip, true));
+        suggestionsEl.append(li);
+      });
+      details.classList.remove("hidden");
+    }
+
+    async function requestCvScore(consentToAI) {
+      if (!state.drawerJobId) return;
+      const jobId = state.drawerJobId;
+      const btns = [$("#scoreCvAiBtn"), $("#scoreCvLocalBtn")];
+      btns.forEach((b) => { b.disabled = true; });
+      const notice = $("#cvScoreNotice");
+      notice.className = "letter-notice-banner";
+      notice.textContent = translateText(consentToAI ? "Analyzing your CV against this offer with AI…" : "Calculating local ATS match score…");
+      notice.classList.remove("hidden");
+      const loaderId = showLoading("cv_score");
+      try {
+        const data = await api(`/api/jobs/${jobId}/cv-score`, {
+          method: "POST",
+          body: JSON.stringify({
+            consent_to_ai: consentToAI,
+            language: currentLanguage === "fr" ? "fr" : "en"
+          })
+        });
+        if (state.drawerJobId !== jobId) return;
+        const serialized = JSON.stringify(data);
+        state.jobs = state.jobs.map((j) => (j.id === jobId ? { ...j, cv_score_json: serialized } : j));
+        const updatedJob = state.jobs.find((j) => j.id === jobId);
+        renderJobCvScore(updatedJob);
+        $("#cvScoreTabDot").classList.remove("hidden");
+        notice.textContent = translateText(data.notice || "CV match score updated.");
+        notice.classList.toggle("warning", data.source !== "ai");
+        showToast(data.notice || "CV match score updated.");
+      } catch (err) {
+        if (state.drawerJobId !== jobId) return;
+        notice.textContent = translateText(err.message);
+        notice.classList.add("warning");
+        showToast(err.message, true);
+      } finally {
+        hideLoading(loaderId);
+        btns[0].disabled = !state.aiAvailable;
+        btns[1].disabled = false;
+      }
+    }
+
+    async function importCvProfile(directFile = null) {
+      const fileInput = $("#cvFileInput");
+      const file = directFile || (fileInput && fileInput.files && fileInput.files[0]) || null;
+      const pasted = ($("#cvPasteText")?.value || "").trim();
+      if (!file && !pasted) {
+        showToast(currentLanguage === "fr"
+          ? "Sélectionnez un CV (PDF/TXT) ou collez le texte de votre CV."
+          : "Choose a CV file (PDF or TXT) or paste your CV text first.", true);
+        return;
+      }
+      const consentAI = Boolean($("#cvUseAICheck") ? $("#cvUseAICheck").checked && state.aiAvailable : state.aiAvailable);
+      const formData = new FormData();
+      if (file) formData.append("file", file);
+      if (pasted) formData.append("cv_text", pasted);
+      formData.append("consent_to_ai", String(consentAI));
+
+      const btn = $("#importCvBtn");
+      const onboardBtn = $("#onboardingUploadCvBtn");
+      if (btn) btn.disabled = true;
+      if (onboardBtn) onboardBtn.disabled = true;
+      const statusEl = $("#cvImportStatus");
+      if (statusEl) statusEl.textContent = currentLanguage === "fr" ? "Import et extraction en cours…" : "Uploading and extracting…";
+      const loaderId = showLoading("cv_import");
+      try {
+        const res = await api("/api/profile/import-cv", {
+          method: "POST",
+          body: formData
+        });
+        setUser(res.user);
+        fillProfile(res.user);
+        if (fileInput) fileInput.value = "";
+        const onboardInput = $("#onboardingCvInput");
+        if (onboardInput) onboardInput.value = "";
+        if ($("#cvPasteText")) $("#cvPasteText").value = "";
+        if (statusEl) statusEl.textContent = translateText(res.notice || "CV imported.");
+        showToast(res.notice || "CV imported and profile filled.");
+        if (directFile) {
+          setTab("profile");
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = translateText(err.message);
+        showToast(err.message, true);
+      } finally {
+        hideLoading(loaderId);
+        if (btn) btn.disabled = false;
+        if (onboardBtn) onboardBtn.disabled = false;
+      }
+    }
+
     async function requestLetter(consentToAI) {
       if (!state.drawerJobId) return;
       const jobId = state.drawerJobId;
       const requestId = ++state.letterRequestId;
+      const extraInstructions = ($("#letterExtraInstructions")?.value || "").trim();
+      const letterLanguage = $("#letterLangSelect")?.value || "auto";
       const letterButtons = [$("#generateLocalButton"), $("#generateLetterButton")];
       letterButtons.forEach((letterButton) => { letterButton.disabled = true; });
       const notice = $("#letterNotice");
@@ -5559,7 +6483,11 @@
       try {
         const data = await api(`/api/jobs/${jobId}/letter`, {
           method: "POST",
-          body: JSON.stringify({ consent_to_ai: consentToAI })
+          body: JSON.stringify({
+            consent_to_ai: consentToAI,
+            extra_instructions: extraInstructions,
+            letter_language: letterLanguage
+          })
         });
         if (requestId !== state.letterRequestId || state.drawerJobId !== jobId) return;
         $("#editLetter").value = data.cover_letter;
@@ -5703,6 +6631,9 @@
         if (requestId !== state.offerExtractionRunId) return;
         msg.className = "import-status error";
         msg.textContent = translateText(err.message);
+        if (/403|blocks automatic|paste/i.test(err.message || "")) {
+          $("#offerText").focus();
+        }
       } finally {
         hideLoading(loaderId);
         if (requestId === state.offerExtractionRunId) {
@@ -5826,7 +6757,15 @@
         email: $("#authEmail").value.trim(),
         password: $("#authPassword").value
       };
-      if (state.authMode === "register") payload.name = $("#authName").value.trim();
+      if (state.authMode === "register") {
+        if ($("#authPassword").value !== $("#authConfirmPassword").value) {
+          $("#authMessage").textContent = translateText("Passwords do not match.");
+          btn.disabled = false;
+          $("#authConfirmPassword").focus();
+          return;
+        }
+        payload.name = $("#authName").value.trim();
+      }
       const loaderId = showLoading("auth");
       try {
         await api(state.authMode === "register" ? "/api/auth/register" : "/api/auth/login", {
@@ -5835,7 +6774,7 @@
         });
         const session = await api("/api/session");
         state.csrf = session.csrf_token;
-        await showDashboard(session.user, session.ai_available);
+        await showDashboard(session.user, session.ai_available, session.ai_model || "");
       } catch (err) {
         $("#authMessage").textContent = translateText(err.message);
       } finally {
@@ -6192,6 +7131,54 @@
       setTab("profile");
     });
 
+    $("#jumpCvFromScoreBtn").addEventListener("click", () => {
+      closeOverlay("jobDrawerOverlay");
+      setTab("profile");
+    });
+    $("#scoreCvAiBtn").addEventListener("click", () => requestCvScore(true));
+    $("#scoreCvLocalBtn").addEventListener("click", () => requestCvScore(false));
+
+    $("#letterExtraInstructions").addEventListener("input", (e) => {
+      const len = (e.target.value || "").length;
+      $("#extraInstructionsCounter").textContent = `${len} / 240`;
+    });
+
+    // Guided Onboarding & CV Import Controls
+    $("#onboardingUploadCvBtn").addEventListener("click", () => {
+      $("#onboardingCvInput").click();
+    });
+    $("#onboardingCvInput").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) importCvProfile(f);
+    });
+    $("#onboardingOpenProfileBtn").addEventListener("click", () => setTab("profile"));
+    $("#dismissOnboardingBtn").addEventListener("click", () => {
+      localStorage.setItem(onboardingDismissKey(), "1");
+      renderOnboardingBanner();
+    });
+    $("#importCvBtn").addEventListener("click", () => importCvProfile(null));
+    $("#removeCvBtn").addEventListener("click", async () => {
+      try {
+        const updated = await api("/api/profile/cv", { method: "DELETE" });
+        setUser(updated);
+        fillProfile(updated);
+        showToast(currentLanguage === "fr" ? "CV supprimé du profil." : "CV removed from profile.");
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+    const cvDropZone = $("#cvDropZone");
+    if (cvDropZone) {
+      cvDropZone.addEventListener("dragover", (e) => { e.preventDefault(); cvDropZone.classList.add("drag-over"); });
+      cvDropZone.addEventListener("dragleave", () => cvDropZone.classList.remove("drag-over"));
+      cvDropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        cvDropZone.classList.remove("drag-over");
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) importCvProfile(f);
+      });
+    }
+
     // Styled Delete Application Confirmation
     $("#deleteJobButton").addEventListener("click", () => {
       const job = state.jobs.find((j) => j.id === state.drawerJobId);
@@ -6232,6 +7219,7 @@
             university: $("#profileUniversity").value.trim(),
             degree: $("#profileDegree").value.trim(),
             skills: $("#profileSkills").value.trim(),
+            projects: $("#profileProjects").value.trim(),
             achievements: $("#profileAchievements").value.trim()
           })
         });
@@ -6363,8 +7351,11 @@
         renderQuickSkills();
         const session = await api("/api/session");
         state.csrf = session.csrf_token;
-        if (session.authenticated) await showDashboard(session.user, session.ai_available);
-        else showAuth();
+        if (session.authenticated) await showDashboard(session.user, session.ai_available, session.ai_model || "");
+        else {
+          updateAIStatus(session.ai_available, session.ai_model || "");
+          showAuth();
+        }
       } catch {
         showAuth();
       } finally {
