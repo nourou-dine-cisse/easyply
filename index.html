@@ -6032,6 +6032,24 @@
           title: "Enregistrement des modifications",
           steps: ["Mise à jour de votre candidature", "Actualisation de votre suivi et de la préparation"]
         }
+      },
+      discover: {
+        en: {
+          title: "Scanning live job boards",
+          steps: [
+            "Querying Greenhouse, Ashby, Lever, SmartRecruiters, and Workable",
+            "Fetching Arbeitnow, Remotive, Jobicy, The Muse, and GitHub feeds",
+            "Scoring compatibility against your CV skills and profile"
+          ]
+        },
+        fr: {
+          title: "Scan des offres en direct",
+          steps: [
+            "Interrogation de Greenhouse, Ashby, Lever, SmartRecruiters et Workable",
+            "Récupération d’Arbeitnow, Remotive, Jobicy, The Muse et GitHub",
+            "Calcul de compatibilité avec vos compétences et votre profil"
+          ]
+        }
       }
     };
 
@@ -9583,6 +9601,7 @@
         saveBtn.addEventListener("click", async () => {
           saveBtn.disabled = true;
           saveBtn.textContent = currentLanguage === "fr" ? "Ajout…" : "Saving…";
+          const loaderId = showLoading("save_job");
           try {
             const saved = await api("/api/discover/save", {
               method: "POST",
@@ -9597,10 +9616,11 @@
               })
             });
             offer.already_saved = true;
-            if (!state.jobs.some((j) => j.id === saved.id)) {
-              state.jobs = [saved, ...state.jobs];
-              renderAll();
-            }
+            state.jobs = [saved, ...state.jobs.filter((j) => j.id !== saved.id)];
+            state.selectedToolJobId = saved.id;
+            renderOverview();
+            renderApplications();
+            syncToolWorkspaces();
             saveBtn.className = "btn btn-secondary btn-sm";
             saveBtn.textContent = currentLanguage === "fr" ? "Ajoutée ✓" : "Saved ✓";
             showToast(currentLanguage === "fr"
@@ -9610,6 +9630,8 @@
             saveBtn.disabled = false;
             saveBtn.textContent = currentLanguage === "fr" ? "+ Ajouter au suivi" : "+ Add to pipeline";
             showToast(err.message, true);
+          } finally {
+            hideLoading(loaderId);
           }
         });
         foot.append(ext, saveBtn);
@@ -9625,12 +9647,7 @@
       const refBtn = $("#discoverRefreshBtn");
       if (btn) btn.disabled = true;
       if (refBtn) refBtn.disabled = true;
-      const grid = $("#discoverGrid");
-      if (grid) {
-        grid.replaceChildren(makeEl("div", "feature-empty-card", currentLanguage === "fr"
-          ? "Scan en direct de 11 sources publiques (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Arbeitnow, Remotive, Jobicy, The Muse, GitHub)…"
-          : "Scanning 11 live public job sources (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Arbeitnow, Remotive, Jobicy, The Muse, GitHub)…", true));
-      }
+      const loaderId = showLoading("discover");
       try {
         const params = new URLSearchParams({
           query: ($("#discoverQuery")?.value || "").trim(),
@@ -9649,6 +9666,7 @@
       } catch (err) {
         showToast(err.message, true);
       } finally {
+        hideLoading(loaderId);
         state.discoverLoading = false;
         if (btn) btn.disabled = false;
         if (refBtn) refBtn.disabled = false;
