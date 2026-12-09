@@ -1289,7 +1289,7 @@ class EasyPlyTestCase(unittest.TestCase):
             "/api/profile",
             headers=self.headers(),
             json={
-                "name": "Mouhamed",
+                "name": "Adam Bernard",
                 "degree": "M2 Artificial Intelligence",
                 "skills": "Python, PyTorch, React, SQL, FastAPI, Docker",
             },
