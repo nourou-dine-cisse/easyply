@@ -931,5 +931,89 @@ class EasyPlyTestCase(unittest.TestCase):
         )
         self.assertEqual(blocked.status_code, 422, blocked.text)
 
+    def test_profile_summary_and_links_persist_extract_and_tailor_cv(self) -> None:
+        self.register()
+        # 1. Reject unsafe javascript: URLs
+        bad = self.client.patch(
+            "/api/profile",
+            headers=self.headers(),
+            json={
+                "name": "Camille Laurent",
+                "linkedin_url": "javascript:alert(1)",
+            },
+        )
+        self.assertEqual(bad.status_code, 422)
+
+        # 2. Save profile summary + bare/full LinkedIn, GitHub, Portfolio URLs
+        saved = self.client.patch(
+            "/api/profile",
+            headers=self.headers(),
+            json={
+                "name": "Camille Laurent",
+                "university": "ENSIIE",
+                "degree": "M2 Data Science",
+                "profile_summary": "M2 Data Science student looking for a 6-month ML internship in Paris.",
+                "linkedin_url": "linkedin.com/in/camille-laurent",
+                "github_url": "github.com/camillel",
+                "portfolio_url": "https://camille.dev",
+                "skills": "Python, SQL, FastAPI",
+                "projects": "- Built an LLM evaluation pipeline in Python",
+                "achievements": "- Data Analytics Intern at Kestrel Health",
+            },
+        )
+        self.assertEqual(saved.status_code, 200, saved.text)
+        prof = saved.json()
+        self.assertEqual(prof["linkedin_url"], "https://linkedin.com/in/camille-laurent")
+        self.assertEqual(prof["github_url"], "https://github.com/camillel")
+        self.assertEqual(prof["portfolio_url"], "https://camille.dev")
+        self.assertIn("6-month ML internship", prof["profile_summary"])
+
+        # 3. CV Tailor carries profile_summary and links forward into generated CV
+        tailored = self.client.post(
+            "/api/cv/tailor",
+            headers=self.headers(),
+            json={"job_id": None, "consent_to_ai": False, "language": "en"},
+        )
+        self.assertEqual(tailored.status_code, 200, tailored.text)
+        cv = tailored.json()
+        self.assertIn("6-month ML internship", cv["summary"])
+        self.assertEqual(cv["linkedin_url"], "https://linkedin.com/in/camille-laurent")
+        self.assertEqual(cv["github_url"], "https://github.com/camillel")
+        self.assertEqual(cv["portfolio_url"], "https://camille.dev")
+
+        # 4. Local CV import automatically extracts Profile summary + LinkedIn/GitHub/Portfolio
+        self.client.patch(
+            "/api/profile",
+            headers=self.headers(),
+            json={
+                "name": "Camille Laurent",
+                "profile_summary": "",
+                "linkedin_url": "",
+                "github_url": "",
+                "portfolio_url": "",
+            },
+        )
+        cv_sample = (
+            "Camille Laurent\n"
+            "https://linkedin.com/in/camille-test  https://github.com/camille-gh  https://camille-portfolio.io\n"
+            "Profile:\n"
+            "Final-year engineering student seeking a backend software engineering internship starting April.\n"
+            "Education:\n"
+            "ENSIIE Engineering School\n"
+            "Skills:\n"
+            "Python, SQL, FastAPI\n"
+        )
+        imp = self.client.post(
+            "/api/profile/import-cv",
+            headers=self.headers(),
+            data={"cv_text": cv_sample, "consent_to_ai": "false"},
+        )
+        self.assertEqual(imp.status_code, 200, imp.text)
+        extracted = imp.json()["extracted"]
+        self.assertEqual(extracted["linkedin_url"], "https://linkedin.com/in/camille-test")
+        self.assertEqual(extracted["github_url"], "https://github.com/camille-gh")
+        self.assertEqual(extracted["portfolio_url"], "https://camille-portfolio.io")
+        self.assertIn("seeking a backend software engineering internship", extracted["profile_summary"])
+
 if __name__ == "__main__":
     unittest.main()

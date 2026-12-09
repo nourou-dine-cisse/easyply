@@ -439,6 +439,10 @@ def initialize_database() -> None:
                         ON button_click_events (session_id, clicked_at DESC)
                     """,
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS projects TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_summary TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS linkedin_url TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS github_url TEXT NOT NULL DEFAULT ''",
+                    "ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_url TEXT NOT NULL DEFAULT ''",
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS cv_text TEXT NOT NULL DEFAULT ''",
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS cv_filename TEXT NOT NULL DEFAULT ''",
                     "ALTER TABLE users ADD COLUMN IF NOT EXISTS cv_updated_at TEXT NOT NULL DEFAULT ''",
@@ -631,6 +635,10 @@ def initialize_database() -> None:
                 }
                 for col_name, col_def in (
                     ("projects", "TEXT NOT NULL DEFAULT ''"),
+                    ("profile_summary", "TEXT NOT NULL DEFAULT ''"),
+                    ("linkedin_url", "TEXT NOT NULL DEFAULT ''"),
+                    ("github_url", "TEXT NOT NULL DEFAULT ''"),
+                    ("portfolio_url", "TEXT NOT NULL DEFAULT ''"),
                     ("cv_text", "TEXT NOT NULL DEFAULT ''"),
                     ("cv_filename", "TEXT NOT NULL DEFAULT ''"),
                     ("cv_updated_at", "TEXT NOT NULL DEFAULT ''"),
@@ -777,10 +785,28 @@ class AccountDeleteInput(BaseModel):
     confirmation: Literal["DELETE"]
 
 
+def normalize_profile_link(value: str) -> str:
+    cleaned = (value or "").strip()
+    if not cleaned:
+        return ""
+    low = cleaned.lower()
+    if any(low.startswith(bad) for bad in ("javascript:", "data:", "vbscript:", "file:")):
+        raise ValueError("Links must use http:// or https://.")
+    if re.match(r"^https?://", cleaned, flags=re.IGNORECASE):
+        return cleaned[:300]
+    if re.match(r"^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}(/.*)?$", cleaned, flags=re.IGNORECASE):
+        return f"https://{cleaned}"[:300]
+    raise ValueError("Enter a valid URL (for example linkedin.com/in/yourname or https://yoursite.com).")
+
+
 class ProfileInput(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     university: str = Field(default="", max_length=160)
     degree: str = Field(default="", max_length=160)
+    profile_summary: str = Field(default="", max_length=600)
+    linkedin_url: str = Field(default="", max_length=300)
+    github_url: str = Field(default="", max_length=300)
+    portfolio_url: str = Field(default="", max_length=300)
     skills: str = Field(default="", max_length=3000)
     projects: str = Field(default="", max_length=5000)
     achievements: str = Field(default="", max_length=3000)
@@ -792,6 +818,11 @@ class ProfileInput(BaseModel):
         if not value:
             raise ValueError("Name cannot be blank.")
         return value
+
+    @field_validator("linkedin_url", "github_url", "portfolio_url")
+    @classmethod
+    def clean_profile_links(cls, value: str) -> str:
+        return normalize_profile_link(value)
 
 
 class OfferInput(BaseModel):
@@ -934,7 +965,9 @@ def current_user(request: Request) -> dict:
     with open_database() as db:
         row = db.fetchone(
             """
-            SELECT id, name, email, university, degree, skills, projects, achievements,
+            SELECT id, name, email, university, degree, profile_summary,
+                   linkedin_url, github_url, portfolio_url,
+                   skills, projects, achievements,
                    cv_text, cv_filename, cv_updated_at
             FROM users WHERE id = ?
             """,
@@ -1561,16 +1594,51 @@ def extract_cv_locally(cv_text: str) -> dict[str, str]:
         return "\n".join(collected)
 
     all_stops = (
+        "profile", "profil", "summary", "résumé", "resume", "about", "à propos", "a propos", "objective", "objectif",
         "education", "formation", "études", "etudes", "skills", "compétences", "competences",
         "projects", "projets", "experience", "expérience", "expériences", "experiences",
         "languages", "langues", "certifications", "interests", "centres d'intérêt", "hobbies",
     )
+    profile_summary = grab_section(
+        ("profile", "profil", "summary", "résumé", "about", "about me", "à propos", "a propos", "objective", "objectif"),
+        all_stops,
+        4,
+    )
     projects = grab_section(("projects", "projets", "academic projects", "projets académiques", "personal projects"), all_stops, 10)
     achievements = grab_section(("experience", "expérience", "expériences", "experiences", "work experience", "achievements", "réalisations"), all_stops, 10)
+
+    raw_text = cv_text or ""
+    linkedin_match = re.search(
+        r"(?:https?://)?(?:www\.)?linkedin\.com/in/[A-Za-z0-9._%-]+/?",
+        raw_text,
+        flags=re.IGNORECASE,
+    )
+    github_match = re.search(
+        r"(?:https?://)?(?:www\.)?github\.com/[A-Za-z0-9._-]+/?",
+        raw_text,
+        flags=re.IGNORECASE,
+    )
+    linkedin_url = normalize_profile_link(linkedin_match.group(0).rstrip(".,;)")) if linkedin_match else ""
+    github_url = normalize_profile_link(github_match.group(0).rstrip(".,;)")) if github_match else ""
+    portfolio_url = ""
+    for url_match in re.finditer(r"https?://[^\s<>\"')]+", raw_text, flags=re.IGNORECASE):
+        cand = url_match.group(0).rstrip(".,;)")
+        low_cand = cand.lower()
+        if any(skip in low_cand for skip in ("linkedin.com", "github.com", "mailto:", "w3.org", "schemas.")):
+            continue
+        try:
+            portfolio_url = normalize_profile_link(cand)
+            break
+        except ValueError:
+            continue
 
     return {
         "university": university[:160],
         "degree": degree[:160],
+        "profile_summary": re.sub(r"\s+", " ", profile_summary).strip()[:600],
+        "linkedin_url": linkedin_url,
+        "github_url": github_url,
+        "portfolio_url": portfolio_url,
         "skills": ", ".join(found_skills)[:3000],
         "projects": projects[:5000],
         "achievements": achievements[:3000],
@@ -1599,10 +1667,11 @@ def extract_cv_with_ai(cv_text: str, user: dict, consent_to_ai: bool) -> dict[st
     lang_name = "French" if detected_lang == "fr" else "English"
     prompt = (
         "Extract structured candidate profile fields from this CV into exactly one valid JSON "
-        "object with string values and ONLY these 5 keys: university, degree, skills, projects, "
-        f"achievements. Write values in {lang_name} matching the CV's original language. "
+        "object with string values and ONLY these 6 keys: university, degree, profile_summary, "
+        f"skills, projects, achievements. Write values in {lang_name} matching the CV's original language. "
         "- university: school or university name (empty string if missing).\n"
         "- degree: current or highest degree / program and graduation year if stated.\n"
+        "- profile_summary: concise 1 to 2 sentence summary of who the candidate is and what role/internship they are seeking if stated in the CV (empty string if not stated).\n"
         "- skills: concise comma-separated list of technical and domain skills from the CV.\n"
         "- projects: clean bullet list (using '- ') summarizing the candidate's real academic, "
         "personal, or technical projects with tech stack and concrete outcomes from the CV.\n"
@@ -1639,11 +1708,16 @@ def extract_cv_with_ai(cv_text: str, user: dict, consent_to_ai: bool) -> dict[st
     limits = {
         "university": 160,
         "degree": 160,
+        "profile_summary": 600,
         "skills": 3000,
         "projects": 5000,
         "achievements": 3000,
     }
-    merged = {}
+    merged = {
+        "linkedin_url": local["linkedin_url"],
+        "github_url": local["github_url"],
+        "portfolio_url": local["portfolio_url"],
+    }
     for key, limit in limits.items():
         val = parsed.get(key, "")
         if isinstance(val, list):
@@ -2433,13 +2507,19 @@ async def update_profile(payload: ProfileInput, user: dict = Depends(current_use
         db.execute(
             """
             UPDATE users
-            SET name = ?, university = ?, degree = ?, skills = ?, projects = ?, achievements = ?
+            SET name = ?, university = ?, degree = ?, profile_summary = ?,
+                linkedin_url = ?, github_url = ?, portfolio_url = ?,
+                skills = ?, projects = ?, achievements = ?
             WHERE id = ?
             """,
             (
                 payload.name.strip(),
                 payload.university.strip(),
                 payload.degree.strip(),
+                payload.profile_summary.strip(),
+                payload.linkedin_url.strip(),
+                payload.github_url.strip(),
+                payload.portfolio_url.strip(),
                 payload.skills.strip(),
                 payload.projects.strip(),
                 payload.achievements.strip(),
@@ -2473,6 +2553,10 @@ async def import_cv_profile(
     extracted = extract_cv_with_ai(raw_text, user, consent_to_ai)
     updated_university = extracted["university"] or user.get("university", "")
     updated_degree = extracted["degree"] or user.get("degree", "")
+    updated_profile_summary = extracted.get("profile_summary") or user.get("profile_summary", "")
+    updated_linkedin = extracted.get("linkedin_url") or user.get("linkedin_url", "")
+    updated_github = extracted.get("github_url") or user.get("github_url", "")
+    updated_portfolio = extracted.get("portfolio_url") or user.get("portfolio_url", "")
     updated_skills = extracted["skills"] or user.get("skills", "")
     updated_projects = extracted["projects"] or user.get("projects", "")
     updated_achievements = extracted["achievements"] or user.get("achievements", "")
@@ -2482,13 +2566,19 @@ async def import_cv_profile(
         db.execute(
             """
             UPDATE users
-            SET university = ?, degree = ?, skills = ?, projects = ?, achievements = ?,
+            SET university = ?, degree = ?, profile_summary = ?,
+                linkedin_url = ?, github_url = ?, portfolio_url = ?,
+                skills = ?, projects = ?, achievements = ?,
                 cv_text = ?, cv_filename = ?, cv_updated_at = ?
             WHERE id = ?
             """,
             (
                 updated_university,
                 updated_degree,
+                updated_profile_summary,
+                updated_linkedin,
+                updated_github,
+                updated_portfolio,
                 updated_skills,
                 updated_projects,
                 updated_achievements,
@@ -2502,6 +2592,10 @@ async def import_cv_profile(
         **user,
         "university": updated_university,
         "degree": updated_degree,
+        "profile_summary": updated_profile_summary,
+        "linkedin_url": updated_linkedin,
+        "github_url": updated_github,
+        "portfolio_url": updated_portfolio,
         "skills": updated_skills,
         "projects": updated_projects,
         "achievements": updated_achievements,
@@ -2515,6 +2609,10 @@ async def import_cv_profile(
         "extracted": {
             "university": updated_university,
             "degree": updated_degree,
+            "profile_summary": updated_profile_summary,
+            "linkedin_url": updated_linkedin,
+            "github_url": updated_github,
+            "portfolio_url": updated_portfolio,
             "skills": updated_skills,
             "projects": updated_projects,
             "achievements": updated_achievements,
@@ -2723,30 +2821,43 @@ def build_cv_locally(profile: dict, job: dict | None, target_lang: str) -> dict[
         headline = degree or ("Étudiant ingénieur / Candidat" if is_fr else "Candidate")
 
     top_skills_txt = ", ".join(skills_list[:5])
+    saved_profile_summary = (profile.get("profile_summary") or "").strip()
     if is_fr:
         if role_title:
-            summary = (
-                f"Candidat en {degree or 'formation supérieure'}"
-                f"{f' ({university})' if university else ''} ciblant le poste de {role_title}"
-                f"{f' chez {company}' if company else ''}."
-                f"{f' Compétences clés : {top_skills_txt}.' if top_skills_txt else ''}"
-            )
+            if saved_profile_summary:
+                summary = (
+                    f"{saved_profile_summary.rstrip('.')}. Cible le poste de {role_title}"
+                    f"{f' chez {company}' if company else ''}."
+                )
+            else:
+                summary = (
+                    f"Candidat en {degree or 'formation supérieure'}"
+                    f"{f' ({university})' if university else ''} ciblant le poste de {role_title}"
+                    f"{f' chez {company}' if company else ''}."
+                    f"{f' Compétences clés : {top_skills_txt}.' if top_skills_txt else ''}"
+                )
         else:
-            summary = (
+            summary = saved_profile_summary or (
                 f"Profil en {degree or 'formation supérieure'}"
                 f"{f' à {university}' if university else ''}."
                 f"{f' Compétences principales : {top_skills_txt}.' if top_skills_txt else ''}"
             )
     else:
         if role_title:
-            summary = (
-                f"{degree or 'Motivated'} candidate"
-                f"{f' at {university}' if university else ''} targeting {role_title}"
-                f"{f' at {company}' if company else ''}."
-                f"{f' Core strengths: {top_skills_txt}.' if top_skills_txt else ''}"
-            )
+            if saved_profile_summary:
+                summary = (
+                    f"{saved_profile_summary.rstrip('.')}. Targeting {role_title}"
+                    f"{f' at {company}' if company else ''}."
+                )
+            else:
+                summary = (
+                    f"{degree or 'Motivated'} candidate"
+                    f"{f' at {university}' if university else ''} targeting {role_title}"
+                    f"{f' at {company}' if company else ''}."
+                    f"{f' Core strengths: {top_skills_txt}.' if top_skills_txt else ''}"
+                )
         else:
-            summary = (
+            summary = saved_profile_summary or (
                 f"{degree or 'Motivated'} candidate"
                 f"{f' at {university}' if university else ''}."
                 f"{f' Core skills: {top_skills_txt}.' if top_skills_txt else ''}"
@@ -2758,7 +2869,10 @@ def build_cv_locally(profile: dict, job: dict | None, target_lang: str) -> dict[
 
     return {
         "headline": headline[:140],
-        "summary": summary[:420],
+        "summary": summary[:450],
+        "linkedin_url": (profile.get("linkedin_url") or "").strip(),
+        "github_url": (profile.get("github_url") or "").strip(),
+        "portfolio_url": (profile.get("portfolio_url") or "").strip(),
         "education": "\n".join(education_lines)[:600],
         "skills": ", ".join(skills_list)[:1200],
         "projects": projects_txt[:4000],
@@ -2814,6 +2928,7 @@ def tailor_cv_with_ai(
             {
                 "university": profile.get("university", ""),
                 "degree": profile.get("degree", ""),
+                "profile_summary": profile.get("profile_summary", ""),
                 "skills": profile.get("skills", ""),
                 "projects": profile.get("projects", ""),
                 "achievements": profile.get("achievements", ""),
@@ -2842,7 +2957,7 @@ def tailor_cv_with_ai(
         "candidate's real profile and CV excerpt. Return EXACTLY one valid JSON object with string "
         "values and ONLY these 7 keys: headline, summary, education, skills, projects, experience, languages.\n"
         "- headline: concise target role / specialization line (max 100 chars).\n"
-        "- summary: 2 crisp plain-text sentences highlighting real fit (max 340 chars).\n"
+        "- summary: 2 crisp plain-text sentences introducing who the candidate is, what role/opportunity they are looking for (respecting their profile_summary if provided), and their real fit (max 380 chars).\n"
         "- education: clean plain-text lines for school, degree, dates if stated.\n"
         "- skills: comma-separated real skills ordered with the most relevant skills for the target role first.\n"
         "- projects: concise hyphen bullets ('- ') rewriting the candidate's real projects for clarity and impact.\n"
@@ -2894,6 +3009,9 @@ def tailor_cv_with_ai(
             )
         cleaned = str(val).strip()[:lim] if isinstance(val, str) else ""
         merged[key] = cleaned or local[key]
+    merged["linkedin_url"] = local["linkedin_url"]
+    merged["github_url"] = local["github_url"]
+    merged["portfolio_url"] = local["portfolio_url"]
     merged["source"] = "ai"
     merged["notice"] = (
         "CV adapté avec Cloudflare Workers AI (nom anonymisé avant l'envoi). Vérifiez et exportez en PDF."
