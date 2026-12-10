@@ -4090,6 +4090,194 @@
     }
 
     /* Toast */
+    /* =========================================
+       Interactive First-Run Product Guide / Tour
+       ========================================= */
+    .tour-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      pointer-events: auto;
+    }
+    .tour-overlay.hidden { display: none; }
+    .tour-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 11, 14, 0.58);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      transition: opacity 220ms ease;
+    }
+    .tour-spotlight {
+      position: fixed;
+      border-radius: 14px;
+      box-shadow: 0 0 0 9999px rgba(9, 11, 14, 0.62), 0 0 0 2.5px #20A07B, 0 0 24px rgba(32, 160, 123, 0.38);
+      pointer-events: none;
+      transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  left 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  height 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 200ms ease;
+      z-index: 1201;
+    }
+    .tour-spotlight.hidden { opacity: 0; pointer-events: none; }
+    .tour-card {
+      position: fixed;
+      z-index: 1202;
+      width: min(404px, calc(100vw - 28px));
+      background: var(--bg-surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 22px 18px;
+      box-shadow: 0 24px 64px rgba(9, 11, 14, 0.28), 0 2px 8px rgba(9, 11, 14, 0.08);
+      transition: top 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  left 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 220ms ease,
+                  opacity 180ms ease;
+    }
+    :root[data-theme="dark"] .tour-card {
+      background: #13161B;
+      border-color: #262D38;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+    }
+    .tour-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tour-step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--spruce-tint);
+      color: var(--spruce);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    :root[data-theme="dark"] .tour-step-pill {
+      background: rgba(52, 211, 153, 0.14);
+      color: #6EE7B7;
+    }
+    .tour-close-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: inherit;
+    }
+    .tour-close-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+    .tour-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tour-title {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .tour-body {
+      margin: 0 0 14px;
+      font-size: 13.8px;
+      line-height: 1.54;
+      color: var(--ink-2);
+    }
+    .tour-highlights {
+      display: grid;
+      gap: 7px;
+      margin: 0 0 14px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border);
+      font-size: 12.8px;
+      color: var(--ink-2);
+    }
+    .tour-highlights div {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .tour-highlights strong { color: var(--ink); }
+    .tour-check {
+      color: #167C5F;
+      font-weight: 800;
+      flex: none;
+    }
+    :root[data-theme="dark"] .tour-check { color: #34D399; }
+    .tour-action-box {
+      margin: 0 0 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--spruce-tint);
+      border: 1px solid var(--spruce-line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    :root[data-theme="dark"] .tour-action-box {
+      background: rgba(22, 124, 95, 0.16);
+      border-color: rgba(110, 231, 183, 0.25);
+    }
+    .tour-action-note {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--spruce);
+      flex: 1;
+      min-width: 140px;
+    }
+    :root[data-theme="dark"] .tour-action-note { color: #6EE7B7; }
+    .tour-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .tour-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      transition: width 200ms ease, background 200ms ease;
+    }
+    .tour-dot.active {
+      width: 20px;
+      background: #167C5F;
+    }
+    :root[data-theme="dark"] .tour-dot.active { background: #34D399; }
+    .tour-nav-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .toast {
       position: fixed;
       z-index: 60;
@@ -4595,6 +4783,10 @@
             <span id="userEmail"></span>
           </div>
         </div>
+        <button id="replayTourBtn" class="btn btn-quiet btn-sm full-width" type="button" style="justify-content:flex-start;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          Quick guide
+        </button>
         <button id="logoutButton" class="btn btn-quiet btn-sm full-width" type="button" style="justify-content:flex-start;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Sign out
@@ -5918,6 +6110,41 @@
     </div>
   </div>
 
+  <!-- Interactive First-Run Product Guide -->
+  <div id="productTourOverlay" class="tour-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+    <div id="tourBackdrop" class="tour-backdrop"></div>
+    <div id="tourSpotlight" class="tour-spotlight hidden" aria-hidden="true"></div>
+    <div id="tourCard" class="tour-card">
+      <div class="tour-card-head">
+        <span id="tourStepPill" class="tour-step-pill">Step 1 of 6</span>
+        <button type="button" id="tourSkipBtn" class="tour-close-btn">Skip tour</button>
+      </div>
+      <div id="tourHeroBadge" class="tour-hero-badge hidden">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4.5 5.6C4.5 4.99 4.99 4.5 5.6 4.5H12.4V7.3H7.5V10.6H14.2V13.3H7.5V16.7H17.2V19.5H5.6C4.99 19.5 4.5 19.01 4.5 18.4V5.6Z" fill="#FFFFFF"/>
+            <path d="M14.2 4.5H19.5V9.8L17.45 7.75L13.55 11.65L11.65 9.75L15.55 5.85L14.2 4.5Z" fill="#6EE7B7"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark" style="font-size:18px;font-weight:800;">easy<span class="brand-accent">ply</span></span>
+      </div>
+      <h2 id="tourTitle" class="tour-title">Welcome to EasyPly</h2>
+      <p id="tourBody" class="tour-body"></p>
+      <div id="tourHighlights" class="tour-highlights hidden"></div>
+      <div id="tourActionBox" class="tour-action-box hidden">
+        <span id="tourActionNote" class="tour-action-note"></span>
+        <button type="button" id="tourActionBtn" class="btn btn-primary btn-sm"></button>
+      </div>
+      <div class="tour-foot">
+        <div id="tourDots" class="tour-dots" aria-hidden="true"></div>
+        <div class="tour-nav-btns">
+          <button type="button" id="tourPrevBtn" class="btn btn-quiet btn-sm">Back</button>
+          <button type="button" id="tourNextBtn" class="btn btn-primary btn-sm">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Centered Loading Stage -->
   <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite" aria-busy="true">
     <div class="loading-card">
@@ -6100,6 +6327,7 @@
       "Shape how cover letters reflect your studies, skills, and projects.": "Personnalisez vos lettres selon vos études, vos compétences et vos projets.",
       "Sign in": "Se connecter",
       "Sign out": "Se déconnecter",
+      "Quick guide": "Guide rapide",
       "Skills and tools": "Compétences et outils",
       "Sort: Applied date": "Trier : date d’envoi",
       "Sort: Company A to Z": "Trier : entreprise de A à Z",
@@ -7077,6 +7305,11 @@
       onboardingUploadCvBtn: { key: "onboarding_upload_cv", category: "profile" },
       onboardingOpenProfileBtn: { key: "onboarding_open_profile", category: "navigation" },
       dismissOnboardingBtn: { key: "dismiss_onboarding", category: "navigation" },
+      replayTourBtn: { key: "replay_product_tour", category: "navigation" },
+      tourSkipBtn: { key: "tour_skip", category: "navigation" },
+      tourPrevBtn: { key: "tour_back", category: "navigation" },
+      tourNextBtn: { key: "tour_next", category: "navigation" },
+      tourActionBtn: { key: "tour_upload_cv", category: "profile" },
       importCvBtn: { key: "import_cv_profile", category: "profile" },
       removeCvBtn: { key: "remove_cv", category: "profile" },
       scoreCvAiBtn: { key: "score_cv_ai", category: "ai" },
@@ -7439,6 +7672,7 @@
       } catch (err) {
         showToast(err.message, true);
       }
+      maybeStartFirstRunTour();
     }
 
     function formatUserEducationText(user) {
@@ -11023,6 +11257,320 @@
     $("#dismissOnboardingBtn").addEventListener("click", () => {
       localStorage.setItem(onboardingDismissKey(), "1");
       renderOnboardingBanner();
+    });
+
+    /* =========================================
+       Interactive First-Run Product Guide (Spotlight Tour)
+       ========================================= */
+    let tourStepIndex = 0;
+    let tourActive = false;
+
+    function tourSeenKey() {
+      return `easyply_tour_seen_v1_${state.user ? state.user.id : "0"}`;
+    }
+
+    function getProductTourSteps() {
+      const isFr = currentLanguage === "fr";
+      const hasCv = Boolean(state.user && state.user.has_cv);
+      return [
+        {
+          id: "welcome",
+          desktopTarget: null,
+          mobileTarget: null,
+          showLogo: true,
+          title: isFr ? "Bienvenue sur EasyPly" : "Welcome to EasyPly",
+          body: isFr
+            ? "Un guide rapide de 30 secondes pour configurer votre espace : importez votre CV une fois, puis laissez EasyPly trouver, adapter et suivre vos candidatures."
+            : "A quick 30-second guide to set up your workspace: upload your CV once, then let EasyPly discover offers, tailor A4 CVs, and track every application.",
+          highlights: isFr
+            ? [
+                "<strong>1. Importez votre CV</strong> pour remplir profil, écoles et compétences automatiquement.",
+                "<strong>2. Découvrez ou sauvegardez</strong> des offres sur tous les domaines avant qu'elles n'expirent.",
+                "<strong>3. Adaptez CV A4, score ATS et lettres</strong> puis suivez chaque étape."
+              ]
+            : [
+                "<strong>1. Upload your CV once</strong> to auto-fill your summary, universities, links & skills.",
+                "<strong>2. Discover or save offers</strong> across all majors before job links expire.",
+                "<strong>3. Adapt A4 CVs, ATS scores & letters</strong> and track every stage in one place."
+              ]
+        },
+        {
+          id: "upload_cv",
+          desktopTarget: "#profileTab",
+          mobileTarget: "#cvOnboardingBanner",
+          mobileFallback: "#mobileBottomMenuBtn",
+          title: isFr ? "Commencez par importer votre CV" : "Start by uploading your CV",
+          body: isFr
+            ? "Importez votre CV (PDF ou texte) pour remplir votre profil, vos liens LinkedIn/GitHub, vos universités et vos compétences. Votre nom est anonymisé avant l'analyse IA."
+            : "Upload your CV (PDF or text) to auto-fill your profile summary, LinkedIn/GitHub links, multi-university education, and skills. Your real name is anonymized before AI parsing.",
+          actionNote: hasCv
+            ? (isFr ? "✓ Votre CV est déjà importé et actif." : "✓ Your CV is already uploaded and active.")
+            : (isFr ? "Étape recommandée (20 s) : importez un PDF maintenant." : "Recommended first step (20s): upload a PDF right now."),
+          actionLabel: hasCv
+            ? (isFr ? "Voir mon profil" : "Review my profile")
+            : (isFr ? "Importer mon CV (PDF)" : "Upload my CV (PDF)"),
+          onAction: () => {
+            if (state.user && state.user.has_cv) {
+              closeProductTour(true);
+              setTab("profile");
+            } else {
+              closeProductTour(true);
+              $("#onboardingCvInput").click();
+            }
+          }
+        },
+        {
+          id: "discover",
+          desktopTarget: "#discoverTab",
+          mobileTarget: ".mobile-bottom-nav [data-tab='discover']",
+          title: isFr ? "Découvrez des offres sur tous les domaines" : "Discover live offers across every major",
+          body: isFr
+            ? "Parcourez plus de 4 000 stages et emplois en direct (Mécanique, Biotech, Finance, Hôtellerie, Droit, Tech…) depuis 12 sources. Désactivez le score profil à tout moment pour chercher librement."
+            : "Browse 4,000+ live internships and jobs across 10 fields (Mechanical, Biotech, Finance, Hospitality, Legal, Tech & more) from 12 public sources. Toggle profile-score ranking on or off anytime.",
+          highlights: isFr
+            ? [
+                "<strong>Ajout en 1 clic</strong> directement dans votre pipeline.",
+                "<strong>Charger plus d'offres</strong> et recherche filtrée par domaine, ville ou mot-clé."
+              ]
+            : [
+                "<strong>1-tap save</strong> directly into your application pipeline.",
+                "<strong>Load more jobs</strong> with accurate keyword, field & location filtering."
+              ]
+        },
+        {
+          id: "quick_capture",
+          desktopTarget: "#sidebarAddBtn",
+          mobileTarget: "#mobileAddBtn",
+          title: isFr ? "Sauvegardez n'importe quelle offre" : "Save any job offer before it disappears",
+          body: isFr
+            ? "Collez un lien ou le texte d'une annonce (LinkedIn, Indeed, Welcome to the Jungle…). EasyPly archive l'offre et génère un résumé IA clair des exigences."
+            : "Paste any job link or description (LinkedIn, Indeed, WTTJ, company sites). EasyPly archives the posting permanently and creates a clean AI summary of requirements."
+        },
+        {
+          id: "tools",
+          desktopTarget: "#cvMakerTab",
+          mobileTarget: ".mobile-bottom-nav [data-tab='cv_maker']",
+          title: isFr ? "CV Maker A4, Score ATS & Lettres" : "A4 CV Maker, ATS Match & Direct Pitch",
+          body: isFr
+            ? "Créez ou adaptez un CV A4 sur 4 modèles classiques (dont LaTeX dense), obtenez votre score ATS /100, rédigez des lettres FR/EN et préparez des e-mails recruteurs prêts pour Gmail."
+            : "Create or tailor a 1-page A4 CV across 4 templates (including Dense LaTeX), score your ATS match out of 100, draft EN/FR cover letters, and launch direct recruiter pitches in Gmail."
+        },
+        {
+          id: "pipeline",
+          desktopTarget: "#applicationsTab",
+          mobileTarget: ".mobile-bottom-nav [data-tab='applications']",
+          title: isFr ? "Suivez chaque étape jusqu'à l'offre" : "Track every stage to signed offer",
+          body: isFr
+            ? "Faites avancer vos candidatures de « À postuler » à « Offre », planifiez vos relances et préparez vos entretiens. Vous pouvez relancer ce guide à tout moment depuis le menu."
+            : "Move applications from To apply to Offer, track follow-up reminders, and prep for interviews. You can replay this guide anytime from Quick guide in the sidebar."
+        }
+      ];
+    }
+
+    function resolveTourTarget(step) {
+      const isMobile = window.innerWidth <= 960;
+      const sel = isMobile ? step.mobileTarget : step.desktopTarget;
+      const candidates = [sel, isMobile ? step.mobileFallback : null].filter(Boolean);
+      for (const s of candidates) {
+        const el = document.querySelector(s);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 4 && rect.height > 4 && rect.bottom > 0 && rect.top < window.innerHeight) {
+          return el;
+        }
+      }
+      return null;
+    }
+
+    function positionTourPopover(step) {
+      const card = $("#tourCard");
+      const spot = $("#tourSpotlight");
+      const backdrop = $("#tourBackdrop");
+      if (!card || !spot || !backdrop) return;
+
+      const target = resolveTourTarget(step);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isMobile = vw <= 960;
+
+      if (!target) {
+        spot.classList.add("hidden");
+        backdrop.style.opacity = "1";
+        card.style.left = "50%";
+        card.style.top = "50%";
+        card.style.transform = "translate(-50%, -50%)";
+        return;
+      }
+
+      const r = target.getBoundingClientRect();
+      const pad = 6;
+      spot.classList.remove("hidden");
+      backdrop.style.opacity = "0";
+      spot.style.top = `${Math.max(4, r.top - pad)}px`;
+      spot.style.left = `${Math.max(4, r.left - pad)}px`;
+      spot.style.width = `${Math.min(vw - 8, r.width + pad * 2)}px`;
+      spot.style.height = `${Math.min(vh - 8, r.height + pad * 2)}px`;
+
+      card.style.transform = "none";
+      const cw = card.offsetWidth || Math.min(404, vw - 28);
+      const ch = card.offsetHeight || 280;
+      const margin = 16;
+
+      if (isMobile) {
+        const left = Math.max(14, Math.round((vw - cw) / 2));
+        let top;
+        if (r.top > vh * 0.55) {
+          top = Math.max(16, Math.round(r.top - ch - 18));
+        } else {
+          top = Math.min(vh - ch - 84, Math.round(r.bottom + 16));
+        }
+        card.style.left = `${left}px`;
+        card.style.top = `${Math.max(16, top)}px`;
+        return;
+      }
+
+      let left = r.right + 20;
+      let top = r.top - 16;
+      if (left + cw + margin > vw) {
+        left = Math.max(margin, Math.min(vw - cw - margin, r.left));
+        top = r.bottom + 18;
+      }
+      if (top + ch + margin > vh) {
+        top = Math.max(margin, vh - ch - margin);
+      }
+      if (top < margin) top = margin;
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    }
+
+    function renderTourStep() {
+      const steps = getProductTourSteps();
+      const step = steps[tourStepIndex];
+      if (!step) return;
+      const isFr = currentLanguage === "fr";
+
+      $("#tourStepPill").textContent = isFr
+        ? `Étape ${tourStepIndex + 1} sur ${steps.length}`
+        : `Step ${tourStepIndex + 1} of ${steps.length}`;
+      $("#tourSkipBtn").textContent = isFr ? "Passer" : "Skip tour";
+      $("#tourHeroBadge").classList.toggle("hidden", !step.showLogo);
+      $("#tourTitle").textContent = step.title;
+      $("#tourBody").textContent = step.body;
+
+      const hl = $("#tourHighlights");
+      if (step.highlights && step.highlights.length) {
+        hl.innerHTML = step.highlights.map((h) => `<div><span class="tour-check">&#10003;</span><span>${h}</span></div>`).join("");
+        hl.classList.remove("hidden");
+      } else {
+        hl.innerHTML = "";
+        hl.classList.add("hidden");
+      }
+
+      const actionBox = $("#tourActionBox");
+      if (step.actionLabel) {
+        $("#tourActionNote").textContent = step.actionNote || "";
+        const btn = $("#tourActionBtn");
+        btn.textContent = step.actionLabel;
+        btn.onclick = step.onAction || null;
+        actionBox.classList.remove("hidden");
+      } else {
+        actionBox.classList.add("hidden");
+      }
+
+      const dots = $("#tourDots");
+      dots.innerHTML = steps.map((_, idx) => `<span class="tour-dot${idx === tourStepIndex ? " active" : ""}"></span>`).join("");
+
+      const prevBtn = $("#tourPrevBtn");
+      prevBtn.textContent = isFr ? "Retour" : "Back";
+      prevBtn.style.visibility = tourStepIndex === 0 ? "hidden" : "visible";
+
+      const nextBtn = $("#tourNextBtn");
+      const isLast = tourStepIndex === steps.length - 1;
+      if (isLast) {
+        const needsCv = !(state.user && state.user.has_cv);
+        nextBtn.textContent = needsCv
+          ? (isFr ? "Importer mon CV" : "Upload my CV")
+          : (isFr ? "C'est parti" : "Get started");
+      } else {
+        nextBtn.textContent = isFr ? "Suivant" : "Next";
+      }
+
+      requestAnimationFrame(() => positionTourPopover(step));
+    }
+
+    function startProductTour() {
+      if (!state.user || $("#appView").classList.contains("hidden")) return;
+      if (window.innerWidth > 960 && state.sidebarCollapsed) {
+        applySidebarCollapsed(false);
+      }
+      if (typeof closeMobileSidebar === "function") closeMobileSidebar();
+      setTab("overview");
+      tourStepIndex = 0;
+      tourActive = true;
+      $("#productTourOverlay").classList.remove("hidden");
+      renderTourStep();
+    }
+
+    function closeProductTour(markSeen = true) {
+      tourActive = false;
+      $("#productTourOverlay").classList.add("hidden");
+      $("#tourSpotlight").classList.add("hidden");
+      if (markSeen && state.user) {
+        localStorage.setItem(tourSeenKey(), "1");
+      }
+    }
+
+    function maybeStartFirstRunTour() {
+      if (!state.user) return;
+      if (localStorage.getItem(tourSeenKey()) === "1") return;
+      setTimeout(() => {
+        if (!state.user || $("#appView").classList.contains("hidden")) return;
+        if (localStorage.getItem(tourSeenKey()) === "1") return;
+        startProductTour();
+      }, 420);
+    }
+
+    $("#tourSkipBtn")?.addEventListener("click", () => closeProductTour(true));
+    $("#tourBackdrop")?.addEventListener("click", () => closeProductTour(true));
+    $("#tourPrevBtn")?.addEventListener("click", () => {
+      if (tourStepIndex > 0) {
+        tourStepIndex -= 1;
+        renderTourStep();
+      }
+    });
+    $("#tourNextBtn")?.addEventListener("click", () => {
+      const steps = getProductTourSteps();
+      if (tourStepIndex < steps.length - 1) {
+        tourStepIndex += 1;
+        renderTourStep();
+      } else {
+        const needsCv = !(state.user && state.user.has_cv);
+        closeProductTour(true);
+        if (needsCv) {
+          setTab("profile");
+          $("#onboardingCvInput").click();
+        }
+      }
+    });
+    $("#replayTourBtn")?.addEventListener("click", () => startProductTour());
+    window.addEventListener("resize", () => {
+      if (tourActive) {
+        const steps = getProductTourSteps();
+        if (steps[tourStepIndex]) positionTourPopover(steps[tourStepIndex]);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!tourActive) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeProductTour(true);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        $("#tourNextBtn")?.click();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        $("#tourPrevBtn")?.click();
+      }
     });
     $("#importCvBtn").addEventListener("click", () => importCvProfile(null));
     $("#removeCvBtn").addEventListener("click", async () => {
